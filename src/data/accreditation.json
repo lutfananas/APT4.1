@@ -2155,9 +2155,9 @@
    "firstCol": "Tahun Masuk",
    "rows": [
     { "key": "ts3", "label": "TS-3", "disable": ["a_ts6", "a_ts5", "a_ts4"] },
-    { "key": "ts2", "label": "TS-2", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3"] },
-    { "key": "ts1", "label": "TS-1", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2"] },
-    { "key": "ts", "label": "TS", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "akhir", "lulus"] }
+    { "key": "ts2", "label": "TS-2", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3", "lulus"] },
+    { "key": "ts1", "label": "TS-1", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "lulus"] },
+    { "key": "ts", "label": "TS", "disable": ["a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "lulus"] }
    ],
    "columns": [
     { "key": "a_ts6", "label": "awal TS-6", "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)", "num": true, "w": 72 },
@@ -2180,8 +2180,8 @@
    "firstCol": "Tahun Masuk",
    "rows": [
     { "key": "ts2", "label": "TS-2", "disable": ["a_ts4", "a_ts3"] },
-    { "key": "ts1", "label": "TS-1", "disable": ["a_ts4", "a_ts3", "a_ts2"] },
-    { "key": "ts", "label": "TS", "disable": ["a_ts4", "a_ts3", "a_ts2", "a_ts1", "akhir", "lulus"] }
+    { "key": "ts1", "label": "TS-1", "disable": ["a_ts4", "a_ts3", "a_ts2", "lulus"] },
+    { "key": "ts", "label": "TS", "disable": ["a_ts4", "a_ts3", "a_ts2", "a_ts1", "lulus"] }
    ],
    "columns": [
     { "key": "a_ts4", "label": "awal TS-4", "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)", "num": true, "w": 72 },
@@ -2206,9 +2206,9 @@
     { "key": "ts5", "label": "TS-5", "disable": ["a_ts7", "a_ts6"] },
     { "key": "ts4", "label": "TS-4", "disable": ["a_ts7", "a_ts6", "a_ts5"] },
     { "key": "ts3", "label": "TS-3", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4"] },
-    { "key": "ts2", "label": "TS-2", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3"] },
-    { "key": "ts1", "label": "TS-1", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2"] },
-    { "key": "ts", "label": "TS", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "akhir", "lulus"] }
+    { "key": "ts2", "label": "TS-2", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3", "lulus"] },
+    { "key": "ts1", "label": "TS-1", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "lulus"] },
+    { "key": "ts", "label": "TS", "disable": ["a_ts7", "a_ts6", "a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "lulus"] }
    ],
    "columns": [
     { "key": "a_ts7", "label": "awal TS-7", "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)", "num": true, "w": 68 },
@@ -2235,8 +2235,8 @@
     { "key": "ts4", "label": "TS-4", "disable": ["a_ts5"] },
     { "key": "ts3", "label": "TS-3", "disable": ["a_ts5", "a_ts4"] },
     { "key": "ts2", "label": "TS-2", "disable": ["a_ts5", "a_ts4", "a_ts3"] },
-    { "key": "ts1", "label": "TS-1", "disable": ["a_ts5", "a_ts4", "a_ts3", "a_ts2"] },
-    { "key": "ts", "label": "TS", "disable": ["a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "akhir", "lulus"] }
+    { "key": "ts1", "label": "TS-1", "disable": ["a_ts5", "a_ts4", "a_ts3", "a_ts2", "lulus"] },
+    { "key": "ts", "label": "TS", "disable": ["a_ts5", "a_ts4", "a_ts3", "a_ts2", "a_ts1", "lulus"] }
    ],
    "columns": [
     { "key": "a_ts5", "label": "awal TS-5", "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)", "num": true, "w": 72 },
