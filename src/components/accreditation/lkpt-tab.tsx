@@ -97,7 +97,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
         </span>
         <StatusPill s={d.status} />
       </summary>
-      <div className="fbody">
+      <div className="fbody fbody-v">
         <div className="ask">
           <div>
             <span className="lbl">Kolom yang diminta</span>

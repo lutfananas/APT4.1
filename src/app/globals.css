@@ -1137,6 +1137,17 @@ section[role="tabpanel"] {
     grid-template-columns: 1fr;
   }
 }
+/* LKPT: deskripsi isian (ask) di atas memenuhi lebar, tabel (fill) full-width di bawahnya */
+.fbody-v {
+  grid-template-columns: 1fr;
+}
+.fbody-v .ask {
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+.fbody-v .ask p {
+  max-width: 96ch;
+}
 .ask {
   padding: 18px 20px;
   background: rgba(255, 255, 255, 0.18);
