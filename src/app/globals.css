@@ -2335,6 +2335,29 @@ footer.wrap {
   text-align: right;
   background: var(--gl-solid);
 }
+.lgrid td.fedit {
+  padding: 4px 8px;
+}
+.lgrid td.fedit .ftag {
+  margin-right: 6px;
+}
+.lgrid td.fedit input {
+  width: 64px;
+  display: inline-block;
+  vertical-align: middle;
+  text-align: right;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.lgrid td.fedit input:disabled {
+  background: transparent;
+  border-color: transparent;
+}
 .lgrid td.flabel {
   font-weight: 600;
   color: var(--ink);

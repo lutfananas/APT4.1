@@ -14,6 +14,9 @@ import { Plus, X } from 'lucide-react'
 import type { LkptCol, LkptGridSpec } from '@/lib/accreditation'
 import { FieldLabel } from './ui-bits'
 
+/** Pseudo-row key untuk menyimpan isian manual footer (mis. Total(4): / Total(6):). */
+const FOOT_KEY = '__footer__'
+
 interface Props {
   spec: LkptGridSpec
   cells: Record<string, Record<string, string>>
@@ -94,6 +97,8 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
   // Baris footer: label menutupi labelSpan kolom pertama (No. + kolom label/awal);
   // sisanya dirender hanya untuk kolom yang TIDAK tertutup label. Sel calc (sum/avg)
   // dihitung otomatis dari isi kolom di atasnya (mis. NPS = total kolom Jumlah).
+  // Kolom pada footer.editable dirender sebagai ISIAN MANUAL — nilai disimpan pada
+  // pseudo-row FOOT_KEY di cells sehingga ikut jalur simpan (persist) normal.
   const foot = (() => {
     const f = spec.footer
     if (!f) return null
@@ -122,6 +127,21 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
           </td>
           {cols.slice(skip).map(c => {
             const t = f.cells?.[c.key]
+            if (f.editable?.includes(c.key)) {
+              return (
+                <td key={c.key} className="tagcell fedit">
+                  {t && <span className="ftag">{t}</span>}
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={cells[FOOT_KEY]?.[c.key] || ''}
+                    disabled={disabled}
+                    aria-label={`Isian jumlah ${t ? t.replace(/:$/, '') : ''} — ${c.label}`}
+                    onChange={e => setCell(FOOT_KEY, c.key, e.target.value)}
+                  />
+                </td>
+              )
+            }
             const v = calcVal(c.key)
             if (t !== undefined || v) {
               return (

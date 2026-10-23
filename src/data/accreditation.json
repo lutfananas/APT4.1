@@ -1863,7 +1863,7 @@
    "L06",
    "II-1.A.3",
    "Guru besar program studi doktor",
-   "7C",
+   "11",
    "PD Dikti",
    "Kode dan nama prodi jenjang doktor, jumlah dosen dengan jabatan Guru Besar, jabatan selain Guru Besar, jumlah, persentase Guru Besar.",
    "Diisi bila perguruan tinggi menyelenggarakan program doktor."
@@ -1953,7 +1953,7 @@
    "L16",
    "II-1.D.2",
    "Prestasi mahasiswa",
-   "15A",
+   "15B",
    "Isian PT",
    "Nama kegiatan, waktu penyelenggaraan, tingkat (provinsi/wilayah, nasional, internasional), prestasi yang dicapai (peringkat 1, 2, 3); NA1, NB1, NC1.",
    "Lima tahun terakhir. Beri tanda pada kolom tingkat yang sesuai."
@@ -1962,7 +1962,7 @@
    "L17",
    "II-1.D.3",
    "Waktu tunggu lulusan",
-   "15A",
+   "15C",
    "Isian PT",
    "Rata-rata masa tunggu lulusan (bulan) TS-3, TS-2, TS-1 untuk tiap program pendidikan.",
    "Lulusan yang terserap kerja, melanjutkan studi, atau berwirausaha ≤ 1 tahun, program utama."
@@ -1989,7 +1989,7 @@
    "L20",
    "Tabel 21",
    "Rekognisi dosen tetap",
-   "23A",
+   "23B",
    "Isian PT",
    "Nama dosen, bidang keahlian, rekognisi dan bukti pendukung, tingkat (wilayah, nasional, internasional), tahun.",
    "Bentuk: staf ahli/narasumber, visiting lecturer/scholar, invited speaker, editor atau mitra bestari. TS-2 s.d. TS."
@@ -1998,7 +1998,7 @@
    "L21",
    "Tabel 22a",
    "Karya dosen tetap hasil penelitian",
-   "19",
+   "23B",
    "Isian PT",
    "Jumlah TS-2, TS-1, TS untuk paten, paten sederhana, merek, indikasi geografis, desain industri, desain tata letak sirkuit, rahasia dagang, perlindungan varietas tanaman, hak cipta.",
    "Karya yang terekognisi atau diterapkan masyarakat dalam 3 tahun terakhir."
@@ -2084,7 +2084,7 @@
     { "key": "mgt", "label": "Magister/ Magister Terapan/ Spesialis", "group": "Pendidikan Tertinggi", "num": true, "w": 122 },
     { "key": "jumlah", "label": "Jumlah", "num": true, "w": 84 }
    ],
-   "footer": { "label": "", "labelSpan": 3, "cells": { "dok": "Total(4):", "jumlah": "Total(6):" }, "calc": { "dok": "sum", "jumlah": "sum" } }
+   "footer": { "label": "", "labelSpan": 3, "cells": { "dok": "Total(4):", "jumlah": "Total(6):" }, "editable": ["dok", "jumlah"] }
   },
   "L04": {
    "mode": "dynamic",

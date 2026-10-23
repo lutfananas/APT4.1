@@ -59,12 +59,14 @@ export interface LkptGridSpec {
   minRows?: number
   rows?: LkptRowDef[]
   columns: LkptCol[]
-  /** Baris penutup (Jumlah/Rata-rata/Total). calc: perhitungan otomatis isi kolom di atasnya. */
+  /** Baris penutup (Jumlah/Rata-rata/Total). calc: perhitungan otomatis isi kolom di atasnya.
+   *  editable: daftar key kolom yang dirender sebagai ISIAN MANUAL (bukan otomatis). */
   footer?: {
     label?: string
     labelSpan?: number
     cells?: Record<string, string>
     calc?: Record<string, 'sum' | 'avg'>
+    editable?: string[]
   }
   /** Huruf penanda resmi pada sel tertentu, mis. d1 =, e1 =, f1 =. */
   cellTags?: { row: string; col: string; tag: string }[]
