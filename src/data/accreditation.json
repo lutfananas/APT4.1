@@ -2041,9 +2041,9 @@
     { "key": "a", "label": "Terakreditasi A", "tag": "NA =" },
     { "key": "baik_sekali", "label": "Terakreditasi Baik Sekali", "tag": "N(Baik_Sekali) =" },
     { "key": "b", "label": "Terakreditasi B", "tag": "NB =" },
-    { "key": "baik", "label": "Terakreditasi Baik", "tag": "N(Baik) =" },
+    { "key": "baik", "label": "Terakreditasi Baik", "tag": "NBaik =" },
     { "key": "c", "label": "Terakreditasi C", "tag": "NC =" },
-    { "key": "minimum", "label": "Terakreditasi Minimum", "tag": "N(M) =" },
+    { "key": "minimum", "label": "Terakreditasi Minimum", "tag": "NM =" },
     { "key": "tidak", "label": "Tidak Terakreditasi/Kadaluarsa", "tag": "NK =" }
    ],
    "columns": [
@@ -2061,7 +2061,7 @@
     { "key": "d1", "label": "D-1", "group": "Vokasi", "num": true, "w": 54 },
     { "key": "jumlah", "label": "Jumlah", "num": true, "w": 118 }
    ],
-   "footer": { "label": "Jumlah", "labelSpan": 2, "cells": { "jumlah": "NPS =" } }
+   "footer": { "label": "Jumlah", "labelSpan": 14, "cells": { "jumlah": "NPS =" }, "calc": { "jumlah": "sum" } }
   },
   "L02": {
    "mode": "dynamic",
@@ -2084,7 +2084,7 @@
     { "key": "mgt", "label": "Magister/ Magister Terapan/ Spesialis", "group": "Pendidikan Tertinggi", "num": true, "w": 122 },
     { "key": "jumlah", "label": "Jumlah", "num": true, "w": 84 }
    ],
-   "footer": { "label": "", "labelSpan": 3, "cells": { "dok": "Total(4):", "jumlah": "Total(6):" } }
+   "footer": { "label": "", "labelSpan": 3, "cells": { "dok": "Total(4):", "jumlah": "Total(6):" }, "calc": { "dok": "sum", "jumlah": "sum" } }
   },
   "L04": {
    "mode": "dynamic",
@@ -2107,7 +2107,7 @@
     { "key": "aktif", "label": "Jumlah Mahasiswa Aktif yang memenuhi beban belajar diluar Prodi minimal 10 sks", "num": true, "w": 190 },
     { "key": "pct", "label": "Persentase", "num": true, "w": 108 }
    ],
-   "footer": { "label": "", "labelSpan": 3, "cells": { "aktif": "Rata-rata" } }
+   "footer": { "label": "Rata-rata", "labelSpan": 4, "cells": {}, "calc": { "pct": "avg" } }
   },
   "L06": {
    "mode": "dynamic",
@@ -2135,7 +2135,7 @@
     { "key": "tp", "label": "Tenaga Pengajar", "num": true, "w": 96 },
     { "key": "jumlah", "label": "Jumlah", "num": true, "w": 82 }
    ],
-   "footer": { "label": "Jumlah", "labelSpan": 4, "cells": { "jumlah": "NDT =" } }
+   "footer": { "label": "Jumlah", "labelSpan": 4, "cells": { "jumlah": "NDT =" }, "calc": { "jumlah": "sum" } }
   },
   "L08": {
    "mode": "dynamic",
@@ -2307,7 +2307,7 @@
     { "key": "intl", "label": "Internasional", "group": "Tingkat*)", "w": 90 },
     { "key": "prestasi", "label": "Prestasi yang Dicapai", "w": 122 }
    ],
-   "footer": { "label": "", "labelSpan": 3, "cells": { "prov": "NA1 =", "nas": "NB1 =", "intl": "NC1 =" } }
+   "footer": { "label": "", "labelSpan": 3, "cells": { "prov": "NA1 =", "nas": "NB1 =", "intl": "NC1 =" }, "calc": { "prov": "sum", "nas": "sum", "intl": "sum" } }
   },
   "L17": {
    "mode": "fixed",

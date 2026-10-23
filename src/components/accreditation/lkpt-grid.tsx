@@ -91,26 +91,52 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
     </thead>
   )
 
-  const foot = spec.footer ? (
-    <tfoot>
-      <tr>
-        <td colSpan={spec.footer.labelSpan || 2} className="flabel">
-          {spec.footer.label}
-        </td>
-        {cols.map(c => {
-          const t = spec.footer?.cells?.[c.key]
-          return t !== undefined ? (
-            <td key={c.key} className="tagcell">
-              {t}
-            </td>
-          ) : (
-            <td key={c.key} />
-          )
-        })}
-        {spec.mode === 'dynamic' && <td aria-hidden="true" />}
-      </tr>
-    </tfoot>
-  ) : null
+  // Baris footer: label menutupi labelSpan kolom pertama (No. + kolom label/awal);
+  // sisanya dirender hanya untuk kolom yang TIDAK tertutup label. Sel calc (sum/avg)
+  // dihitung otomatis dari isi kolom di atasnya (mis. NPS = total kolom Jumlah).
+  const foot = (() => {
+    const f = spec.footer
+    if (!f) return null
+    const leadCols = spec.mode === 'fixed' ? 2 : 1 // No. (+ kolom label pada mode fixed)
+    const skip = Math.max(0, (f.labelSpan || 2) - leadCols)
+    const parseNum = (v: unknown): number => {
+      const m = String(v ?? '').match(/-?\d+(?:[.,]\d+)?/g)
+      if (!m) return NaN
+      return parseFloat(m[m.length - 1].replace(',', '.'))
+    }
+    const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ','))
+    const calcVal = (ck: string): string => {
+      const calc = f.calc?.[ck]
+      if (!calc) return ''
+      const src = spec.mode === 'fixed' ? (spec.rows || []).map(r => cells[r.key]?.[ck]) : arr.map(r => r[ck])
+      const nums = src.map(parseNum).filter(n => !Number.isNaN(n))
+      if (!nums.length) return ''
+      const n = calc === 'avg' ? nums.reduce((a, b) => a + b, 0) / nums.length : nums.reduce((a, b) => a + b, 0)
+      return fmt(n)
+    }
+    return (
+      <tfoot>
+        <tr>
+          <td colSpan={f.labelSpan || 2} className="flabel">
+            {f.label}
+          </td>
+          {cols.slice(skip).map(c => {
+            const t = f.cells?.[c.key]
+            const v = calcVal(c.key)
+            if (t !== undefined || v) {
+              return (
+                <td key={c.key} className="tagcell">
+                  {v ? `${t ? t + ' ' : ''}${v}` : t}
+                </td>
+              )
+            }
+            return <td key={c.key} />
+          })}
+          {spec.mode === 'dynamic' && <td aria-hidden="true" />}
+        </tr>
+      </tfoot>
+    )
+  })()
 
   const bodyFixed = (
     <tbody>
