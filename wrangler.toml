@@ -1,0 +1,12 @@
+# Konfigurasi Cloudflare Pages — APT UNITA 2026
+# Deploy: bunx wrangler pages deploy out   (dari root proyek)
+name = "aptunita"
+pages_build_output_dir = "out"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Database terpusat (dibuat via API, region sing)
+[[d1_databases]]
+binding = "DB"
+database_name = "aptunita-db"
+database_id = "595c0166-9f49-4340-8cd6-61599f245e69"

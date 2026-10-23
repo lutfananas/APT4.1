@@ -68,3 +68,6 @@ server.log
 /worklog.md
 /agent-ctx
 /Caddyfile
+# Cloudflare Pages build & lokal
+out/
+.wrangler/
