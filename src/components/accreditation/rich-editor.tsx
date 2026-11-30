@@ -1,0 +1,355 @@
+'use client'
+
+/**
+ * RichEditor — editor narasi LED untuk tiap indikator:
+ * - Pratinjau inline rapi + tombol "Edit narasi (mode besar)" membuka editor layar penuh.
+ * - Toolbar: tebal, miring, garis bawah, coret, judul H2/H3, daftar bullet/angka,
+ *   perataan kiri-tengah-kanan-justifikasi, hyperlink, gambar (URL / unggah + kompres),
+ *   undo/redo, hapus format, dan sisipkan kerangka jawaban.
+ * - Konten disimpan sebagai HTML tersanitasi (payload tetap lewat /api/save, batas ~200KB);
+ *   narasi teks polos dari data lama otomatis dikonversi menjadi paragraf.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Eraser, Heading2, Heading3, Image as ImageIcon,
+  Italic, Link2, Link2Off, List, ListOrdered, Loader2, Maximize2, Redo2, Strikethrough, Underline, Undo2, Upload, X,
+} from 'lucide-react'
+
+const LIMIT_KB = 180 // di bawah batas payload D1 (~200KB) agar ada ruang untuk field lain
+
+/** Bersihkan HTML: buang tag berbahaya, atribut event, dan URL javascript:. */
+export function sanitizeHtml(html: string): string {
+  let t = html
+  t = t.replace(/<\s*(script|style|iframe|object|embed|form|link|meta)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+  t = t.replace(/<\s*(script|style|iframe|object|embed|form|link|meta)\b[^>]*\/?\s*>/gi, '')
+  t = t.replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+  t = t.replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"')
+  t = t.replace(/(href|src)\s*=\s*("|')\s*data:text\/html[^"']*\2/gi, '$1="#"')
+  return t
+}
+
+/** Teks polos (data lama) → HTML paragraf. */
+export function plainToHtml(plain: string): string {
+  if (!plain) return ''
+  if (/<[a-z][\s\S]*>/i.test(plain)) return plain
+  return plain
+    .split(/\n{2,}/)
+    .map((blk) => `<p>${blk.replace(/\n/g, '<br>').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`)
+    .join('')
+}
+
+/** HTML → teks polos (hitung kata + pratinjau darurat). */
+export function htmlToPlain(html: string): string {
+  return html
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+}
+
+/** Kompres gambar unggahan → dataURL JPEG (maks sisi 900px) agar payload tetap ringan. */
+function compressImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const rd = new FileReader()
+    rd.onerror = () => reject(new Error('Gagal membaca berkas'))
+    rd.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('Bukan gambar yang valid'))
+      img.onload = () => {
+        const MAX = 900
+        const sc = Math.min(1, MAX / Math.max(img.width, img.height))
+        const cv = document.createElement('canvas')
+        cv.width = Math.max(1, Math.round(img.width * sc))
+        cv.height = Math.max(1, Math.round(img.height * sc))
+        cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height)
+        resolve(cv.toDataURL('image/jpeg', 0.72))
+      }
+      img.src = String(rd.result)
+    }
+    rd.readAsDataURL(file)
+  })
+}
+
+const B = ({ children }: { children: React.ReactNode }) => <>{children}</>
+
+function TBtn({
+  label, onClick, disabled, active, children,
+}: {
+  label: string
+  onClick: () => void
+  disabled?: boolean
+  active?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <button type="button" className={`rte-btn${active ? ' on' : ''}`} title={label} aria-label={label} disabled={disabled} onClick={onClick}>
+      {children}
+    </button>
+  )
+}
+const Sep = () => <span className="rte-sep" aria-hidden />
+
+function RichSurface({
+  initialHtml, ph, onChange,
+}: {
+  initialHtml: string
+  ph: string
+  onChange: (html: string) => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [busyImg, setBusyImg] = useState(false)
+  const [stat, setStat] = useState({ words: 0, kb: 0 })
+
+  const recount = useCallback(() => {
+    const html = ref.current?.innerHTML || ''
+    const words = htmlToPlain(html).split(/\s+/).filter(Boolean).length
+    setStat({ words, kb: Math.round(html.length / 1024) })
+    onChange(sanitizeHtml(html))
+  }, [onChange])
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.innerHTML = initialHtml || ''
+      recount()
+      ref.current.focus()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const exec = (cmd: string, val?: string) => {
+    ref.current?.focus()
+    document.execCommand('styleWithCSS', false, 'false')
+    document.execCommand(cmd, false, val)
+    recount()
+  }
+
+  const insertAtCaret = (html: string) => {
+    ref.current?.focus()
+    document.execCommand('insertHTML', false, html)
+    recount()
+  }
+
+  const addLink = () => {
+    const url = window.prompt('Tempel tautan (URL) untuk hyperlink:', 'https://')
+    if (!url || url === 'https://') return
+    const safe = /^https?:\/\//i.test(url) ? url : `https://${url}`
+    exec('createLink', safe)
+    ref.current?.querySelectorAll('a:not([target])').forEach((a) => {
+      a.setAttribute('target', '_blank')
+      a.setAttribute('rel', 'noopener noreferrer')
+    })
+    recount()
+  }
+
+  const addImageUrl = () => {
+    const url = window.prompt('Tempel URL gambar (http…):', 'https://')
+    if (!url || url === 'https://') return
+    const safe = /^https?:\/\//i.test(url) ? url : `https://${url}`
+    insertAtCaret(`<img src="${safe}" alt="Gambar narasi" />`)
+  }
+
+  const addImageFile = async (f: File | undefined) => {
+    if (!f) return
+    setBusyImg(true)
+    try {
+      const data = await compressImage(f)
+      ref.current?.focus()
+      insertAtCaret(`<img src="${data}" alt="Gambar narasi" />`)
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : 'Gagal memproses gambar')
+    } finally {
+      setBusyImg(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  return (
+    <>
+      <div className="rte-toolbar" role="toolbar" aria-label="Pemformatan narasi">
+        <TBtn label="Tebal (Ctrl+B)" onClick={() => exec('bold')}><Bold /></TBtn>
+        <TBtn label="Miring (Ctrl+I)" onClick={() => exec('italic')}><Italic /></TBtn>
+        <TBtn label="Garis bawah (Ctrl+U)" onClick={() => exec('underline')}><Underline /></TBtn>
+        <TBtn label="Coret" onClick={() => exec('strikeThrough')}><Strikethrough /></TBtn>
+        <Sep />
+        <TBtn label="Judul bagian (H2)" onClick={() => exec('formatBlock', '<h2>')}><Heading2 /></TBtn>
+        <TBtn label="Sub-judul (H3)" onClick={() => exec('formatBlock', '<h3>')}><Heading3 /></TBtn>
+        <TBtn label="Paragraf" onClick={() => exec('formatBlock', '<p>')}><B>P</B></TBtn>
+        <Sep />
+        <TBtn label="Daftar poin" onClick={() => exec('insertUnorderedList')}><List /></TBtn>
+        <TBtn label="Daftar bernomor" onClick={() => exec('insertOrderedList')}><ListOrdered /></TBtn>
+        <Sep />
+        <TBtn label="Rata kiri" onClick={() => exec('justifyLeft')}><AlignLeft /></TBtn>
+        <TBtn label="Rata tengah" onClick={() => exec('justifyCenter')}><AlignCenter /></TBtn>
+        <TBtn label="Rata kanan" onClick={() => exec('justifyRight')}><AlignRight /></TBtn>
+        <TBtn label="Rata kanan-kiri (justify)" onClick={() => exec('justifyFull')}><AlignJustify /></TBtn>
+        <Sep />
+        <TBtn label="Sisipkan hyperlink" onClick={addLink}><Link2 /></TBtn>
+        <TBtn label="Lepas hyperlink" onClick={() => exec('unlink')}><Link2Off /></TBtn>
+        <TBtn label="Sisipkan gambar dari URL" onClick={addImageUrl}><ImageIcon /></TBtn>
+        <TBtn label="Unggah gambar (dikompres otomatis)" onClick={() => fileRef.current?.click()} disabled={busyImg}>
+          {busyImg ? <Loader2 className="animate-spin" /> : <Upload />}
+        </TBtn>
+        <Sep />
+        <TBtn label="Urungkan (Ctrl+Z)" onClick={() => exec('undo')}><Undo2 /></TBtn>
+        <TBtn label="Ulangi (Ctrl+Y)" onClick={() => exec('redo')}><Redo2 /></TBtn>
+        <TBtn label="Hapus format" onClick={() => exec('removeFormat')}><Eraser /></TBtn>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => addImageFile(e.target.files?.[0])} />
+      </div>
+      <div className="rte-body">
+        <div
+          ref={ref}
+          className="rte-surface"
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Isi narasi"
+          data-ph={ph}
+          onInput={recount}
+          onBlur={recount}
+        />
+      </div>
+      <div className="rte-foot">
+        <span className="stat">
+          <b>{stat.words}</b> kata · <b>{stat.kb}</b> KB
+        </span>
+        <span className={`stat${stat.kb > LIMIT_KB - 30 ? ' warn' : ''}`}>
+          {stat.kb > LIMIT_KB - 30 ? `Mendekati batas ${LIMIT_KB} KB — kecilkan/urutkan gambar` : `Batas aman ± ${LIMIT_KB} KB (termasuk gambar)`}
+        </span>
+        <span className="push">
+          <TBtn label="Panduan singkat" onClick={() => window.alert('Panduan singkat:\n• Blok teks lalu klik ikon format (tebal, miring, daftar, perataan/justify).\n• Sisipkan hyperlink lewat ikon rantai — pilih teks dulu bila ada.\n• Gambar: unggah dari komputer (otomatis dikompres) atau dari URL.\n• Klik ikon P untuk kembali ke paragraf normal.')}>
+            <B>?</B>
+          </TBtn>
+        </span>
+      </div>
+    </>
+  )
+}
+
+/** Editor layar penuh (mode zoom besar) untuk narasi satu indikator. */
+export function RichEditorModal({
+  open, kode, nama, initialHtml, kerangka, onClose, onSave,
+}: {
+  open: boolean
+  kode: string
+  nama: string
+  initialHtml: string
+  kerangka: string
+  onClose: () => void
+  onSave: (html: string) => void
+}) {
+  const htmlRef = useRef('')
+  const [key, setKey] = useState(0)
+
+  useEffect(() => {
+    if (open) {
+      htmlRef.current = ''
+      setKey((k) => k + 1)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !window.confirm('Tutup editor? Perubahan yang belum disimpan akan hilang.')) return
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', h)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', h)
+      document.body.style.overflow = ''
+    }
+  }, [open, onClose])
+
+  if (!open) return null
+
+  const init = htmlRef.current || plainToHtml(initialHtml)
+  const insertKerangka = () => {
+    const ta = document.createElement('textarea')
+    ta.innerHTML = kerangka
+    document.execCommand('insertHTML', false, plainToHtml(ta.value))
+  }
+
+  return (
+    <div className="rte-modal" role="dialog" aria-modal="true" aria-label={`Editor narasi butir ${kode}`}>
+      <div className="rte-win">
+        <div className="rte-head">
+          <div className="t">
+            <b>Narasi Butir {kode}</b>
+            <span>{nama}</span>
+          </div>
+          <button type="button" className="rte-btn sp" aria-label="Tutup" title="Tutup (Esc)" onClick={() => { if (window.confirm('Tutup editor? Perubahan yang belum disimpan akan hilang.')) onClose() }}>
+            <X />
+          </button>
+        </div>
+        <RichSurface
+          key={key}
+          initialHtml={init}
+          ph="Tulis narasi di sini — gunakan toolbar untuk format, hyperlink, dan gambar. Klik “Sisipkan kerangka” di bawah untuk memuat kerangka jawaban butir ini."
+          onChange={(html) => (htmlRef.current = html)}
+        />
+        <div className="rte-foot" style={{ borderTop: '1px solid var(--line)' }}>
+          <button type="button" className="btn ghost" onClick={() => { const s = window.getSelection(); const ok = s && s.anchorNode && document.querySelector('.rte-surface')?.contains(s.anchorNode); if (!ok) document.querySelector<HTMLElement>('.rte-surface')?.focus(); insertKerangka() }}>
+            Sisipkan kerangka jawaban butir {kode}
+          </button>
+          <span className="push">
+            <button type="button" className="btn" onClick={() => { if (window.confirm('Tutup editor? Perubahan yang belum disimpan akan hilang.')) onClose() }}>
+              Batal
+            </button>
+            <button type="button" className="btn pri" onClick={() => onSave(sanitizeHtml(htmlRef.current))}>
+              Simpan ke borang
+            </button>
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Pratinjau inline narasi + tombol buka editor besar. */
+export function RichPreview({
+  value, kode, nama, kerangka, canEdit, onChange,
+}: {
+  value: string
+  kode: string
+  nama: string
+  kerangka: string
+  canEdit: boolean
+  onChange: (html: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const html = value ? sanitizeHtml(value) : ''
+  const plain = html ? htmlToPlain(html) : ''
+  return (
+    <>
+      <div className={`rte-preview rte-surface${plain ? '' : ' is-empty'}`}>
+        {plain ? <span dangerouslySetInnerHTML={{ __html: html }} /> : 'Belum ada narasi. Klik "Edit narasi (mode besar)" untuk mulai menulis — lengkap dengan format, hyperlink, dan gambar.'}
+      </div>
+      {canEdit && (
+        <div className="rte-actions">
+          <button type="button" className="btn pri" onClick={() => setOpen(true)}>
+            <Maximize2 /> Edit narasi (mode besar)
+          </button>
+        </div>
+      )}
+      <RichEditorModal
+        open={open}
+        kode={kode}
+        nama={nama}
+        initialHtml={value}
+        kerangka={kerangka}
+        onClose={() => setOpen(false)}
+        onSave={(html2) => {
+          setOpen(false)
+          onChange(html2)
+        }}
+      />
+    </>
+  )
+}
