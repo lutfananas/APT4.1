@@ -124,20 +124,26 @@ export function SaveBar({
   )
 }
 
-/** Editor daftar link bukti gaya asli (nama + URL + tombol hapus ikon) + chip saran. */
+/** Editor daftar link bukti gaya asli (nama + URL + tombol hapus ikon) + checklist bukti wajib (butir & kriteria). */
 export function LinkEditor({
   links,
   setLinks,
   disabled,
   saran = [],
+  saranKriteria = [],
+  namaKriteria = '',
 }: {
   links: { nama: string; url: string }[]
   setLinks: (l: { nama: string; url: string }[]) => void
   disabled: boolean
   saran?: string[]
+  /** Daftar bukti wajib tingkat kriteria (dari BUKTI di accreditation.json). */
+  saranKriteria?: string[]
+  namaKriteria?: string
 }) {
   const have = new Set(links.map(l => (l.nama || '').trim()))
   const patch = (i: number, p: Partial<{ nama: string; url: string }>) => setLinks(links.map((x, ix) => (ix === i ? { ...x, ...p } : x)))
+  const tercantum = saran.filter(nm => have.has(nm)).length
   return (
     <div className="links">
       {links.map((l, i) => (
@@ -174,12 +180,44 @@ export function LinkEditor({
           <Plus className="h-3.5 w-3.5" /> Tambah link bukti
         </button>
       )}
-      {saran.length > 0 && !disabled && (
+      {/* CHECKLIST WAJIB TINGKAT BUTIR — selalu tampil (termasuk mode lihat) agar PIC tahu bukti apa saja yang harus lengkap */}
+      {saran.length > 0 && (
         <div className="chips">
-          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Saran bukti:</span>
+          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
+            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik untuk menambah baris, lalu tempel tautannya:'}
+          </span>
           {saran.map(nm => (
-            <button key={nm} type="button" className="chip" disabled={have.has(nm)} onClick={() => setLinks([...links, { nama: nm, url: '' }])}>
-              + {nm}
+            <button
+              key={nm}
+              type="button"
+              className="chip"
+              disabled={disabled || have.has(nm)}
+              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : 'Tambahkan sebagai baris link bukti'}
+              onClick={() => setLinks([...links, { nama: nm, url: '' }])}
+            >
+              {have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
+              {nm}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* CHECKLIST WAJIB TINGKAT KRITERIA — bukti lintas butir yang harus tersedia untuk kriteria ini */}
+      {saranKriteria.length > 0 && (
+        <div className="chips">
+          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
+            {disabled ? `Bukti wajib Kriteria ${namaKriteria} (lintas butir):` : `Bukti wajib Kriteria ${namaKriteria} — lengkapi di butir yang paling relevan bila belum tercantum:`}
+          </span>
+          {saranKriteria.map(nm => (
+            <button
+              key={nm}
+              type="button"
+              className="chip"
+              disabled={disabled || have.has(nm)}
+              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : 'Tambahkan sebagai baris link bukti'}
+              onClick={() => setLinks([...links, { nama: nm, url: '' }])}
+            >
+              {have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
+              {nm}
             </button>
           ))}
         </div>

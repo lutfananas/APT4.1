@@ -7,7 +7,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { INS, KR, ST, krKode, krColor, KR_HEX } from '@/lib/accreditation'
+import { INS, KR, ST, BUKTI, krKode, krColor, KR_HEX } from '@/lib/accreditation'
 import type { IsianData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 
@@ -276,9 +276,17 @@ function IndicatorDetail({ kode }: { kode: string }) {
             <FieldLabel>Link bukti</FieldLabel>
             <FieldHint>
               Satu dokumen satu baris, beri nama sesuai judul dokumen. Pakai tautan yang bisa dibuka asesor tanpa login.
-              Dokumen formal sebaiknya bertanda tangan/SK, bukan draf.
+              Dokumen formal sebaiknya bertanda tangan/SK, bukan draf. Pastikan SEMUA bukti wajib pada checklist di bawah
+              tersedia — klik item yang belum ada untuk menambahkan barisnya.
             </FieldHint>
-            <LinkEditor links={d.bukti} saran={i.bukti_saran} disabled={!rw} setLinks={l => mut({ bukti: l })} />
+            <LinkEditor
+              links={d.bukti}
+              saran={i.bukti_saran}
+              saranKriteria={BUKTI[i.kriteria] || []}
+              namaKriteria={i.kriteria}
+              disabled={!rw}
+              setLinks={l => mut({ bukti: l })}
+            />
           </div>
           <label className="field">
             <FieldLabel>Link draf narasi LED</FieldLabel>
