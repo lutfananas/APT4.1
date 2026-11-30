@@ -71,3 +71,4 @@ server.log
 # Cloudflare Pages build & lokal
 out/
 .wrangler/
+.pages-build-tmp/
