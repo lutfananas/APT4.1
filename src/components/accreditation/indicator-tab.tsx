@@ -247,7 +247,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
               <option value="tidak">Belum memenuhi (skor 0)</option>
             </select>
           </label>
-          <label className="field">
+          <div className="field">
             <FieldLabel>Poin analisis / narasi</FieldLabel>
             <FieldHint>
               Jawab setiap pertanyaan di kolom kiri. Asesor menilai bukti dan analisis, bukan klaim. Tulis dengan angka,
@@ -261,7 +261,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
               canEdit={rw}
               onChange={(html) => mut({ analisis: html })}
             />
-          </label>
+          </div>
           <div className="field">
             <FieldLabel>Link bukti</FieldLabel>
             <FieldHint>

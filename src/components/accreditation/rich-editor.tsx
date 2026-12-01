@@ -10,6 +10,7 @@
  *   narasi teks polos dari data lama otomatis dikonversi menjadi paragraf.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Eraser, Heading2, Heading3, Image as ImageIcon,
   Italic, Link2, Link2Off, List, ListOrdered, Loader2, Maximize2, Redo2, Strikethrough, Underline, Undo2, Upload, X,
@@ -276,7 +277,8 @@ export function RichEditorModal({
     document.execCommand('insertHTML', false, plainToHtml(ta.value))
   }
 
-  return (
+  // Portal ke body: modal tetap fullscreen relatif viewport walau ada animasi transform pada leluhur.
+  return createPortal(
     <div className="rte-modal" role="dialog" aria-modal="true" aria-label={`Editor narasi butir ${kode}`}>
       <div className="rte-win">
         <div className="rte-head">
@@ -308,7 +310,8 @@ export function RichEditorModal({
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
