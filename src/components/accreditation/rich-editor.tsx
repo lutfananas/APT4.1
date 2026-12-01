@@ -123,16 +123,23 @@ function TBtn({
 const Sep = () => <span className="rte-sep" aria-hidden />
 
 function RichSurface({
-  initialHtml, ph, onChange,
+  initialHtml, ph, onChange, surfaceRef,
 }: {
   initialHtml: string
   ph: string
   onChange: (html: string) => void
+  /** Ref ke permukaan editable — dipakai modal untuk menyisipkan kerangka tanpa query dokumen
+   *  (querySelector('.rte-surface') bisa menangkap pratinjau inline yang memakai class sama). */
+  surfaceRef?: React.RefObject<HTMLDivElement | null>
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const [busyImg, setBusyImg] = useState(false)
   const [stat, setStat] = useState({ words: 0, kb: 0 })
+  const setRef = (n: HTMLDivElement | null) => {
+    ref.current = n
+    if (surfaceRef) surfaceRef.current = n
+  }
 
   const recount = useCallback(() => {
     const html = ref.current?.innerHTML || ''
@@ -231,7 +238,7 @@ function RichSurface({
       </div>
       <div className="rte-body">
         <div
-          ref={ref}
+          ref={setRef}
           className="rte-surface"
           contentEditable
           suppressContentEditableWarning
@@ -273,6 +280,7 @@ export function RichEditorModal({
   onSave: (html: string) => void
 }) {
   const htmlRef = useRef('')
+  const surfaceRef = useRef<HTMLDivElement | null>(null)
   const [key, setKey] = useState(0)
 
   useEffect(() => {
@@ -300,7 +308,10 @@ export function RichEditorModal({
 
   const init = htmlRef.current || plainToHtml(initialHtml)
   const insertKerangka = () => {
-    const el = document.querySelector<HTMLElement>('.rte-surface')
+    // Ref langsung ke permukaan editor modal — JANGAN document.querySelector('.rte-surface'):
+    // pratinjau narasi di halaman memakai class sama dan muncul lebih dulu di dokumen,
+    // sehingga sisipan bisa masuk ke pratinjau (tak terlihat) alih-alih ke editor ini.
+    const el = surfaceRef.current
     if (!el) return
     const sel = window.getSelection()
     const inside = !!(sel && sel.anchorNode && el.contains(sel.anchorNode))
@@ -344,6 +355,7 @@ export function RichEditorModal({
         </div>
         <RichSurface
           key={key}
+          surfaceRef={surfaceRef}
           initialHtml={init}
           ph="Tulis narasi di sini — gunakan toolbar untuk format, hyperlink, dan gambar. Klik “Sisipkan kerangka” di bawah untuk memuat kerangka jawaban butir ini."
           onChange={(html) => (htmlRef.current = html)}
