@@ -29,14 +29,42 @@ export function sanitizeHtml(html: string): string {
   return t
 }
 
-/** Teks polos (data lama) → HTML paragraf. */
+/**
+ * Teks polos (kerangka jawaban / narasi data lama) → HTML rapi:
+ * - literal <br> di teks diubah menjadi baris baru sungguhan;
+ * - setiap baris menjadi paragraf sendiri (spasi turun satu, tanpa tembok teks);
+ * - baris penanda blok ("1) …" atau diakhiri ":") ditebalkan;
+ * - baris berawalan "- " menjadi daftar poin (bullet) sungguhan.
+ */
 export function plainToHtml(plain: string): string {
   if (!plain) return ''
-  if (/<[a-z][\s\S]*>/i.test(plain)) return plain
-  return plain
-    .split(/\n{2,}/)
-    .map((blk) => `<p>${blk.replace(/\n/g, '<br>').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`)
-    .join('')
+  if (/<[a-z][\s\S]*>/i.test(plain)) return plain // sudah berupa HTML (tersimpan dari editor)
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const lines = plain
+    .replace(/\r\n?/g, '\n')
+    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+  const out: string[] = []
+  let bullets: string[] = []
+  const flush = () => {
+    if (bullets.length) {
+      out.push(`<ul>${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`)
+      bullets = []
+    }
+  }
+  for (const l of lines) {
+    if (!l) continue
+    if (/^-\s+/.test(l)) {
+      bullets.push(l.replace(/^-\s+/, ''))
+      continue
+    }
+    flush()
+    const isHeader = l.length <= 90 && (/^\d+\)/.test(l) || /:$/.test(l))
+    out.push(isHeader ? `<p><strong>${esc(l)}</strong></p>` : `<p>${esc(l)}</p>`)
+  }
+  flush()
+  return out.join('')
 }
 
 /** HTML → teks polos (hitung kata + pratinjau darurat). */
@@ -272,9 +300,33 @@ export function RichEditorModal({
 
   const init = htmlRef.current || plainToHtml(initialHtml)
   const insertKerangka = () => {
-    const ta = document.createElement('textarea')
-    ta.innerHTML = kerangka
-    document.execCommand('insertHTML', false, plainToHtml(ta.value))
+    const el = document.querySelector<HTMLElement>('.rte-surface')
+    if (!el) return
+    const sel = window.getSelection()
+    const inside = !!(sel && sel.anchorNode && el.contains(sel.anchorNode))
+    if (!inside) {
+      // Kursor tidak di dalam editor: taruh kursor di akhir teks agar penyisipan selalu masuk permukaan
+      // (execCommand tanpa seleksi di editable bisa menyisipkan HTML sebagai teks mentah — sumber "<br>").
+      el.focus()
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      range.collapse(false)
+      sel?.removeAllRanges()
+      sel?.addRange(range)
+    }
+    const before = el.textContent?.length ?? 0
+    const html = plainToHtml(kerangka)
+    document.execCommand('insertHTML', false, html)
+    const rawText = el.innerHTML.includes('&lt;p') || el.innerHTML.includes('&lt;ul')
+    if (rawText || (el.textContent?.length ?? 0) === before) {
+      // Jaga-jaga lintas-browser: sisipan masuk sebagai teks mentah / tidak masuk —
+      // batalkan, lalu tempel langsung sebagai node DOM di akhir permukaan.
+      document.execCommand('undo')
+      const tpl = document.createElement('template')
+      tpl.innerHTML = html
+      el.appendChild(tpl.content)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }
   }
 
   // Portal ke body: modal tetap fullscreen relatif viewport walau ada animasi transform pada leluhur.
@@ -297,7 +349,7 @@ export function RichEditorModal({
           onChange={(html) => (htmlRef.current = html)}
         />
         <div className="rte-foot" style={{ borderTop: '1px solid var(--line)' }}>
-          <button type="button" className="btn ghost" onClick={() => { const s = window.getSelection(); const ok = s && s.anchorNode && document.querySelector('.rte-surface')?.contains(s.anchorNode); if (!ok) document.querySelector<HTMLElement>('.rte-surface')?.focus(); insertKerangka() }}>
+          <button type="button" className="btn ghost" onClick={insertKerangka}>
             Sisipkan kerangka jawaban butir {kode}
           </button>
           <span className="push">
