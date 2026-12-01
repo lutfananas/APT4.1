@@ -7,7 +7,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { INS, KR, ST, BUKTI, krKode, krColor, KR_HEX } from '@/lib/accreditation'
+import { INS, KR, ST, krKode, krColor, KR_HEX, buktiUntukButir } from '@/lib/accreditation'
 import type { IsianData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 import { RichPreview } from './rich-editor'
@@ -272,7 +272,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
             <LinkEditor
               links={d.bukti}
               saran={i.bukti_saran}
-              saranKriteria={BUKTI[i.kriteria] || []}
+              saranKriteria={buktiUntukButir(i.kriteria, i.kode)}
               namaKriteria={i.kriteria}
               disabled={!rw}
               setLinks={l => mut({ bukti: l })}

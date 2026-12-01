@@ -4028,5 +4028,257 @@
    "selesai": "2027-06-30",
    "status": "Rencana"
   }
- }
+ },
+ "BUKTI_PETA": [
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Kebijakan SPMI",
+   "butir": [
+    "1"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Pedoman penerapan siklus PPEPP",
+   "butir": [
+    "2"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Standar, kriteria, norma dan acuan mutu",
+   "butir": [
+    "1"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Pedoman pendokumentasian SPMI, organisasi pelaksana, sistem informasi SPMI dan pelaporan PD Dikti",
+   "butir": [
+    "1",
+    "3"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Bukti implementasi siklus PPEPP",
+   "butir": [
+    "2"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Laporan tahunan SPMI dan RTM",
+   "butir": [
+    "3"
+   ]
+  },
+  {
+   "kriteria": "Budaya Mutu",
+   "bukti": "Sertifikat akreditasi PT dan program studi",
+   "butir": [
+    "4"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Kebijakan dan pedoman penyusunan, pelaksanaan, evaluasi kurikulum",
+   "butir": [
+    "5"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Renstra pengembangan SDM",
+   "butir": [
+    "6A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Kebijakan pengelolaan sarpras berbasis TIK",
+   "butir": [
+    "9"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Laporan tahunan evaluasi capaian kinerja pendidikan",
+   "butir": [
+    "12B"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Laporan pengukuran capaian kompetensi lulusan 3 tahun terakhir",
+   "butir": [
+    "12C"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Laporan tracer study dan kepuasan pengguna 3 tahun terakhir",
+   "butir": [
+    "14B"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Pendidikan",
+   "bukti": "Bukti daya saing lulusan sesuai diferensiasi misi",
+   "butir": [
+    "14A",
+    "15A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Rencana induk pengembangan penelitian dan pedoman penelitian",
+   "butir": [
+    "16A",
+    "16B"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Laporan proses penelitian",
+   "butir": [
+    "17A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Laporan pelaksanaan penelitian dan luaran",
+   "butir": [
+    "18A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Laporan perencanaan, sumber dan realisasi dana penelitian",
+   "butir": [
+    "18A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Laporan pengakuan luaran penelitian",
+   "butir": [
+    "19"
+   ]
+  },
+  {
+   "kriteria": "Relevansi Penelitian",
+   "bukti": "Sistem informasi penelitian",
+   "butir": [
+    "16A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi PkM",
+   "bukti": "Rencana induk pengembangan PkM dan pedoman PkM",
+   "butir": [
+    "20A",
+    "20B"
+   ]
+  },
+  {
+   "kriteria": "Relevansi PkM",
+   "bukti": "Laporan proses PkM",
+   "butir": [
+    "21A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi PkM",
+   "bukti": "Laporan pelaksanaan PkM dan luaran",
+   "butir": [
+    "22A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi PkM",
+   "bukti": "Laporan layanan kepakaran dan pengakuan PkM",
+   "butir": [
+    "21B",
+    "23A"
+   ]
+  },
+  {
+   "kriteria": "Relevansi PkM",
+   "bukti": "Sistem informasi PkM",
+   "butir": [
+    "20A"
+   ]
+  },
+  {
+   "kriteria": "Akuntabilitas",
+   "bukti": "Statuta, peraturan, pedoman atau panduan",
+   "butir": [
+    "24"
+   ]
+  },
+  {
+   "kriteria": "Akuntabilitas",
+   "bukti": "Dokumen pengelolaan fungsional: admisi, kemahasiswaan, kurikulum, keuangan",
+   "butir": [
+    "29A"
+   ]
+  },
+  {
+   "kriteria": "Akuntabilitas",
+   "bukti": "Dokumen audit mutu: sertifikat auditor, persiapan, pelaksanaan, laporan",
+   "butir": [
+    "25"
+   ]
+  },
+  {
+   "kriteria": "Akuntabilitas",
+   "bukti": "Laman PT, SPADA, sharing sumber belajar, beasiswa, RPL, PKKMB, layanan mahasiswa, kurikulum, PD Dikti",
+   "butir": [
+    "26"
+   ]
+  },
+  {
+   "kriteria": "Akuntabilitas",
+   "bukti": "Sertifikat akreditasi internasional dan audit keuangan",
+   "butir": [
+    "35"
+   ]
+  },
+  {
+   "kriteria": "Diferensiasi Misi",
+   "bukti": "Penetapan misi dan mekanisme perumusannya",
+   "butir": [
+    "36A"
+   ]
+  },
+  {
+   "kriteria": "Diferensiasi Misi",
+   "bukti": "Rencana pengembangan jangka panjang, menengah, pendek",
+   "butir": [
+    "36B"
+   ]
+  },
+  {
+   "kriteria": "Diferensiasi Misi",
+   "bukti": "Laporan evaluasi ketercapaian diferensiasi misi",
+   "butir": [
+    "38"
+   ]
+  },
+  {
+   "kriteria": "Diferensiasi Misi",
+   "bukti": "Pengakuan stakeholder sesuai diferensiasi misi",
+   "butir": [
+    "39"
+   ]
+  },
+  {
+   "kriteria": "Diferensiasi Misi",
+   "bukti": "Dokumen strategi pengembangan dan mitigasi risiko",
+   "butir": [
+    "36B"
+   ]
+  }
+ ]
 }

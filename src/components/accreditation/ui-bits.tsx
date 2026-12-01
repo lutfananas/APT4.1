@@ -201,11 +201,12 @@ export function LinkEditor({
           ))}
         </div>
       )}
-      {/* CHECKLIST WAJIB TINGKAT KRITERIA — bukti lintas butir yang harus tersedia untuk kriteria ini */}
+      {/* CHECKLIST WAJIB TINGKAT KRITERIA — hanya item kriteria yang DIPETAKAN ke butir ini
+          (BUKTI_PETA), sehingga tidak mengulang seluruh daftar kriteria di setiap butir */}
       {saranKriteria.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            {disabled ? `Bukti wajib Kriteria ${namaKriteria} (lintas butir):` : `Bukti wajib Kriteria ${namaKriteria} — lengkapi di butir yang paling relevan bila belum tercantum:`}
+            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik untuk menambah baris, lalu tempel tautannya:'}`}
           </span>
           {saranKriteria.map(nm => (
             <button

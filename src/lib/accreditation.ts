@@ -24,6 +24,8 @@ export const KR = raw.KR as [string, string][]
 export const ST = raw.ST as string[]
 export const BLN = raw.BLN as string[]
 export const BUKTI = raw.BUKTI as Record<string, string[]>
+/** Pemetaan bukti wajib tingkat kriteria ke butir paling relevan (tanpa pengulangan antarbutir). */
+export const BUKTI_PETA = raw.BUKTI_PETA as { kriteria: string; bukti: string; butir: string[] }[]
 export const INS = raw.INS as InsIndicator[]
 export const LKPT = raw.LKPT as [string, string, string, string, string, string, string][]
 export const NASKAH = raw.NASKAH as [string, string, number | null, string][]
@@ -83,6 +85,15 @@ export const JADWAL_STATUS = ['Rencana', 'Berjalan', 'Selesai']
 
 /** Kode tampilan kriteria: "Budaya Mutu" -> "K.1" */
 export const krKode = (kriteria: string) => (KR.find(x => x[0] === kriteria) || [])[1] || ''
+
+/**
+ * Bukti wajib tingkat kriteria yang DIPETAKAN ke satu butir — hanya item yang relevan dengan
+ * butir itu, sehingga checklist tidak mengulang seluruh daftar kriteria di setiap butir.
+ * Item yang memang mencakup dua butir (mis. renstra induk + pedoman) muncul di keduanya.
+ */
+export function buktiUntukButir(kriteria: string, kode: string): string[] {
+  return BUKTI_PETA.filter(p => p.kriteria === kriteria && p.butir.includes(kode)).map(p => p.bukti)
+}
 /** Warna kriteria K.1–K.6 (urutan sama dengan KR) */
 export const krColor = (kriteria: string) => KR.findIndex(x => x[0] === kriteria)
 export const KR_HEX = ['#1f3c94', '#0f6f8f', '#6a3fb5', '#b8572c', '#9a7410', '#2f7a3a']
