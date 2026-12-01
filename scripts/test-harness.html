@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Harness Uji: Sisipkan Kerangka di Modal LED</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  .rte-preview { border: 1px dashed #999; padding: 10px; margin: 10px 0; }
+  .rte-modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); }
+  .rte-win { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; background: #fff; display: flex; flex-direction: column; }
+  .rte-body { flex: 1; }
+  .rte-surface { height: 100%; overflow: auto; padding: 12px; border: 1px solid #ccc; outline: none; }
+  .rte-foot { padding: 10px; border-top: 1px solid #eee; }
+</style>
+</head>
+<body>
+
+<!-- ===== Halaman di belakang modal: memuat pratinjau inline BERKELAS SAMA (pemicu bug lama) ===== -->
+<div id="page">
+  <h1>Halaman borang (di belakang jendela)</h1>
+  <div id="preview" class="rte-preview rte-surface"><p>Pratinjau narasi lama — HARUS TIDAK BERUBAH.</p></div>
+</div>
+
+<!-- ===== Jendela editor besar (dibuat mirip portal createPortal ke akhir body) ===== -->
+<div class="rte-modal" role="dialog">
+  <div class="rte-win">
+    <div class="rte-body">
+      <div id="editor" class="rte-surface" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi narasi"></div>
+    </div>
+    <div class="rte-foot">
+      <button id="btn-new" type="button">Sisipkan kerangka jawaban butir 1.1 (LOGIKA BARU/ref)</button>
+      <button id="btn-old" type="button">Sisipkan kerangka (LOGIKA LAMA/querySelector — pembanding)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Salinan persis plainToHtml dari src/components/accreditation/rich-editor.tsx =====
+function plainToHtml(plain) {
+  if (!plain) return '';
+  if (/<[a-z][\s\S]*>/i.test(plain)) return plain;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lines = plain.replace(/\r\n?/g, '\n').replace(/<\s*br\s*\/?\s*>/gi, '\n').split('\n').map((l) => l.trim());
+  const out = [];
+  let bullets = [];
+  const flush = () => { if (bullets.length) { out.push(`<ul>${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`); bullets = []; } };
+  for (const l of lines) {
+    if (!l) continue;
+    if (/^-\s+/.test(l)) { bullets.push(l.replace(/^-\s+/, '')); continue; }
+    flush();
+    const isHeader = l.length <= 90 && (/^\d+\)/.test(l) || /:$/.test(l));
+    out.push(isHeader ? `<p><strong>${esc(l)}</strong></p>` : `<p>${esc(l)}</p>`);
+  }
+  flush();
+  return out.join('');
+}
+
+const KERANGKA = `1) POSISI DAN DATA KUNCI: [ISI: angka/kebijakan kunci butir ini]
+- Data capaian TS-2, TS-1, dan tahun berjalan: [ISI: angka]
+2) KEBIJAKAN DAN MEKANISME
+Uraikan kebijakan, unit kerja, dan alur proses yang menjamin butir ini. [ISI: nomor SK]
+3) PELAKSANAAN DAN CAPAIAN
+- Bukti pelaksanaan pada TS-2: [ISI: bukti]
+- Bukti pelaksanaan pada TS-1: [ISI: bukti]
+4) EVALUASI DAN TINDAK LANJUT (PPEPP)
+Jelaskan hasil evaluasi dan tindak lanjut yang sudah berjalan. [ISI: bukti evaluasi]
+5) KESIMPULAN SKOR
+Nyatakan posisi butir terhadap deskriptor Unggul dan skor yang dituju. [ISI: argumen skor]`;
+
+const editor = document.getElementById('editor');
+const preview = document.getElementById('preview');
+
+// ===== LOGIKA BARU: ref langsung ke permukaan editor (persis fix 9baaf0f) =====
+const surfaceRef = { current: editor }; // stantis untuk React ref
+function insertKerangkaBaru() {
+  const el = surfaceRef.current;
+  if (!el) return;
+  const sel = window.getSelection();
+  const inside = !!(sel && sel.anchorNode && el.contains(sel.anchorNode));
+  if (!inside) {
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    sel && sel.removeAllRanges();
+    sel && sel.addRange(range);
+  }
+  const before = el.textContent ? el.textContent.length : 0;
+  const html = plainToHtml(KERANGKA);
+  document.execCommand('insertHTML', false, html);
+  const rawText = el.innerHTML.includes('&lt;p') || el.innerHTML.includes('&lt;ul');
+  if (rawText || (el.textContent ? el.textContent.length : 0) === before) {
+    document.execCommand('undo');
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    el.appendChild(tpl.content);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+// ===== LOGIKA LAMA (commit cc3001c, yang masih tayang di produksi): querySelector dokumen =====
+function insertKerangkaLama() {
+  const el = document.querySelector('.rte-surface'); // menangkap pratinjau inline (di depan dokumen)!
+  if (!el) return;
+  const sel = window.getSelection();
+  const inside = !!(sel && sel.anchorNode && el.contains(sel.anchorNode));
+  if (!inside) {
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    sel && sel.removeAllRanges();
+    sel && sel.addRange(range);
+  }
+  const before = el.textContent ? el.textContent.length : 0;
+  const html = plainToHtml(KERANGKA);
+  document.execCommand('insertHTML', false, html);
+  const rawText = el.innerHTML.includes('&lt;p') || el.innerHTML.includes('&lt;ul');
+  if (rawText || (el.textContent ? el.textContent.length : 0) === before) {
+    document.execCommand('undo');
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    el.appendChild(tpl.content);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+document.getElementById('btn-new').addEventListener('click', insertKerangkaBaru);
+document.getElementById('btn-old').addEventListener('click', insertKerangkaLama);
+
+// helper pengukuran untuk assertion via eval
+window.measure = function () {
+  const editorPs = editor.querySelectorAll('p').length;
+  const editorUl = editor.querySelectorAll('ul').length;
+  const editorStrong = editor.querySelectorAll('strong').length;
+  const rawInEditor = editor.innerHTML.includes('&lt;p') || editor.innerHTML.includes('&lt;ul');
+  const previewChanged = preview.innerHTML.indexOf('KESIMPULAN') !== -1 || preview.querySelectorAll('ul').length > 0;
+  return {
+    editorPs: editorPs, editorUl: editorUl, editorStrong: editorStrong,
+    rawInEditor: rawInEditor,
+    previewChanged: previewChanged,
+    editorTextLen: (editor.textContent || '').length,
+    editorHead: (editor.textContent || '').slice(0, 60),
+  };
+};
+window.resetEditor = function () { editor.innerHTML = ''; };
+window.typeIntoEditor = function (text) {
+  editor.focus();
+  const sel = window.getSelection();
+  const r = document.createRange();
+  r.selectNodeContents(editor); r.collapse(false);
+  sel.removeAllRanges(); sel.addRange(r);
+  document.execCommand('insertText', false, text);
+};
+</script>
+</body>
+</html>
