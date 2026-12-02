@@ -4,16 +4,36 @@
  */
 import raw from '@/data/accreditation.json'
 
+/** Rumus hitung resmi (Lampiran 3c/4a/4b) beserta definisi variabel & ambang Unggul. */
+export interface RumusDef {
+  nama: string
+  rumus: string
+  variabel: string[]
+  ambang: string
+  tabel?: string
+}
+
 export interface InsIndicator {
   kode: string
   nama: string
   kriteria: string
   sasaran: string
+  /** Rumusan indikator (kolom "Indikator" Lampiran 3c). */
+  indikator: string
+  /** Dasar regulasi (kolom "Justifikasi" Lampiran 3c). */
+  justifikasi: string
+  /** Aspek penilaian lengkap (Lampiran 3c PTS Akademik Unggul). */
   aspek: string
   sumber_data: string
+  /** Deskripsi pemenuhan indikator Unggul (Lampiran 3c). */
   ambang_u: string
   sp_u: boolean
+  /** Petunjuk penulisan narasi LED (Lampiran 4a). */
+  panduan_led: string
   tabel_lkpt: string
+  /** Rentang data/tahun yang dipakai (TS, TS-2 s.d. TS, dst.). */
+  periode: string
+  rumus: RumusDef[]
   tanya: string[]
   kunci: string[]
   bukti_saran: string[]
@@ -24,9 +44,19 @@ export const KR = raw.KR as [string, string][]
 export const ST = raw.ST as string[]
 export const BLN = raw.BLN as string[]
 export const BUKTI = raw.BUKTI as Record<string, string[]>
-export const INS = raw.INS as InsIndicator[]
+export const INS = raw.INS as unknown as InsIndicator[]
 export const LKPT = raw.LKPT as [string, string, string, string, string, string, string][]
 export const NASKAH = raw.NASKAH as [string, string, number | null, string][]
+
+/** Operasi hitung otomatis: sum = jumlah kolom; div = a/b; pct = a/b×100; drop = (a−b)/a×100. */
+export interface LkptAuto {
+  op: 'sum' | 'div' | 'pct' | 'drop'
+  of: string[]
+  /** Awalan tampilan, mis. "1 : " untuk rasio. */
+  prefix?: string
+}
+/** Hitung footer: sum/avg/count (jumlah sel terisi, mis. tanda √) atau operasi atas jumlah kolom. */
+export type LkptCalc = 'sum' | 'avg' | 'count' | LkptAuto
 
 /** Definisi satu kolom isian tabel LKPT (mengikuti format resmi Panduan LKPT IAPT 4.1). */
 export interface LkptCol {
@@ -38,6 +68,8 @@ export interface LkptCol {
   num?: boolean
   /** Lebar minimum kolom (px). */
   w?: number
+  /** Kolom dihitung otomatis (tidak diisi manual). */
+  auto?: LkptAuto
 }
 /** Definisi baris tetap (mode fixed). */
 export interface LkptRowDef {
@@ -65,7 +97,7 @@ export interface LkptGridSpec {
     label?: string
     labelSpan?: number
     cells?: Record<string, string>
-    calc?: Record<string, 'sum' | 'avg'>
+    calc?: Record<string, LkptCalc>
     editable?: string[]
   }
   /** Huruf penanda resmi pada sel tertentu, mis. d1 =, e1 =, f1 =. */
@@ -73,7 +105,14 @@ export interface LkptGridSpec {
   /** Dropdown pilihan tambahan (khusus L18: pilihan bidang diferensiasi misi). */
   picker?: { key: string; label: string; options: string[] }
 }
-export const LKPT_GRID = raw.LKPT_GRID as Record<string, LkptGridSpec>
+export const LKPT_GRID = raw.LKPT_GRID as unknown as Record<string, LkptGridSpec>
+/** Petunjuk resmi per tabel LKPT (Lampiran 4b) + periode data + rumus terkait. */
+export interface LkptGuide {
+  petunjuk: string
+  periode: string
+  rumus: RumusDef[]
+}
+export const LKPT_GUIDE = raw.LKPT_GUIDE as Record<string, LkptGuide>
 export const IDN = raw.IDN as [string, string][]
 export const UNCOUNTED = raw.UNCOUNTED as string[]
 export const NK_KR = raw.NK_KR as Record<string, string>

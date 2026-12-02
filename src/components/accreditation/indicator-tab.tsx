@@ -11,6 +11,8 @@ import { INS, KR, ST, BUKTI, krKode, krColor, KR_HEX } from '@/lib/accreditation
 import type { IsianData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 import { RichPreview } from './rich-editor'
+import { MetricList, RumusList } from './guide-bits'
+import { metricsForInd } from '@/lib/lkpt-metrics'
 
 const krHex = (k: string) => KR_HEX[Math.max(0, krColor(k))] || 'var(--accent)'
 
@@ -162,6 +164,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
     })
 
   const denyCtx = { kind: 'isian', kode: i.kode, kr: i.kriteria } as const
+  const metrics = React.useMemo(() => metricsForInd(i.kode, data.lkpt), [i.kode, data.lkpt])
 
   return (
     <article className="formcard" style={{ ['--kc' as string]: kc }}>
@@ -189,6 +192,32 @@ function IndicatorDetail({ kode }: { kode: string }) {
         {/* ASK */}
         <div className="ask">
           <div>
+            <span className="lbl">Indikator (Lampiran 3c)</span>
+            <p>{i.indikator}</p>
+          </div>
+          <div className="key">
+            <span className="lbl">Petunjuk penulisan LED (Lampiran 4a)</span>
+            <p>{i.panduan_led}</p>
+          </div>
+          {i.periode && (
+            <div>
+              <span className="lbl">Rentang data / tahun</span>
+              <p className="periode">{i.periode}</p>
+            </div>
+          )}
+          {i.rumus.length > 0 && (
+            <div>
+              <span className="lbl">Rumus &amp; cara hitung</span>
+              <RumusList rumus={i.rumus} />
+            </div>
+          )}
+          {metrics.length > 0 && (
+            <div>
+              <span className="lbl">Angka terkini dari tabel LKPT</span>
+              <MetricList metrics={metrics} />
+            </div>
+          )}
+          <div>
             <span className="lbl">Yang harus dijawab di narasi</span>
             <ol>
               {i.tanya.map((t, ix) => (
@@ -205,12 +234,12 @@ function IndicatorDetail({ kode }: { kode: string }) {
             </ul>
           </div>
           <div>
-            <span className="lbl">Deskriptor Unggul (Lampiran 3c)</span>
-            <p>{i.ambang_u}</p>
+            <span className="lbl">Deskripsi pemenuhan Unggul (Lampiran 3c)</span>
+            <p className="pre">{i.ambang_u}</p>
           </div>
-          <details className="more">
-            <summary>Aspek penilaian lengkap</summary>
-            <p>{i.aspek}</p>
+          <details className="more" open>
+            <summary>Aspek penilaian lengkap (Lampiran 3c)</summary>
+            <p className="pre">{i.aspek}</p>
           </details>
           <div className="row2">
             <div>
@@ -224,6 +253,10 @@ function IndicatorDetail({ kode }: { kode: string }) {
               </div>
             )}
           </div>
+          <details className="more">
+            <summary>Dasar regulasi (justifikasi)</summary>
+            <p>{i.justifikasi}</p>
+          </details>
         </div>
 
         {/* FILL + SHIELD */}

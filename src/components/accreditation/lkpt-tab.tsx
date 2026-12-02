@@ -7,7 +7,9 @@
  */
 import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { LKPT, LKPT_GRID } from '@/lib/accreditation'
+import { LKPT, LKPT_GRID, LKPT_GUIDE } from '@/lib/accreditation'
+import { metricsForTable } from '@/lib/lkpt-metrics'
+import { MetricList, RumusList } from './guide-bits'
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
@@ -43,7 +45,7 @@ export function LkptTab() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {filtered.map(([id, tab, jud, ind, src, kolom, cat]) => (
-          <LkptRow key={id} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
+          <LkptRow key={id} no={LKPT.findIndex(x => x[0] === id) + 1} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
         ))}
         {filtered.length === 0 && <div className="empty">Tidak ada tabel yang cocok dengan pencarian.</div>}
       </div>
@@ -51,7 +53,7 @@ export function LkptTab() {
   )
 }
 
-function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: string; tab: string; jud: string; ind: string; src: string; kolom: string; cat: string; open: boolean; onToggle: () => void }) {
+function LkptRow({ no, id, tab, jud, ind, src, kolom, cat, open, onToggle }: { no: number; id: string; tab: string; jud: string; ind: string; src: string; kolom: string; cat: string; open: boolean; onToggle: () => void }) {
   const { data, save, canWrite } = useStore()
   const stored = data.lkpt[id] || {}
   const spec = LKPT_GRID[id]
@@ -81,11 +83,14 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
     })
 
   const pct = Number(d.terisi ?? 0) || 0
+  const guide = LKPT_GUIDE[id]
+  // Hasil hitung memakai draf tabel ini + data tersimpan tabel lain (NDT, mahasiswa aktif, dll.)
+  const metrics = useMemo(() => metricsForTable(id, { ...data.lkpt, [id]: { cells: d.cells, rows: d.rows } }), [id, data.lkpt, d.cells, d.rows])
 
   return (
     <details className="acc" open={open} onToggle={e => { const t = e.currentTarget.open; if (t !== open) onToggle() }}>
       <summary>
-        <span className="t">{id} · {tab}</span>
+        <span className="t">{String(no).padStart(2, '0')} · {tab}</span>
         <span className="n">
           {jud}
           <small>
@@ -99,6 +104,18 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
       </summary>
       <div className="fbody fbody-v">
         <div className="ask">
+          {guide?.petunjuk && (
+            <div className="key">
+              <span className="lbl">Petunjuk resmi (Lampiran 4b)</span>
+              <p>{guide.petunjuk}</p>
+            </div>
+          )}
+          {guide?.periode && (
+            <div>
+              <span className="lbl">Rentang data</span>
+              <p className="periode">{guide.periode}</p>
+            </div>
+          )}
           <div>
             <span className="lbl">Kolom yang diminta</span>
             <p>{kolom}</p>
@@ -117,6 +134,12 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
               <p className="mono" style={{ fontSize: 13 }}>{tab}</p>
             </div>
           </div>
+          {guide?.rumus?.length ? (
+            <div>
+              <span className="lbl">Rumus &amp; cara hitung</span>
+              <RumusList rumus={guide.rumus} />
+            </div>
+          ) : null}
         </div>
         <div className="fill">
           {spec && (
@@ -132,6 +155,13 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
                 onRows={r => mut({ rows: r })}
                 onBidang={b => mut({ bidang: b })}
               />
+            </div>
+          )}
+          {metrics.length > 0 && (
+            <div className="field">
+              <FieldLabel>Hasil hitung otomatis (rumus Lampiran 3c)</FieldLabel>
+              <FieldHint>Dihitung langsung dari isian tabel ini dan tabel terkait yang sudah tersimpan (mis. NDT dari Tabel II-1.C.1). Angka berubah begitu Anda mengetik.</FieldHint>
+              <MetricList metrics={metrics} />
             </div>
           )}
           <div className="row2" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>

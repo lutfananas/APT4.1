@@ -12,6 +12,7 @@
 import React from 'react'
 import { Plus, X } from 'lucide-react'
 import type { LkptCol, LkptGridSpec } from '@/lib/accreditation'
+import { applyOp, cellNum, fmt, footerNum, opSuffix } from '@/lib/lkpt-calc'
 import { FieldLabel } from './ui-bits'
 
 /** Pseudo-row key untuk menyimpan isian manual footer (mis. Total(4): / Total(6):). */
@@ -53,6 +54,17 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
     onRows(arr.map((r, ix) => (ix === i ? { ...r, [ck]: v } : r)))
   const addRow = () => onRows([...arr, {}])
   const delRow = (i: number) => onRows(arr.filter((_, ix) => ix !== i))
+
+  /** Sel kolom otomatis: hitung dari kolom lain pada baris yang sama (read-only). */
+  const autoCell = (c: LkptCol, vals: Record<string, string>, tag: string) => {
+    const n = c.auto ? applyOp(c.auto, k => cellNum(spec, vals, k)) : NaN
+    const ok = !Number.isNaN(n) && Number.isFinite(n)
+    return (
+      <td key={c.key} className="autocell" title="Dihitung otomatis">
+        {ok ? `${tag ? tag + ' ' : ''}${c.auto?.prefix || ''}${fmt(n)}${c.auto ? opSuffix(c.auto) : ''}` : tag || '—'}
+      </td>
+    )
+  }
 
   const head = (
     <thead>
@@ -104,20 +116,15 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
     if (!f) return null
     const leadCols = spec.mode === 'fixed' ? 2 : 1 // No. (+ kolom label pada mode fixed)
     const skip = Math.max(0, (f.labelSpan || 2) - leadCols)
-    const parseNum = (v: unknown): number => {
-      const m = String(v ?? '').match(/-?\d+(?:[.,]\d+)?/g)
-      if (!m) return NaN
-      return parseFloat(m[m.length - 1].replace(',', '.'))
-    }
-    const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ','))
     const calcVal = (ck: string): string => {
       const calc = f.calc?.[ck]
       if (!calc) return ''
-      const src = spec.mode === 'fixed' ? (spec.rows || []).map(r => cells[r.key]?.[ck]) : arr.map(r => r[ck])
-      const nums = src.map(parseNum).filter(n => !Number.isNaN(n))
-      if (!nums.length) return ''
-      const n = calc === 'avg' ? nums.reduce((a, b) => a + b, 0) / nums.length : nums.reduce((a, b) => a + b, 0)
-      return fmt(n)
+      const n = footerNum(spec, cells, arr, ck, calc)
+      if (Number.isNaN(n) || !Number.isFinite(n)) return ''
+      const col = cols.find(c => c.key === ck)
+      const obj = typeof calc === 'object' ? calc : null
+      const suf = obj ? opSuffix(obj) : col?.auto && calc === 'avg' ? opSuffix(col.auto) : ''
+      return `${obj?.prefix || ''}${fmt(n)}${suf}`
     }
     return (
       <tfoot>
@@ -169,6 +176,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
             const tag =
               tagMap.get(`${rd.key}|${c.key}`) || (c.key === (spec.tagCol || 'jumlah') && rd.tag ? rd.tag : '')
             if (off) return <td key={c.key} className="nacell" aria-hidden="true" />
+            if (c.auto) return autoCell(c, cells[rd.key] || {}, tag)
             return (
               <td key={c.key} className={c.num ? 'num' : ''}>
                 <input
@@ -193,7 +201,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
       {arr.map((r, i) => (
         <tr key={i}>
           <td className="no">{i + 1}</td>
-          {cols.map(c => (
+          {cols.map(c => c.auto ? autoCell(c, r, '') : (
             <td key={c.key} className={c.num ? 'num' : ''}>
               <input
                 type="text"
@@ -254,6 +262,9 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
             </button>
           )}
         </div>
+      )}
+      {cols.some(c => c.auto) && (
+        <small className="lgrid-note">Kolom berlatar hijau muda dihitung otomatis dari kolom lain — tidak perlu diisi.</small>
       )}
       {(spec.cellTags?.length || 0) > 0 && (
         <small className="lgrid-note">

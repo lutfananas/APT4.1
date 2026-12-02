@@ -2567,3 +2567,134 @@ footer.wrap {
   border: 1px solid var(--line);
 }
 /* rev: redesign-v2-clean-blue */
+
+/* ===== Panduan pengisian: rumus resmi & hasil hitung otomatis ===== */
+.ask p.pre {
+  white-space: pre-line;
+}
+.ask p.periode {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 7%, #fff);
+  border: 1px solid color-mix(in srgb, var(--warn) 25%, var(--line));
+}
+.rumus {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rumus-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.rumus-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.rumus-head .mono {
+  font-size: 11px;
+  color: var(--muted);
+}
+.rumus-f {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  background: #f2f6fd;
+  color: var(--accent-deep);
+  border-radius: 6px;
+  padding: 6px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rumus-card ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.rumus-amb {
+  font-size: 12.5px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.metric {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 10px;
+  background: #fff;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.metric.m-ok {
+  border-left-color: var(--ok);
+}
+.metric.m-bad {
+  border-left-color: var(--bad);
+}
+.metric.m-info {
+  border-left-color: var(--accent);
+}
+.metric-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.metric-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.metric-val {
+  font-family: var(--f-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  white-space: nowrap;
+}
+.metric-calc {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.metric-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.metric-note,
+.metric-empty {
+  font-size: 11.5px;
+  color: var(--warn);
+}
+.lgrid td.autocell {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  text-align: right;
+  white-space: nowrap;
+  padding: 7px 9px;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 6%, #fff);
+}
+.ask p {
+  overflow-wrap: anywhere;
+}
