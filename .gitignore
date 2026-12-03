@@ -64,7 +64,6 @@ server.log
 /aptunita_deploy
 /aptunita_work
 /aptunita_work_v2
-/scripts
 /worklog.md
 /agent-ctx
 /Caddyfile
