@@ -4,7 +4,7 @@
 #   API produksi disediakan Pages Functions di functions/api/**.
 # - folder API selalu dikembalikan (trap EXIT), apapun hasil build.
 set -euo pipefail
-cd /home/z/my-project
+cd "$(dirname "$0")/.."
 
 API_DIR="src/app/api"
 STASH="/tmp/aptunita-api-stash.$$"
