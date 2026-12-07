@@ -71,3 +71,4 @@ server.log
 out/
 .wrangler/
 .pages-build-tmp/
+__pycache__/
