@@ -88,7 +88,7 @@ export function AppShell() {
             <i key={i} style={{ left: st.left, top: st.top, ['--d' as string]: st.d, ['--dl' as string]: st.dl }} />
           ))}
         </div>
-        <span className="photo-cap">Kampus Merdeka · Universitas Tulungagung</span>
+        <span className="photo-cap">Kampus Berdampak · Universitas Tulungagung</span>
         <div className="wrap hero-in">
           <div className="hero-txt">
             <div className="eyebrow">Pusat Penjaminan Mutu · Universitas Tulungagung</div>
@@ -124,6 +124,14 @@ export function AppShell() {
               </span>
             </div>
           </div>
+          {/* Foto kampus untuk layar sempit — di desktop tampil sebagai kartu miring (CSS .hero::after). */}
+          <img
+            className="hero-photo-m"
+            src="/kampus-berdampak-wide.jpg"
+            alt="Gedung Kampus Berdampak Universitas Tulungagung"
+            width={1400}
+            height={786}
+          />
         </div>
       </header>
 

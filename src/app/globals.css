@@ -165,7 +165,7 @@
   --gl2: #ffffff;
   --gl-hi: rgba(255, 255, 255, 0);
   --gl-sh: rgba(16, 28, 60, 0.07);
-  --photo: url("/kampus-unita.jpg");
+  --photo: url("/kampus-berdampak.jpg");
   color-scheme: light;
 }
 
@@ -265,20 +265,35 @@
   right: max(24px, env(safe-area-inset-right, 0px));
   top: 50%;
   transform: translateY(-50%) rotate(-1.2deg);
-  width: min(30vw, 360px);
+  width: min(32vw, 430px);
   aspect-ratio: 16 / 10.5;
   border-radius: 24px;
   background:
     linear-gradient(160deg, rgba(16, 28, 60, 0) 55%, rgba(16, 40, 110, 0.18)),
-    var(--photo) 68% 45% / cover no-repeat,
+    var(--photo) center 38% / cover no-repeat,
     linear-gradient(140deg, var(--accent-soft), #dbe7ff);
   border: 1px solid #ffffff;
   box-shadow: 0 24px 60px rgba(16, 40, 110, 0.18), 0 2px 6px rgba(16, 28, 60, 0.08);
   pointer-events: none;
 }
+/** Banner foto kampus untuk layar sempit — pengganti kartu miring yang disembunyikan. */
+.hero-photo-m {
+  display: none;
+  width: min(100%, 640px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 62%;
+  border-radius: 18px;
+  border: 1px solid #ffffff;
+  box-shadow: 0 18px 44px rgba(16, 40, 110, 0.16), 0 2px 6px rgba(16, 28, 60, 0.08);
+  margin-top: 18px;
+}
 @media (max-width: 1023px) {
   .hero::after {
     display: none;
+  }
+  .hero-photo-m {
+    display: block;
   }
 }
 .aurora {
