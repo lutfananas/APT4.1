@@ -12,12 +12,10 @@ import type { DenyCtx } from '@/lib/accreditation'
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
 export const ST_LKPT_OPTIONS = ['Belum mulai', 'Pengisian', 'Verifikasi', 'Lengkap', 'Tidak berlaku']
 export const KERANGKA_DEFAULT = [
-  '1. Kondisi saat ini (TS): …',
-  '2. Capaian terhadap deskriptor Unggul (sertakan angka/persentase dan tahunnya): …',
-  '3. Tren 3 tahun terakhir: …',
-  '4. Akar masalah / faktor pendukung dan penghambat: …',
-  '5. Tindak lanjut yang sudah dijalankan dan hasilnya: …',
-  '6. Rencana pengembangan (target dan waktu): …',
+  'UNITA telah menetapkan kebijakan dan mekanisme [ISI: topik butir] yang dijabarkan dalam [ISI: dokumen/SK, nomor dan tahun] dan dijalankan secara berjenjang oleh [ISI: unit pelaksana] melalui [ISI: mekanisme/SOP], dengan perangkat formal berupa [ISI: daftar perangkat].',
+  'Selama tiga tahun terakhir (TS-2, TS-1, dan TS), pelaksanaannya ditunjukkan oleh capaian [ISI: data kunci, sertakan angka/persentase dan sumbernya]. Tren tiga tahun bergerak [ISI: naik/stabil/turun] dari [ISI: nilai TS-2] menjadi [ISI: nilai TS], dibuktikan dokumen sahih dan tautan yang dapat diakses asesor.',
+  'Pemosisian terhadap deskriptor Unggul: ambang menuntut [ISI: inti ambang skor Unggul butir ini], dan posisi UNITA [ISI: memenuhi/melampaui ambang] karena [ISI: bukti kunci].',
+  'Dalam siklus PPEPP, pelaksanaan dievaluasi melalui [ISI: mekanisme evaluasi, misalnya AMI dan monev] dengan temuan [ISI: temuan utama]; ditindaklanjuti melalui [ISI: PTK/RTL — contoh, status], menghasilkan [ISI: perbaikan terukur]. Kendala [ISI: kendala utama] diatasi dengan [ISI: langkah, target, waktu]. Dengan demikian, butir ini memenuhi deskriptor Unggul karena [ISI: simpulan alasan].',
 ].join('\n')
 
 export const isUrl = (u?: string) => /^https?:\/\/\S+$/i.test(u || '')

@@ -357,7 +357,7 @@ export function RichEditorModal({
           key={key}
           surfaceRef={surfaceRef}
           initialHtml={init}
-          ph="Tulis narasi di sini — gunakan toolbar untuk format, hyperlink, dan gambar. Klik “Sisipkan kerangka” di bawah untuk memuat kerangka jawaban butir ini."
+          ph="Tulis narasi di sini — gunakan toolbar untuk format, hyperlink, dan gambar. Klik “Sisipkan kerangka” di bawah untuk memuat kerangka paragraf narasi LED butir ini."
           onChange={(html) => (htmlRef.current = html)}
         />
         <div className="rte-foot" style={{ borderTop: '1px solid var(--line)' }}>
