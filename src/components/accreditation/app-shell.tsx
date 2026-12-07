@@ -5,6 +5,7 @@
  * hero foto kampus + ring simulasi Unggul + tabbar glass + popup larangan.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { KeyRound } from 'lucide-react'
 import { useStore } from './store'
 import { LoginView } from './login-view'
 import { SummaryTab } from './summary-tab'
@@ -13,6 +14,8 @@ import { LkptTab } from './lkpt-tab'
 import { NaskahTab } from './naskah-tab'
 import { ProfileTab } from './profile-tab'
 import { ScheduleTab } from './schedule-tab'
+import { UsersTab } from './users-tab'
+import { ChangePasswordDialog } from './account-dialogs'
 import { INS, KR, LKPT, krKode, OWNER, type DenyCtx } from '@/lib/accreditation'
 
 type TabDef = { id: TabId; label: string; badge?: 'led' | 'lkpt' }
@@ -25,7 +28,7 @@ const TABS: TabDef[] = [
   { id: 'profil', label: 'Identitas & tim' },
 ]
 
-type TabId = 'ringkasan' | 'indikator' | 'lkpt' | 'naskah' | 'jadwal' | 'profil'
+type TabId = 'ringkasan' | 'indikator' | 'lkpt' | 'naskah' | 'jadwal' | 'profil' | 'pengguna'
 
 /** Bintang deterministic (SSR & client identik). */
 function useStars(n = 26) {
@@ -48,6 +51,7 @@ function useStars(n = 26) {
 export function AppShell() {
   const { user, loading, logout, toast, data, deny, closeDenied, requestKrFocus } = useStore()
   const [tab, setTab] = useState<TabId>('ringkasan')
+  const [cpOpen, setCpOpen] = useState(false) // dialog ubah sandi sendiri
   const stars = useStars()
 
   if (loading) {
@@ -58,6 +62,9 @@ export function AppShell() {
     )
   }
   if (!user) return <LoginView />
+
+  // Tab Pengguna hanya untuk admin; akun lain tidak melihat nav-nya sama sekali.
+  const tabs: TabDef[] = user.role === 'admin' ? [...TABS, { id: 'pengguna', label: 'Pengguna' }] : TABS
 
   const ledFinal = INS.filter(i => data.isian[i.kode]?.status === 'Final').length
   const lkLengkap = LKPT.filter(([id]) => data.lkpt[id]?.status === 'Lengkap').length
@@ -122,13 +129,16 @@ export function AppShell() {
 
       {/* ================= TABBAR GLASS ================= */}
       <div className="tabbar sticky">
-        <div className="wrap tabwrap">
-          <TabNav tab={tab} setTab={setTab} ledFinal={ledFinal} lkLengkap={lkLengkap} />
+          <div className="wrap tabwrap">
+          <TabNav tab={tab} setTab={setTab} tabs={tabs} ledFinal={ledFinal} lkLengkap={lkLengkap} />
           <div className="acct">
             <div className="who">
               <b>{user.username}</b>
               <span>{user.role === 'admin' ? 'Admin · semua bagian' : user.label}</span>
             </div>
+            <button className="btn" onClick={() => setCpOpen(true)} title="Ubah kata sandi akun ini">
+              <KeyRound className="h-4 w-4" /> Ubah sandi
+            </button>
             <button className="btn" onClick={logout}>Keluar</button>
           </div>
         </div>
@@ -142,6 +152,7 @@ export function AppShell() {
         {tab === 'naskah' && <NaskahTab />}
         {tab === 'profil' && <ProfileTab />}
         {tab === 'jadwal' && <ScheduleTab />}
+        {tab === 'pengguna' && user.role === 'admin' && <UsersTab />}
       </main>
 
       <footer className="wrap">
@@ -157,6 +168,8 @@ export function AppShell() {
           {toast}
         </div>
       )}
+
+      {cpOpen && <ChangePasswordDialog onClose={() => setCpOpen(false)} />}
 
       {deny && (
         <DenyDialog
@@ -197,7 +210,7 @@ function SimRing({ skor }: { skor: number }) {
 }
 
 /** Nav tab dengan indikator tinta bergerak (tab-ink). */
-function TabNav({ tab, setTab, ledFinal, lkLengkap }: { tab: TabId; setTab: (t: TabId) => void; ledFinal: number; lkLengkap: number }) {
+function TabNav({ tab, setTab, tabs, ledFinal, lkLengkap }: { tab: TabId; setTab: (t: TabId) => void; tabs: TabDef[]; ledFinal: number; lkLengkap: number }) {
   const navRef = useRef<HTMLElement | null>(null)
   const inkRef = useRef<HTMLSpanElement | null>(null)
 
@@ -220,7 +233,7 @@ function TabNav({ tab, setTab, ledFinal, lkLengkap }: { tab: TabId; setTab: (t: 
   return (
     <nav className="tabs" role="tablist" aria-label="Bagian lembar kerja" ref={navRef}>
       <span className="tab-ink" ref={inkRef} aria-hidden="true" />
-      {TABS.map(t => {
+      {tabs.map(t => {
         const on = tab === t.id
         const badge = t.badge === 'led' ? `${ledFinal}/${INS.length}` : t.badge === 'lkpt' ? `${lkLengkap}/${LKPT.length}` : null
         return (

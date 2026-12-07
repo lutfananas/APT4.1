@@ -7,6 +7,7 @@ import raw from '../../src/data/accreditation.json'
 
 // ---------- tipe ringan runtime Workers ----------
 export interface D1Stmt<T = Record<string, unknown>> {
+  bind(...values: unknown[]): D1Stmt<T>
   first<T2 = T>(): Promise<T2 | null>
   all<T2 = T>(): Promise<{ results?: T2[]; success: boolean; meta?: Record<string, unknown> }>
   run(): Promise<{ success: boolean; meta?: Record<string, unknown> }>
@@ -21,6 +22,8 @@ export interface FEnv {
 export interface FCtx {
   request: Request
   env: FEnv
+  /** Parameter rute dinamis (mis. [id]) — diberi Pages Functions. */
+  params?: Record<string, string | string[]>
 }
 
 // ---------- respons JSON ----------
@@ -100,6 +103,20 @@ export interface SessionUser {
   label: string
 }
 
+// ---------- migrasi ringan (idempoten, sekali per isolate) ----------
+// Menambah kolom "aktif" bila basis data D1 belum memilikinya — sehingga
+// deploy fitur manajemen akun tidak butuh langkah migrasi manual.
+let schemaAktifOk = false
+export async function ensureUserSchema(ctx: FCtx): Promise<void> {
+  if (schemaAktifOk) return
+  const info = await ctx.env.DB.prepare('PRAGMA table_info("User")').all<{ name: string }>()
+  const cols = (info.results || []).map(r => String(r.name))
+  if (!cols.includes('aktif')) {
+    await ctx.env.DB.prepare('ALTER TABLE "User" ADD COLUMN aktif INTEGER DEFAULT 1').run()
+  }
+  schemaAktifOk = true
+}
+
 /** Ambil user sesi saat ini dari cookie (verifikasi DB setiap kali). */
 export async function getSessionUser(ctx: FCtx): Promise<SessionUser | null> {
   const secret = getSecret(ctx.env)
@@ -108,10 +125,13 @@ export async function getSessionUser(ctx: FCtx): Promise<SessionUser | null> {
   const m = cookie.match(/(?:^|;\s*)aptunita_session=([^;]+)/)
   const username = await verifyToken(m ? decodeURIComponent(m[1]) : undefined, secret)
   if (!username) return null
-  const u = await ctx.env.DB.prepare('SELECT id, username, role, kriteria, label FROM "User" WHERE username = ?')
+  await ensureUserSchema(ctx)
+  const u = await ctx.env.DB.prepare('SELECT id, username, role, kriteria, label, aktif FROM "User" WHERE username = ?')
     .bind(username)
-    .first<SessionUser>()
-  return u || null
+    .first<SessionUser & { aktif?: number }>()
+  // Akun nonaktif diperlakukan belum masuk — sesi lama langsung tidak berlaku.
+  if (!u || u.aktif === 0) return null
+  return { id: u.id, username: u.username, role: u.role, kriteria: u.kriteria, label: u.label }
 }
 
 function sessionCookie(token: string): string {
@@ -139,6 +159,27 @@ export async function audit(ctx: FCtx, username: string, action: string, path: s
 // ---------- izin & sanitasi (logika identik src/lib/accreditation.ts) ----------
 const INS = (raw as { INS: { kode: string; kriteria: string }[] }).INS
 const NK_KR = (raw as { NK_KR: Record<string, string> }).NK_KR
+export const KRITERIA = ((raw as unknown as { KR: [string, string][] }).KR || []).map(k => k[0])
+
+/**
+ * Kata sandi acak yang dibaca manusia: 10 karakter, tanpa huruf mudah tertukar
+ * (l/I/O/0/1), dijamin memuat huruf kecil, huruf besar, dan angka.
+ * Versi Web Crypto (runtime Workers).
+ */
+export function generatePassword(n = 10): string {
+  const lower = 'abcdefghjkmnpqrstuvwxyz'
+  const upper = 'ABCDEFGHJKMNPQRSTUVWXYZ'
+  const digits = '23456789'
+  const all = lower + upper + digits
+  const rnd = (len: number) => crypto.getRandomValues(new Uint32Array(1))[0] % len
+  const out: string[] = [lower[rnd(lower.length)], upper[rnd(upper.length)], digits[rnd(digits.length)]]
+  for (let i = out.length; i < n; i++) out.push(all[rnd(all.length)])
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = rnd(i + 1)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out.join('')
+}
 
 export function canWrite(acc: { username: string; role: string; kriteria: string }, category: string, itemKey: string): boolean {
   if (acc.role === 'admin') return true

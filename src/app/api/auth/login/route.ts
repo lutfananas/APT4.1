@@ -24,6 +24,13 @@ export async function POST(req: NextRequest) {
       })
       return NextResponse.json({ ok: false, error: 'Username atau kata sandi salah' }, { status: 401 })
     }
+    // Akun yang dinonaktifkan admin tidak dapat masuk (meski kredensialnya benar).
+    if (!user.aktif) {
+      await db.auditLog.create({
+        data: { username: user.username, action: 'denied', path: 'login', detail: 'Akun nonaktif' },
+      })
+      return NextResponse.json({ ok: false, error: 'Akun nonaktif — hubungi admin PPM' }, { status: 403 })
+    }
     await createSession(user.username)
     await db.auditLog.create({
       data: { username: user.username, action: 'login', path: 'login', detail: 'Login berhasil' },
