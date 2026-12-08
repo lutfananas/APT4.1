@@ -111,6 +111,106 @@ export const OWNER: Record<string, string> = {
   'Diferensiasi Misi': 'ppmk4',
 }
 
+/**
+ * Unit operasional penanggung jawab pengisian tabel LKPT — dipakai tab Tabel LKPT
+ * untuk pemisah/pengelompokan per unit agar setiap akun tahu tabel mana yang
+ * datanya harus disiapkan unit mana.
+ */
+export interface LkptUnit {
+  /** Kunci pendek, dipakai LKPT_PIC. */
+  key: string
+  singkat: string
+  nama: string
+  hex: string
+  uraian: string
+}
+
+export const LKPT_UNITS: LkptUnit[] = [
+  {
+    key: 'BAAK',
+    singkat: 'BAAK',
+    nama: 'Biro Administrasi Akademik',
+    hex: '#1f3c94',
+    uraian: 'Data akademik & kemahasiswaan: akreditasi prodi, jumlah mahasiswa/lulusan, kelulusan, tracer study, maba',
+  },
+  {
+    key: 'SDM',
+    singkat: 'Kepegawaian/SDM',
+    nama: 'Biro SDM & Kepegawaian',
+    hex: '#0f6f8f',
+    uraian: 'Data dosen tetap & tidak tetap, jabatan akademik, kualifikasi guru besar/doktor, rencana pendidikan doktor',
+  },
+  {
+    key: 'LPPM',
+    singkat: 'LPPM',
+    nama: 'Lembaga Penelitian & Pengabdian kepada Masyarakat',
+    hex: '#6a3fb5',
+    uraian: 'Luaran penelitian dosen, rekognisi dosen, karya dosen diterapkan masyarakat (penelitian & PkM)',
+  },
+  {
+    key: 'WKMS',
+    singkat: 'Kemahasiswaan',
+    nama: 'Bagian Kemahasiswaan (Wakil Rektor II)',
+    hex: '#b8572c',
+    uraian: 'Prestasi mahasiswa pada kompetisi/kegiatan tingkat nasional & internasional',
+  },
+  {
+    key: 'REKT',
+    singkat: 'Rektorat & Kaprodi',
+    nama: 'Rektorat & Kaprodi (Diferensiasi Misi)',
+    hex: '#8f4a68',
+    uraian: 'Daya saing lulusan sesuai bidang diferensiasi misi; penentuan bidang oleh rektorat',
+  },
+  {
+    key: 'PPM',
+    singkat: 'Pusat Penjaminan Mutu',
+    nama: 'Pusat Penjaminan Mutu (PPM)',
+    hex: '#2f7a3a',
+    uraian: 'Pengukuran kepuasan stakeholder (survei SPMI) dan pengelolaan hasilnya',
+  },
+  {
+    key: 'KEU',
+    singkat: 'Biro Keuangan',
+    nama: 'Biro Keuangan',
+    hex: '#9a7410',
+    uraian: 'Audit eksternal keuangan: laporan auditor independen & tindak lanjut rekomendasi',
+  },
+]
+
+export const lkptUnit = (key: string) => LKPT_UNITS.find(u => u.key === key)
+
+/**
+ * Pemetaan 24 tabel LKPT → unit penanggung jawab (+ unit pendukung data).
+ * LKPT tetap kolaboratif (semua akun bisa mengisi), pemetaan ini menunjukkan
+ * unit sumber data yang harus menyiapkan angka.
+ */
+export const LKPT_PIC: Record<string, { unit: string; pendukung?: string; ket: string }> = {
+  L01: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Status akreditasi tiap prodi dicek terakhir di PD Dikti; prodi beroperasi >2 tahun tanpa status dicatat "tidak terakreditasi".' },
+  L02: { unit: 'BAAK', pendukung: 'Kepegawaian/SDM', ket: 'Jumlah mahasiswa per jenjang dari BAAK; jumlah dosen tetap & tidak tetap dari kepegawaian.' },
+  L03: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Rasio kecukupan dosen tetap per prodi; data mahasiswa pembanding dari BAAK.' },
+  L04: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Dosen tidak tetap per kewenangan (nasional, lokal, dosen praktisi); proporsi maksimal sesuai ambang.' },
+  L05: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Nilai mata kuliah yang diambil mahasiswa di luar kurikulum inti prodi (mis. MKWU bersama).' },
+  L06: { unit: 'SDM', pendukung: 'LPPM', ket: 'Jumlah guru besar & dosen berpendidikan doktor; rencana pemenuhan GB ke depan.' },
+  L07: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Distribusi jabatan akademik dosen tetap (Lektor Kepala, Lektor, Asisten Ahli) per tahun.' },
+  L08: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Jumlah lulusan per prodi 3 tahun terakhir; tren harus tidak turun.' },
+  L09: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus tepat masa tempuh jenjang Sarjana (4 tahun) per angkatan.' },
+  L10: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus tepat masa tempuh jenjang Diploma Tiga (3 tahun) per angkatan.' },
+  L11: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus ≤ 2× masa tempuh jenjang Sarjana (8 tahun) per angkatan.' },
+  L12: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus ≤ 2× masa tempuh jenjang Diploma (6 tahun) per angkatan.' },
+  L13: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Hasil tracer study: tempat kerja & kesesuaian bidang; sinkron dengan PD Dikti.' },
+  L14: { unit: 'BAAK', pendukung: 'PPM', ket: 'Kepuasan pengguna lulusan (tracer study) per aspek etika, keahlian, bahasa Inggris, dsb.' },
+  L15: { unit: 'BAAK', pendukung: 'Rektorat', ket: 'Jumlah mahasiswa baru per prodi 3 tahun terakhir (data admisi/PPMB); tren harus tidak turun.' },
+  L16: { unit: 'WKMS', pendukung: 'Kaprodi', ket: 'Prestasi mahasiswa tingkat nasional & internasional 3 tahun terakhir (jumlah dan tingkat).' },
+  L17: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Waktu tunggu lulusan dari tracer study per prodi (bulan sebelum mendapat pekerjaan).' },
+  L18: { unit: 'REKT', pendukung: 'Kaprodi', ket: 'Daya saing lulusan per bidang diferensiasi misi; pilihan bidang (picker) ditetapkan rektorat.' },
+  L19: { unit: 'LPPM', pendukung: 'Kepegawaian/SDM', ket: 'Luaran penelitian dosen tetap (jurnal, HKI, buku) 3 tahun terakhir per kategori.' },
+  L20: { unit: 'LPPM', pendukung: 'Kepegawaian/SDM', ket: 'Rekognisi dosen tetap pada kegiatan ilmiah nasional/internasional 3 tahun terakhir.' },
+  L21: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Karya dosen tetap hasil penelitian yang terekognisi/diterapkan masyarakat 3 tahun terakhir.' },
+  L22: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Karya dosen tetap hasil PkM yang terekognisi/diterapkan masyarakat 3 tahun terakhir.' },
+  L23: { unit: 'PPM', pendukung: 'BAAK', ket: 'Hasil pengukuran kepuasan stakeholder (aspek penilaian) dan tindak lanjutnya.' },
+  L24: { unit: 'KEU', pendukung: 'Rektorat', ket: 'Opini audit eksternal keuangan, saran auditor, dan tindak lanjutnya.' },
+}
+
 /** Konteks percobaan akses yang ditolak — menentukan isi popup. */
 export type DenyCtx =
   | { kind: 'isian'; kode: string; kr: string }

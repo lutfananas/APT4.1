@@ -6,7 +6,7 @@
  */
 import React, { useMemo } from 'react'
 import { useStore } from './store'
-import { INS, KR, LKPT, krKode, krColor, KR_HEX } from '@/lib/accreditation'
+import { INS, KR, LKPT, LKPT_PIC, LKPT_UNITS, krKode, krColor, KR_HEX } from '@/lib/accreditation'
 
 const SASARAN = ['Masukan', 'Proses', 'Luaran', 'Dampak']
 const krHex = (k: string) => KR_HEX[Math.max(0, krColor(k))] || 'var(--accent)'
@@ -24,6 +24,14 @@ export function SummaryTab({ onGo }: { onGo: (t: 'indikator' | 'lkpt' | 'naskah'
     const lkLengkap = LKPT.filter(([id]) => data.lkpt[id]?.status === 'Lengkap')
     const lkTerisi = LKPT.map(([id]) => Number(data.lkpt[id]?.terisi ?? 0) || 0)
     const lkAvg = lkTerisi.length ? Math.round(lkTerisi.reduce((a, b) => a + b, 0) / LKPT.length) : 0
+    // tanggung jawab pengisian LKPT per unit penanggung jawab
+    const perUnit = LKPT_UNITS.map(u => {
+      const t = LKPT.filter(([id]) => LKPT_PIC[id]?.unit === u.key)
+      const lg = t.filter(([id]) => data.lkpt[id]?.status === 'Lengkap').length
+      const ter = t.map(([id]) => Number(data.lkpt[id]?.terisi ?? 0) || 0)
+      const avg = ter.length ? Math.round(ter.reduce((a, b) => a + b, 0) / t.length) : 0
+      return { u, n: t.length, lg, avg, kode: t.map(([id]) => id).join(' · ') }
+    })
     const sp = INS.filter(i => i.sp_u)
     const spOk = sp.filter(i => data.isian[i.kode]?.sim_u === 'ya').length
     // stack per kriteria (final)
@@ -49,7 +57,7 @@ export function SummaryTab({ onGo }: { onGo: (t: 'indikator' | 'lkpt' | 'naskah'
     const nextJ = jAll
       .filter(j => j.mulai && j.status !== 'Selesai')
       .sort((a, b) => a.mulai.localeCompare(b.mulai))[0]
-    return { simYa, simTidak, simNa, skor, final: final.length, bukti: bukti.length, lkLengkap: lkLengkap.length, lkAvg, sp, spOk, finalPerKr, mx, stKr, nextJ }
+    return { simYa, simTidak, simNa, skor, final: final.length, bukti: bukti.length, lkLengkap: lkLengkap.length, lkAvg, sp, spOk, finalPerKr, mx, stKr, nextJ, perUnit }
   }, [data])
 
   const tileIcon = (d: string) => (
@@ -124,6 +132,33 @@ export function SummaryTab({ onGo }: { onGo: (t: 'indikator' | 'lkpt' | 'naskah'
             <i className="grow" style={{ width: `${Math.round((s.lkLengkap / LKPT.length) * 100)}%` }} />
           </div>
           <div className="foot">rata-rata keterisian {s.lkAvg}% — kolaboratif seluruh tim</div>
+        </div>
+      </div>
+
+      {/* ===== TANGGUNG JAWAB LKPT PER UNIT ===== */}
+      <div className="dcard">
+        <h2>Tanggung jawab pengisian Tabel LKPT per unit</h2>
+        <p className="hint">Setiap tabel LKPT ditanggung jawabi satu unit operasional — pengisian di aplikasi tetap kolaboratif, tetapi data angka harus berasal dari unit di bawah ini.</p>
+        <div className="unitlist">
+          {s.perUnit.map(({ u, n, lg, avg, kode }) => (
+            <div key={u.key} className="unitrow" style={{ ['--uc' as string]: u.hex }}>
+              <span className="udot" aria-hidden="true" />
+              <div className="umain">
+                <b>{u.nama}</b>
+                <em>{u.uraian}</em>
+                <small className="mono">{kode}</small>
+              </div>
+              <div className="ustat" aria-label={`${lg} dari ${n} tabel lengkap, keterisian rata-rata ${avg} persen`}>
+                <b>{lg}/{n}</b>
+                <span>lengkap · {avg}% terisi</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: 10 }}>
+          <button type="button" className="btn" onClick={() => onGo('lkpt')}>
+            Buka Tabel LKPT
+          </button>
         </div>
       </div>
 

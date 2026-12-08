@@ -3,11 +3,12 @@
 /**
  * Tab Tabel LKPT — accordion gaya asli (.acc): ringkas dengan mini-meter,
  * fbody ask (kolom diminta + ketentuan) + fill, savebar. LKPT kolaboratif:
- * seluruh akun tim dapat mengisi.
+ * seluruh akun tim dapat mengisi, tetapi dipetakan per unit penanggung jawab
+ * (pemisah grup + chip unit) supaya jelas tabel mana yang datanya siapa.
  */
 import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { LKPT, LKPT_GRID } from '@/lib/accreditation'
+import { LKPT, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/lib/accreditation'
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
@@ -15,36 +16,88 @@ import { LkptGrid } from './lkpt-grid'
 export function LkptTab() {
   const { data } = useStore()
   const [q, setQ] = useState('')
+  const [fu, setFu] = useState<string | null>(null)
   const [open, setOpen] = useState<string | null>(LKPT[0][0])
+
+  const unitOf = (id: string) => LKPT_PIC[id]?.unit || ''
+  const jumlahUnit = (key: string) => LKPT.filter(([id]) => unitOf(id) === key).length
 
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase()
-    if (!qq) return LKPT
-    return LKPT.filter(([id, tab, jud, , src, kolom]) => `${id} ${tab} ${jud} ${src} ${kolom}`.toLowerCase().includes(qq))
-  }, [q])
+    return LKPT.filter(([id, tab, jud, , src, kolom]) => {
+      if (fu && unitOf(id) !== fu) return false
+      return !qq || `${id} ${tab} ${jud} ${src} ${kolom}`.toLowerCase().includes(qq)
+    })
+  }, [q, fu])
 
   const lengkap = LKPT.filter(([id]) => data.lkpt[id]?.status === 'Lengkap').length
 
+  // Susun daftar berurut resmi L01–L24, sisipkan pemisah setiap ganti unit.
+  const rows: React.ReactNode[] = []
+  let lastUnit: string | null = null
+  let sepIx = 0
+  for (const [id, tab, jud, ind, src, kolom, cat] of filtered) {
+    const u = unitOf(id)
+    if (u !== lastUnit) {
+      const unit = lkptUnit(u)
+      const total = unit ? jumlahUnit(unit.key) : 0
+      rows.push(
+        unit && (
+          <div key={`sep-${u}-${sepIx++}`} className="lkpt-sep" style={{ ['--uc' as string]: unit.hex }} role="separator" aria-label={`Unit ${unit.nama}`}>
+            <span className="sdot" aria-hidden="true" />
+            <span className="sn">
+              <b>{unit.nama}</b>
+              <em>{unit.uraian}</em>
+            </span>
+            <span className="cnt">{total} tabel</span>
+          </div>
+        )
+      )
+      lastUnit = u
+    }
+    rows.push(
+      <LkptRow key={id} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
+    )
+  }
+
   return (
     <section role="tabpanel" style={{ gap: 12 }}>
-      <div className="dcard" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <input
-          type="search"
-          value={q}
-          onChange={e => setQ(e.target.value)}
-          placeholder="Cari tabel (kode, judul, sumber)…"
-          aria-label="Cari tabel LKPT"
-          style={{ flex: '1 1 220px' }}
-        />
-        <span className="pill na">
-          {lengkap}/{LKPT.length} Lengkap
-        </span>
+      <div className="dcard" style={{ flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <input
+            type="search"
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            placeholder="Cari tabel (kode, judul, sumber)…"
+            aria-label="Cari tabel LKPT"
+            style={{ flex: '1 1 220px' }}
+          />
+          <span className="pill na">
+            {lengkap}/{LKPT.length} Lengkap
+          </span>
+        </div>
+        <div className="chips" aria-label="Filter unit penanggung jawab">
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Unit pengisi:</span>
+          <button type="button" className={`chip${!fu ? ' act' : ''}`} onClick={() => setFu(null)} aria-pressed={!fu}>
+            Semua ({LKPT.length})
+          </button>
+          {LKPT_UNITS.map(u => (
+            <button
+              key={u.key}
+              type="button"
+              className="chip"
+              style={{ ['--uc' as string]: u.hex }}
+              onClick={() => setFu(fu === u.key ? null : u.key)}
+              aria-pressed={fu === u.key}
+            >
+              {u.singkat} ({jumlahUnit(u.key)})
+            </button>
+          ))}
+        </div>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {filtered.map(([id, tab, jud, ind, src, kolom, cat]) => (
-          <LkptRow key={id} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
-        ))}
+        {rows}
         {filtered.length === 0 && <div className="empty">Tidak ada tabel yang cocok dengan pencarian.</div>}
       </div>
     </section>
@@ -56,6 +109,8 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
   const stored = data.lkpt[id] || {}
   const spec = LKPT_GRID[id]
   const rw = canWrite('lkpt', id)
+  const pic = LKPT_PIC[id]
+  const unit = pic ? lkptUnit(pic.unit) : undefined
   const [d, setD] = useState<LkptData>({
     status: stored.status || 'Belum mulai',
     terisi: (stored.terisi ?? '') as number | '',
@@ -83,7 +138,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
   const pct = Number(d.terisi ?? 0) || 0
 
   return (
-    <details className="acc" open={open} onToggle={e => { const t = e.currentTarget.open; if (t !== open) onToggle() }}>
+    <details className="acc acc-lkpt" open={open} onToggle={e => { const t = e.currentTarget.open; if (t !== open) onToggle() }}>
       <summary>
         <span className="t">{id} · {tab}</span>
         <span className="n">
@@ -92,6 +147,11 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
             Indikator {ind} · {src}
           </small>
         </span>
+        {unit && (
+          <span className="uchip" style={{ ['--uc' as string]: unit.hex }} title={`Unit penanggung jawab: ${unit.nama}`}>
+            {unit.singkat}
+          </span>
+        )}
         <span className="mini" aria-hidden="true">
           <i style={{ width: `${pct}%` }} />
         </span>
@@ -117,6 +177,13 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
               <p className="mono" style={{ fontSize: 13 }}>{tab}</p>
             </div>
           </div>
+          {unit && (
+            <div className="picline" style={{ ['--uc' as string]: unit.hex }}>
+              <b>Unit penanggung jawab: {unit.nama}</b>
+              {pic?.pendukung && <span> · unit pendukung data: {pic.pendukung}</span>}
+              {pic?.ket && <em>{pic.ket}</em>}
+            </div>
+          )}
         </div>
         <div className="fill">
           {spec && (
