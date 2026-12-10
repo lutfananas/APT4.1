@@ -282,9 +282,9 @@ function IndicatorDetail({ kode }: { kode: string }) {
           <div className="field">
             <FieldLabel>Link bukti</FieldLabel>
             <FieldHint>
-              Satu dokumen satu baris, beri nama sesuai judul dokumen. Pakai tautan yang bisa dibuka asesor tanpa login.
-              Dokumen formal sebaiknya bertanda tangan/SK, bukan draf. Pastikan SEMUA bukti wajib pada checklist di bawah
-              tersedia — klik item yang belum ada untuk menambahkan barisnya.
+              Satu dokumen satu baris. Bukti wajib: klik item di checklist untuk mengunggah filenya langsung ke Drive —
+              nama otomatis sesuai daftar. Dokumen di luar checklist: pakai tombol Upload dan beri nama sendiri. Pakai
+              tautan yang bisa dibuka asesor tanpa login; dokumen formal sebaiknya bertanda tangan/SK, bukan draf.
             </FieldHint>
             <BuktiUpload
               target={`B${i.kode}`}
@@ -298,6 +298,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
               saranKriteria={buktiUntukButir(i.kriteria, i.kode)}
               namaKriteria={i.kriteria}
               target={`B${i.kode}`}
+              onAdd={addDriveFile}
               onReplace={replaceDriveFile}
               disabled={!rw}
               setLinks={l => mut({ bukti: l })}

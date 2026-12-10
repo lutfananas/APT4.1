@@ -57,7 +57,17 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
 
   try {
     const bytes = await file.arrayBuffer()
-    const nama = (file.name || 'bukti').replace(/[\r\n]/g, ' ').slice(0, 180)
+    // Nama opsional dari klien: nama template checklist / nama yang diketik user.
+    // Ekstensi dijaga agar file di Drive tetap terbuka dengan aplikasi pendampingnya.
+    const provided = String(form.get('nama') || '')
+      .replace(/[\r\n]/g, ' ')
+      .trim()
+      .slice(0, 180)
+    const mext = file.name.match(/\.[A-Za-z0-9]{1,8}$/)
+    const ext = mext ? mext[0] : ''
+    let nama = provided || (file.name || 'bukti').replace(/[\r\n]/g, ' ').slice(0, 180)
+    if (provided && ext && !nama.toLowerCase().endsWith(ext.toLowerCase())) nama += ext
+    nama = nama.trim().slice(0, 180)
     const f = await uploadToFolder(ctx.env, dest.id, nama, file.type || 'application/octet-stream', bytes)
     await audit(ctx, user.username, 'upload', `upload/${target}`, `${nama} (${file.size} B)`)
     return json({

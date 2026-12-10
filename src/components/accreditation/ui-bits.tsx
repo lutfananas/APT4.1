@@ -7,6 +7,7 @@
 import React from 'react'
 import { Check, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
+import { uploadDriveFile } from '@/lib/drive-upload'
 import type { DenyCtx } from '@/lib/accreditation'
 
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
@@ -135,6 +136,7 @@ export function LinkEditor({
   namaKriteria = '',
   target,
   onReplace,
+  onAdd,
 }: {
   links: { nama: string; url: string }[]
   setLinks: (l: { nama: string; url: string }[]) => void
@@ -143,10 +145,12 @@ export function LinkEditor({
   /** Daftar bukti wajib tingkat kriteria (dari BUKTI di accreditation.json). */
   saranKriteria?: string[]
   namaKriteria?: string
-  /** Kode target folder Drive (B<kode> / L01..L24) — wajib bila onReplace diisi. */
+  /** Kode target folder Drive (B<kode> / L01..L24) — wajib bila onReplace/onAdd diisi. */
   target?: string
   /** Jika diisi: baris berlink Drive dapat "Ganti file" — unggah versi baru, file lama ke tempat sampah Drive. */
   onReplace?: (ix: number, e: { nama: string; url: string }) => Promise<void> | void
+  /** Jika diisi: chip checklist langsung unggah file ke Drive dengan nama sesuai template (baris baru + simpan). */
+  onAdd?: (e: { nama: string; url: string }) => Promise<void> | void
 }) {
   const { showToast } = useStore()
   const have = new Set(links.map(l => (l.nama || '').trim()))
@@ -185,6 +189,27 @@ export function LinkEditor({
       setReplBusy(false)
       setReplIx(null)
       if (replRef.current) replRef.current.value = ''
+    }
+  }
+
+  // ==== Unggah langsung dari chip checklist: nama otomatis sesuai template ====
+  const [chipBusy, setChipBusy] = React.useState<string | null>(null)
+  const chipRef = React.useRef<HTMLInputElement>(null)
+  const chipNamaRef = React.useRef<string>('')
+  const doChipUpload = async (f: File) => {
+    const nm = chipNamaRef.current
+    if (!f || !nm || !target || !onAdd) return
+    setChipBusy(nm)
+    try {
+      const res = await uploadDriveFile(f, target, nm)
+      if (!res.ok || !res.file) throw new Error(res.error || 'Gagal mengunggah')
+      await onAdd({ nama: nm, url: res.file.url })
+      showToast(`"${nm}" terunggah ke Google Drive ✓`)
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Gagal mengunggah')
+    } finally {
+      setChipBusy(null)
+      if (chipRef.current) chipRef.current.value = ''
     }
   }
 
@@ -261,6 +286,15 @@ export function LinkEditor({
           onChange={e => e.target.files?.[0] && void doReplace(e.target.files[0])}
         />
       )}
+      {onAdd && target && !disabled && (
+        <input
+          ref={chipRef}
+          type="file"
+          hidden
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
+          onChange={e => e.target.files?.[0] && void doChipUpload(e.target.files[0])}
+        />
+      )}
       {!disabled && (
         <button type="button" className="btn ghost" onClick={() => setLinks([...links, { nama: '', url: '' }])}>
           <Plus className="h-3.5 w-3.5" /> Tambah link bukti
@@ -270,18 +304,25 @@ export function LinkEditor({
       {saran.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik untuk menambah baris, lalu tempel tautannya:'}
+            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah filenya ke Google Drive (nama otomatis sesuai daftar):'}
           </span>
           {saran.map(nm => (
             <button
               key={nm}
               type="button"
               className="chip"
-              disabled={disabled || have.has(nm)}
-              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : 'Tambahkan sebagai baris link bukti'}
-              onClick={() => setLinks([...links, { nama: nm, url: '' }])}
+              disabled={disabled || have.has(nm) || chipBusy === nm}
+              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : disabled ? '' : 'Unggah file bukti ini ke Google Drive — nama dokumen otomatis sesuai daftar'}
+              onClick={() => {
+                if (!onAdd || !target) {
+                  setLinks([...links, { nama: nm, url: '' }])
+                  return
+                }
+                chipNamaRef.current = nm
+                chipRef.current?.click()
+              }}
             >
-              {have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
+              {chipBusy === nm ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
               {nm}
             </button>
           ))}
@@ -292,18 +333,25 @@ export function LinkEditor({
       {saranKriteria.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik untuk menambah baris, lalu tempel tautannya:'}`}
+            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah filenya ke Google Drive (nama otomatis sesuai daftar):'}`}
           </span>
           {saranKriteria.map(nm => (
             <button
               key={nm}
               type="button"
               className="chip"
-              disabled={disabled || have.has(nm)}
-              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : 'Tambahkan sebagai baris link bukti'}
-              onClick={() => setLinks([...links, { nama: nm, url: '' }])}
+              disabled={disabled || have.has(nm) || chipBusy === nm}
+              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : disabled ? '' : 'Unggah file bukti ini ke Google Drive — nama dokumen otomatis sesuai daftar'}
+              onClick={() => {
+                if (!onAdd || !target) {
+                  setLinks([...links, { nama: nm, url: '' }])
+                  return
+                }
+                chipNamaRef.current = nm
+                chipRef.current?.click()
+              }}
             >
-              {have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
+              {chipBusy === nm ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
               {nm}
             </button>
           ))}

@@ -262,6 +262,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
             <LinkEditor
               links={d.bukti}
               target={id}
+              onAdd={addDriveFile}
               onReplace={replaceDriveFile}
               disabled={!rw}
               setLinks={l => mut({ bukti: l })}
