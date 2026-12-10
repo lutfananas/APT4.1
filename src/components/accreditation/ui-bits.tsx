@@ -5,7 +5,7 @@
  * SaveBar (savebar), LinkEditor (links/lnk/chip), pill status, Shield larangan.
  */
 import React from 'react'
-import { Check, Loader2, Plus, RefreshCw, X } from 'lucide-react'
+import { Check, Eye, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
 import { uploadDriveFile } from '@/lib/drive-upload'
 import type { DenyCtx } from '@/lib/accreditation'
@@ -213,6 +213,18 @@ export function LinkEditor({
     }
   }
 
+  /** Hapus satu baris bukti; bila barisnya berlink file Drive, file dipindah ke tempat sampah Drive. */
+  const hapusBaris = (ix: number) => {
+    const id = driveFileId(links[ix]?.url)
+    setLinks(links.filter((_, i2) => i2 !== ix))
+    if (id)
+      void fetch('/api/upload', {
+        method: 'DELETE',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fileId: id }),
+      }).catch(() => {})
+  }
+
   return (
     <div className="links">
       {links.map((l, i) => (
@@ -233,48 +245,44 @@ export function LinkEditor({
             disabled={disabled}
             onChange={e => patch(i, { url: e.target.value.trim() })}
           />
-          {isUrl(l.url) ? (
-            <>
-              <a className="openlink" style={{ width: 32, textAlign: 'center' }} href={l.url} target="_blank" rel="noopener noreferrer" title="Buka link">
-                ↗
-              </a>
-              {onReplace && target && driveFileId(l.url) && (
-                <button
-                  type="button"
-                  className="icon"
-                  aria-label="Ganti file di Google Drive"
-                  title="Ganti file: unggah versi baru ke folder yang sama — file lama pindah ke tempat sampah Drive"
-                  disabled={disabled || replBusy}
-                  onClick={() => {
-                    setReplIx(i)
-                    replRef.current?.click()
-                  }}
-                >
-                  {replBusy && replIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                </button>
-              )}
-            </>
-          ) : (
+          {isUrl(l.url) && (
+            <a
+              className="openlink"
+              style={{ width: 32, textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              href={l.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Lihat lampiran di tab baru"
+              title="Lihat lampiran di tab baru"
+            >
+              <Eye className="h-4 w-4" />
+            </a>
+          )}
+          {isUrl(l.url) && onReplace && target && driveFileId(l.url) && (
             <button
               type="button"
               className="icon"
-              aria-label="Hapus link"
-              disabled={disabled}
+              aria-label="Ganti file di Google Drive"
+              title="Ganti file: unggah versi baru ke folder yang sama — file lama pindah ke tempat sampah Drive"
+              disabled={disabled || replBusy}
               onClick={() => {
-                const id = driveFileId(l.url)
-                setLinks(links.filter((_, ix) => ix !== i))
-                // Baris file Drive yang dihapus ikut dipindah ke tempat sampah Drive (diam-diam).
-                if (id)
-                  void fetch('/api/upload', {
-                    method: 'DELETE',
-                    headers: { 'content-type': 'application/json' },
-                    body: JSON.stringify({ fileId: id }),
-                  }).catch(() => {})
+                setReplIx(i)
+                replRef.current?.click()
               }}
             >
-              <X className="h-4 w-4" />
+              {replBusy && replIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             </button>
           )}
+          <button
+            type="button"
+            className="icon"
+            aria-label="Hapus baris bukti"
+            disabled={disabled}
+            title={driveFileId(l.url) ? 'Hapus baris — file di Google Drive dipindah ke tempat sampah' : 'Hapus baris'}
+            onClick={() => hapusBaris(i)}
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       ))}
       {onReplace && target && (

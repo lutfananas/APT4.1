@@ -1268,13 +1268,13 @@ section[role="tabpanel"] {
 }
 .lnk {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) 32px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
   gap: 6px;
   align-items: center;
 }
 @media (max-width: 520px) {
   .lnk {
-    grid-template-columns: 1fr 32px;
+    grid-template-columns: 1fr auto;
   }
   .lnk input:first-child {
     grid-column: 1 / -1;
