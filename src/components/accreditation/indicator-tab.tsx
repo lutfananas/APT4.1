@@ -170,6 +170,14 @@ function IndicatorDetail({ kode }: { kode: string }) {
     await doSave(next)
   }
 
+  /** Ganti file Drive pada baris ix (LinkEditor memindahkan file lama ke tempat sampah Drive). */
+  const replaceDriveFile = async (ix: number, e: { nama: string; url: string }) => {
+    const next = d.bukti.map((x, ix2) => (ix2 === ix ? { nama: x.nama, url: e.url } : x))
+    setD(prev => ({ ...prev, bukti: next }))
+    setDirty(true)
+    await doSave(next)
+  }
+
   const denyCtx = { kind: 'isian', kode: i.kode, kr: i.kriteria } as const
 
   return (
@@ -289,6 +297,8 @@ function IndicatorDetail({ kode }: { kode: string }) {
               saran={i.bukti_saran}
               saranKriteria={buktiUntukButir(i.kriteria, i.kode)}
               namaKriteria={i.kriteria}
+              target={`B${i.kode}`}
+              onReplace={replaceDriveFile}
               disabled={!rw}
               setLinks={l => mut({ bukti: l })}
             />

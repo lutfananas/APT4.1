@@ -5,7 +5,7 @@
  * SaveBar (savebar), LinkEditor (links/lnk/chip), pill status, Shield larangan.
  */
 import React from 'react'
-import { Check, Loader2, Plus, X } from 'lucide-react'
+import { Check, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
 import type { DenyCtx } from '@/lib/accreditation'
 
@@ -133,6 +133,8 @@ export function LinkEditor({
   saran = [],
   saranKriteria = [],
   namaKriteria = '',
+  target,
+  onReplace,
 }: {
   links: { nama: string; url: string }[]
   setLinks: (l: { nama: string; url: string }[]) => void
@@ -141,10 +143,51 @@ export function LinkEditor({
   /** Daftar bukti wajib tingkat kriteria (dari BUKTI di accreditation.json). */
   saranKriteria?: string[]
   namaKriteria?: string
+  /** Kode target folder Drive (B<kode> / L01..L24) — wajib bila onReplace diisi. */
+  target?: string
+  /** Jika diisi: baris berlink Drive dapat "Ganti file" — unggah versi baru, file lama ke tempat sampah Drive. */
+  onReplace?: (ix: number, e: { nama: string; url: string }) => Promise<void> | void
 }) {
+  const { showToast } = useStore()
   const have = new Set(links.map(l => (l.nama || '').trim()))
   const patch = (i: number, p: Partial<{ nama: string; url: string }>) => setLinks(links.map((x, ix) => (ix === i ? { ...x, ...p } : x)))
   const tercantum = saran.filter(nm => have.has(nm)).length
+
+  // ==== Ganti file sekali klik (baris berlink Google Drive) ====
+  const [replIx, setReplIx] = React.useState<number | null>(null)
+  const [replBusy, setReplBusy] = React.useState(false)
+  const replRef = React.useRef<HTMLInputElement>(null)
+  const doReplace = async (f: File) => {
+    const ix = replIx
+    if (!f || ix === null || !target) return
+    setReplBusy(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', f)
+      fd.append('target', target)
+      const r = await fetch('/api/upload', { method: 'POST', body: fd })
+      const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string; file?: { nama: string; url: string } } | null
+      if (!(r.ok && j?.ok && j.file)) throw new Error(j?.error || `Gagal mengunggah (${r.status})`)
+      const oldId = driveFileId(links[ix]?.url)
+      patch(ix, { url: j.file.url })
+      // File lama dipindah ke tempat sampah Drive (diam-diam), sama seperti hapus baris.
+      if (oldId)
+        void fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ fileId: oldId }),
+        }).catch(() => {})
+      void onReplace?.(ix, { nama: j.file.nama, url: j.file.url })
+      showToast('File diganti — versi lama pindah ke tempat sampah Drive ✓')
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Gagal mengganti file')
+    } finally {
+      setReplBusy(false)
+      setReplIx(null)
+      if (replRef.current) replRef.current.value = ''
+    }
+  }
+
   return (
     <div className="links">
       {links.map((l, i) => (
@@ -166,9 +209,26 @@ export function LinkEditor({
             onChange={e => patch(i, { url: e.target.value.trim() })}
           />
           {isUrl(l.url) ? (
-            <a className="openlink" style={{ width: 32, textAlign: 'center' }} href={l.url} target="_blank" rel="noopener noreferrer" title="Buka link">
-              ↗
-            </a>
+            <>
+              <a className="openlink" style={{ width: 32, textAlign: 'center' }} href={l.url} target="_blank" rel="noopener noreferrer" title="Buka link">
+                ↗
+              </a>
+              {onReplace && target && driveFileId(l.url) && (
+                <button
+                  type="button"
+                  className="icon"
+                  aria-label="Ganti file di Google Drive"
+                  title="Ganti file: unggah versi baru ke folder yang sama — file lama pindah ke tempat sampah Drive"
+                  disabled={disabled || replBusy}
+                  onClick={() => {
+                    setReplIx(i)
+                    replRef.current?.click()
+                  }}
+                >
+                  {replBusy && replIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                </button>
+              )}
+            </>
           ) : (
             <button
               type="button"
@@ -192,6 +252,15 @@ export function LinkEditor({
           )}
         </div>
       ))}
+      {onReplace && target && (
+        <input
+          ref={replRef}
+          type="file"
+          hidden
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
+          onChange={e => e.target.files?.[0] && void doReplace(e.target.files[0])}
+        />
+      )}
       {!disabled && (
         <button type="button" className="btn ghost" onClick={() => setLinks([...links, { nama: '', url: '' }])}>
           <Plus className="h-3.5 w-3.5" /> Tambah link bukti
