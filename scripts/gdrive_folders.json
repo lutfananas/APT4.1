@@ -1,0 +1,194 @@
+{
+ "root": {
+  "name": "APT UNITA 2027",
+  "id": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+ },
+ "folders": [
+  {
+   "code": "L01",
+   "name": "L01 Akreditasi program studi (butir 4)",
+   "id": "1GwL0IsVpD5AVWI-X6AShFYH4-ugm1RDB",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L02",
+   "name": "L02 Rasio dosen terhadap mahasiswa (butir 6C)",
+   "id": "1YHvmLNVM0qn5N9bcfptLfuP0mcpQ9jJ3",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L03",
+   "name": "L03 Kecukupan dosen tetap (butir 7A)",
+   "id": "1WrdRGnYpxc9SFMj7dAc2IR8wszFnZnWD",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L04",
+   "name": "L04 Kecukupan dosen tidak tetap (butir 7B)",
+   "id": "1_4eSXCZrxHvuvqcEzbRlpTJ6qZavqyMK",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L05",
+   "name": "L05 Beban belajar di luar program studi (butir 10B)",
+   "id": "1E4SobeoZOnlOKgEUlaTPKPAQytZPi8cs",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L06",
+   "name": "L06 Guru besar program studi doktor (butir 7C)",
+   "id": "1v8H8G2RfHTgb9Qqw2cTkPLBRhDemt9bw",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L07",
+   "name": "L07 Jabatan akademik dosen tetap (butir 11)",
+   "id": "1pAcii8ExWmcY-d79Y11ObxIkBqtqFIg9",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L08",
+   "name": "L08 Tren penurunan lulusan (butir 12A)",
+   "id": "1mueJHv3Na_tFIc6-PxeC_JeKNpHrpEYb",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L09",
+   "name": "L09 Kelulusan tepat masa tempuh · Sarjana (butir 12A)",
+   "id": "1Sl0IVVNrsv6SD-T77DH09RvwEEh0Ll07",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L10",
+   "name": "L10 Kelulusan tepat masa tempuh · Diploma Tiga (butir 12A)",
+   "id": "1l-mRUZkYgfYtBqlSVw1s28USZR0NTRPN",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L11",
+   "name": "L11 Kelulusan ≤ 2× masa tempuh · Sarjana (butir 12A)",
+   "id": "1Dq_Srhu1lVmiFOq1RI-9US75NYWRfDn6",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L12",
+   "name": "L12 Kelulusan ≤ 2× masa tempuh · Diploma (butir 12A)",
+   "id": "1bllaNQBnu6zJyOh3cQPiCdWXK8GYz3G0",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L13",
+   "name": "L13 Pengakuan kompetensi lulusan (butir 14A)",
+   "id": "1gxcUABHh08JHu9_Z24m6zoj_lkMpokHk",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L14",
+   "name": "L14 Kepuasan pengguna lulusan (butir 14B)",
+   "id": "1YxQ3SwTcHIgWztdCcHz00lg_ySZYWdZx",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L15",
+   "name": "L15 Tren penurunan mahasiswa baru (butir 15A)",
+   "id": "1lQyGv-QkbKCacYcTSDiOPiYgfsqXv2k5",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L16",
+   "name": "L16 Prestasi mahasiswa (butir 15B)",
+   "id": "1DGMpgR_jzx7GNmeG0p6p00IyyivyE4kd",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L17",
+   "name": "L17 Waktu tunggu lulusan (butir 15A)",
+   "id": "1w8BVXn5CgUPnEW6J6A7BCzvbC_fFOZd0",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L18",
+   "name": "L18 Daya saing lulusan sesuai diferensiasi misi (butir 14A)",
+   "id": "1uaL2UzIsMF9X55b_0fNqhafiOZ1tuvA5",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L19",
+   "name": "L19 Luaran penelitian dosen tetap (butir 18C)",
+   "id": "1zxllh6fL4DRYCUucBsvcbkgwkpOCpOSy",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L20",
+   "name": "L20 Rekognisi dosen tetap (butir 23B)",
+   "id": "1VdNk08siB4N1GcRG72yKz2Jlk6ZrsSWu",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L21",
+   "name": "L21 Karya dosen tetap terekognisi/diterapkan masyarakat (hasil penelitian) (butir 23B)",
+   "id": "1M1cPI5Q-31mKCNwXvBEcxgEs_WtlR-bR",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L22",
+   "name": "L22 Karya dosen tetap terekognisi/diterapkan masyarakat (hasil PkM) (butir 23B)",
+   "id": "1v4Pe374HuzlDBYIPkIi13BgIji8rKrbM",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L23",
+   "name": "L23 Pengukuran kepuasan stakeholder (butir 34)",
+   "id": "13pMLFDiQvm2kxC4Uyx6XtXBicPpVEgfR",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "L24",
+   "name": "L24 Audit eksternal keuangan (butir 35)",
+   "id": "1e2lm71wIHK_9wwbm6o1Gf3ZhaAM_uq3K",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K1",
+   "name": "K1 Budaya Mutu",
+   "id": "1tU53_3_fMwMGesMo9kOD_kUG3P4LeNq3",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K2",
+   "name": "K2 Relevansi Pendidikan",
+   "id": "1vJCyURJFBjMk-yjrUijxBxwsUNTMQDig",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K3",
+   "name": "K3 Relevansi Penelitian",
+   "id": "1gNLYbE0xA3BA_tuPzkmjIPfq-e_Db9hz",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K4",
+   "name": "K4 Relevansi PkM",
+   "id": "1ZYCV5V4hN5XGozHKueblaEThT9LfXvHM",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K5",
+   "name": "K5 Akuntabilitas",
+   "id": "1FljYoWPW-DKK6b2pFyxjYQ8b1uwOgpiT",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "K6",
+   "name": "K6 Diferensiasi Misi",
+   "id": "1RBIHmTeWcbXkA7KAJiyJiS1Iayfg2mFB",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  },
+  {
+   "code": "UMUM",
+   "name": "Lain-lain (dokumen umum)",
+   "id": "1LNa9eKyacy07CWHnW8bgVhXUoHYp_UoR",
+   "parentId": "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli"
+  }
+ ]
+}
