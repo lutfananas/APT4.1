@@ -1,0 +1,116 @@
+/**
+ * Klien Google Drive API v3 untuk runtime Workers (Web API saja).
+ * Kredensial OAuth dibaca dari env Pages (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET /
+ * GOOGLE_REFRESH_TOKEN) — TIDAK pernah dikirim ke browser.
+ * Access token di-cache per-isolate sampai 5 menit sebelum kedaluwarsa.
+ */
+import { GDRIVE } from './gdrive_folders'
+
+export type GCred = {
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
+  GOOGLE_REFRESH_TOKEN?: string
+}
+
+let tokCache: { token: string; exp: number } | null = null
+
+export async function getAccessToken(env: GCred): Promise<string> {
+  const now = Date.now()
+  if (tokCache && tokCache.exp > now + 60_000) return tokCache.token
+  const { GOOGLE_CLIENT_ID: cid, GOOGLE_CLIENT_SECRET: cs, GOOGLE_REFRESH_TOKEN: rt } = env
+  if (!cid || !cs || !rt) throw new Error('Kredensial Google belum diatur di server (env Pages)')
+  const body = new URLSearchParams({
+    client_id: cid,
+    client_secret: cs,
+    refresh_token: rt,
+    grant_type: 'refresh_token',
+  })
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body,
+  })
+  const j = (await r.json()) as { access_token?: string; expires_in?: number; error_description?: string }
+  if (!r.ok || !j.access_token) throw new Error(`OAuth refresh gagal: ${j.error_description || r.status}`)
+  tokCache = { token: j.access_token, exp: now + (j.expires_in ?? 3600) * 1000 }
+  return j.access_token
+}
+
+/** ID folder Drive untuk kode target ('L02', 'B22A', 'K21', 'UMUM'). */
+export function folderFor(target: string): { id: string; name: string } | null {
+  const t = GDRIVE.targets[target]
+  return t ? { id: t.id, name: t.name } : null
+}
+
+export interface DriveFile {
+  id: string
+  name: string
+  webViewLink?: string
+  size?: string
+}
+
+/**
+ * Unggah file ke folder Drive (resumable upload — aman untuk file > 5 MB).
+ * body: byte file yang sudah dibaca; mime tipe file.
+ */
+export async function uploadToFolder(
+  env: GCred,
+  folderId: string,
+  name: string,
+  mime: string,
+  bytes: ArrayBuffer,
+): Promise<DriveFile> {
+  const token = await getAccessToken(env)
+  const meta = { name, parents: [folderId] }
+
+  const init = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink,size&supportsAllDrives=true',
+    {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json; charset=UTF-8',
+        'x-upload-content-type': mime || 'application/octet-stream',
+        'x-upload-content-length': String(bytes.byteLength),
+      },
+      body: JSON.stringify(meta),
+    },
+  )
+  if (!init.ok) throw new Error(`Gagal memulai upload Drive: ${init.status} ${await init.text()}`)
+  const sessionUrl = init.headers.get('location')
+  if (!sessionUrl) throw new Error('Drive tidak mengirim URL sesi upload')
+
+  const up = await fetch(sessionUrl, {
+    method: 'PUT',
+    headers: { 'content-type': mime || 'application/octet-stream', 'content-length': String(bytes.byteLength) },
+    body: bytes,
+  })
+  const j = (await up.json().catch(() => ({}))) as DriveFile
+  if (!up.ok || !j.id) throw new Error(`Upload Drive gagal: ${up.status}`)
+  return { id: j.id, name: j.name || name, webViewLink: j.webViewLink, size: j.size }
+}
+
+/** Pindahkan file Drive ke tempat sampah (dapat dipulihkan). */
+export async function trashFile(env: GCred, fileId: string): Promise<boolean> {
+  const token = await getAccessToken(env)
+  const r = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,trashed`,
+    {
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ trashed: true }),
+    },
+  )
+  return r.ok
+}
+
+/** Buat link pembuka file Drive yang stabil. */
+export function driveViewUrl(id: string): string {
+  return `https://drive.google.com/file/d/${id}/view?usp=sharing`
+}
+
+/** Ekstrak ID file dari URL Drive (file/d/<id>/view atau id=…&usp). */
+export function driveIdFromUrl(url: string): string | null {
+  const m = url.match(/\/file\/d\/([A-Za-z0-9_-]{20,})\//) || url.match(/[?&]id=([A-Za-z0-9_-]{20,})/)
+  return m ? m[1] : null
+}

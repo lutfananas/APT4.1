@@ -12,6 +12,7 @@ import { LKPT, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/lib/accredita
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
+import { BuktiUpload } from './bukti-upload'
 
 export function LkptTab() {
   const { data } = useStore()
@@ -128,12 +129,20 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
     setDirty(true)
   }
 
-  const doSave = async () =>
+  const doSave = async (overBukti?: { nama: string; url: string }[]) =>
     save('lkpt', id, {
       ...d,
       terisi: d.terisi === '' ? '' : Math.max(0, Math.min(100, Number(d.terisi))),
-      bukti: cleanLinks(d.bukti),
+      bukti: cleanLinks(overBukti ?? d.bukti),
     })
+
+  /** Bukti hasil upload Drive: tambah ke draft + simpan langsung ke database. */
+  const addDriveFile = async (e: { nama: string; url: string }) => {
+    const next = [...d.bukti, e]
+    setD(prev => ({ ...prev, bukti: next }))
+    setDirty(true)
+    await doSave(next)
+  }
 
   const pct = Number(d.terisi ?? 0) || 0
 
@@ -236,6 +245,12 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
           </label>
           <div className="field">
             <FieldLabel>Link bukti pendukung</FieldLabel>
+            <BuktiUpload
+              target={id}
+              hint={rw ? 'File langsung masuk ke folder tabel ini di Google Drive APT UNITA 2027' : ''}
+              disabled={!rw}
+              onAdd={addDriveFile}
+            />
             <LinkEditor links={d.bukti} disabled={!rw} setLinks={l => mut({ bukti: l })} />
           </div>
         </div>

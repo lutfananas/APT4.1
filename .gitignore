@@ -76,3 +76,4 @@ __pycache__/
 # Google Drive token cache & kredensial
 .gdrive_token_cache.json
 .env.google
+.dev.vars

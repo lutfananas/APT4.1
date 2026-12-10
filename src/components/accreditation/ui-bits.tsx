@@ -20,6 +20,9 @@ export const KERANGKA_DEFAULT = [
 
 export const isUrl = (u?: string) => /^https?:\/\/\S+$/i.test(u || '')
 
+/** ID file Drive dari URL link bukti — untuk hapus baris → file ke tempat sampah Drive. */
+export const driveFileId = (u?: string): string | null => u?.match(/\/file\/d\/([A-Za-z0-9_-]{20,})\//)?.[1] || null
+
 export const cleanLinks = (l?: { nama: string; url: string }[]) =>
   (l || []).map(x => ({ nama: (x.nama || '').trim(), url: (x.url || '').trim() })).filter(x => x.nama || x.url)
 
@@ -167,7 +170,23 @@ export function LinkEditor({
               ↗
             </a>
           ) : (
-            <button type="button" className="icon" aria-label="Hapus link" disabled={disabled} onClick={() => setLinks(links.filter((_, ix) => ix !== i))}>
+            <button
+              type="button"
+              className="icon"
+              aria-label="Hapus link"
+              disabled={disabled}
+              onClick={() => {
+                const id = driveFileId(l.url)
+                setLinks(links.filter((_, ix) => ix !== i))
+                // Baris file Drive yang dihapus ikut dipindah ke tempat sampah Drive (diam-diam).
+                if (id)
+                  void fetch('/api/upload', {
+                    method: 'DELETE',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ fileId: id }),
+                  }).catch(() => {})
+              }}
+            >
               <X className="h-4 w-4" />
             </button>
           )}

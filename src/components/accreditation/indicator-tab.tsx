@@ -11,6 +11,7 @@ import { INS, KR, ST, krKode, krColor, KR_HEX, buktiUntukButir } from '@/lib/acc
 import type { IsianData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 import { RichPreview } from './rich-editor'
+import { BuktiUpload } from './bukti-upload'
 
 const krHex = (k: string) => KR_HEX[Math.max(0, krColor(k))] || 'var(--accent)'
 
@@ -154,12 +155,20 @@ function IndicatorDetail({ kode }: { kode: string }) {
   const done = completeness.filter(Boolean).length
   const kc = krHex(i.kriteria)
 
-  const doSave = async () =>
+  const doSave = async (overBukti?: { nama: string; url: string }[]) =>
     save('isian', kode, {
       ...d,
       sim_u: d.sim_u === 'x-belum' ? '' : d.sim_u,
-      bukti: cleanLinks(d.bukti),
+      bukti: cleanLinks(overBukti ?? d.bukti),
     })
+
+  /** Bukti hasil upload Drive: tambah ke draft + simpan langsung ke database. */
+  const addDriveFile = async (e: { nama: string; url: string }) => {
+    const next = [...d.bukti, e]
+    setD(prev => ({ ...prev, bukti: next }))
+    setDirty(true)
+    await doSave(next)
+  }
 
   const denyCtx = { kind: 'isian', kode: i.kode, kr: i.kriteria } as const
 
@@ -269,6 +278,12 @@ function IndicatorDetail({ kode }: { kode: string }) {
               Dokumen formal sebaiknya bertanda tangan/SK, bukan draf. Pastikan SEMUA bukti wajib pada checklist di bawah
               tersedia — klik item yang belum ada untuk menambahkan barisnya.
             </FieldHint>
+            <BuktiUpload
+              target={`B${i.kode}`}
+              hint={rw ? 'File langsung masuk ke folder "Bukti Dukung" butir ini di Google Drive APT UNITA 2027' : ''}
+              disabled={!rw}
+              onAdd={addDriveFile}
+            />
             <LinkEditor
               links={d.bukti}
               saran={i.bukti_saran}
