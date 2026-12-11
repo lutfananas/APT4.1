@@ -13,7 +13,7 @@ import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
 import { BuktiUpload } from './bukti-upload'
-import { FileDown, FileUp, Loader2 } from 'lucide-react'
+import { Eraser, FileDown, FileUp, Loader2, RotateCcw } from 'lucide-react'
 import { uploadDriveFile } from '@/lib/drive-upload'
 
 export function LkptTab() {
@@ -208,12 +208,60 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
       })
       if (ok) {
         setDirty(false)
+        setCadangan(null)
         showToast(`Excel ${id} dimuat & tersimpan — ${hasil.ringkas}${up.ok ? '' : ' (arsip ke Drive gagal: ' + (up.error || '') + ')'}`)
       }
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Gagal membaca Excel')
     } finally {
       setXlBusy(null)
+    }
+  }
+
+  // ==== Kosongkan isian grid (cells/rows/bidang) — langsung tersimpan, bisa diurungkan ====
+  // Bukti, catatan, status, link file & file di Drive TIDAK disentuh.
+  const [cadangan, setCadangan] = useState<Pick<LkptData, 'cells' | 'rows' | 'bidang'> | null>(null)
+  const [clearBusy, setClearBusy] = useState(false)
+  const adaIsiGrid =
+    (d.rows || []).some(r => Object.values(r || {}).some(v => String(v ?? '').trim())) ||
+    Object.values(d.cells || {}).some(r => Object.values(r || {}).some(v => String(v ?? '').trim())) ||
+    !!(d.bidang || '').trim()
+  const simpanGrid = async (g: Pick<LkptData, 'cells' | 'rows' | 'bidang'>) => {
+    const next: LkptData = { ...d, ...g }
+    setD(next)
+    setDirty(true)
+    const ok = await save('lkpt', id, {
+      ...next,
+      terisi: next.terisi === '' ? '' : Math.max(0, Math.min(100, Number(next.terisi))),
+      bukti: cleanLinks(next.bukti),
+    })
+    if (ok) setDirty(false)
+    return ok
+  }
+  const kosongkan = async () => {
+    if (!rw || !adaIsiGrid) return
+    if (!window.confirm(`Kosongkan seluruh isian tabel ${id}?\n\nIsian grid langsung tersimpan kosong. Bukti, catatan, status, dan file di Drive tidak dihapus. Bisa diurungkan lewat tombol "Urungkan" selama halaman belum dimuat ulang.`)) return
+    setClearBusy(true)
+    try {
+      const lama = { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' }
+      if (await simpanGrid({ cells: {}, rows: [], bidang: '' })) {
+        setCadangan(lama)
+        showToast(`Isian tabel ${id} dikosongkan ✓`)
+      }
+    } finally {
+      setClearBusy(false)
+    }
+  }
+  const urungkan = async () => {
+    if (!cadangan) return
+    setClearBusy(true)
+    try {
+      if (await simpanGrid(cadangan)) {
+        setCadangan(null)
+        showToast(`Isian tabel ${id} dikembalikan ✓`)
+      }
+    } finally {
+      setClearBusy(false)
     }
   }
 
@@ -294,6 +342,32 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
                   >
                     {xlBusy === 'unggah' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
                     {xlBusy === 'unggah' ? 'Memuat Excel…' : 'Unggah Excel'}
+                  </button>
+                )}
+                {rw && (
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ background: '#b91c1c', borderColor: '#b91c1c', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    disabled={!!xlBusy || clearBusy || !adaIsiGrid}
+                    onClick={() => void kosongkan()}
+                    title={adaIsiGrid ? 'Kosongkan seluruh isian tabel ini (langsung tersimpan, bisa diurungkan)' : 'Tabel sudah kosong'}
+                  >
+                    {clearBusy && !cadangan ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eraser className="h-4 w-4" />}
+                    Kosongkan data
+                  </button>
+                )}
+                {rw && cadangan && (
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    disabled={clearBusy}
+                    onClick={() => void urungkan()}
+                    title="Kembalikan isian tabel seperti sebelum dikosongkan"
+                  >
+                    {clearBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+                    Urungkan
                   </button>
                 )}
                 <input
