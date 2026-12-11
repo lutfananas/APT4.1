@@ -5,6 +5,10 @@
  * - Hanya pengguna yang boleh menulis butir tsb (canWrite isian/kode) yang dapat memakai.
  * - Konteks butir (aspek, syarat Unggul, pertanyaan, kunci, kerangka) diambil dari data server,
  *   bukan dari klien.
+ * - PENGETAHUAN APLIKASI: seluruh isian terbaru (profil, jadwal, naskah, LKPT, narasi butir
+ *   lain) dibaca langsung dari D1 pada setiap permintaan dan disuntik ke prompt sistem —
+ *   pembaruan isian otomatis dikenal AI tanpa pelatihan ulang (bisa dimatikan klien via
+ *   pakai_data: false; aksi gambar tidak memakainya).
  * - Modalitas: aksi "gambar" → model visi-bahasa (VLM); aksi lain → model teks (LLM).
  *   Tiap modalitas punya daftar model cadangan; model berikutnya dicoba bila yang pertama gagal.
  * - Respons: aliran teks polos (hanya isi jawaban; jejak "reasoning" model dibuang).
@@ -30,8 +34,194 @@ type Butir = {
   kunci?: string[]
   bukti_saran?: string[]
   kerangka?: string
+  tabel_lkpt?: string
 }
 const INS = (raw as unknown as { INS: Butir[] }).INS
+const INS_BY = new Map<string, Butir>(INS.map(x => [x.kode, x]))
+
+// ==== Pengetahuan aplikasi — dibaca langsung dari basis data pada SETIAP permintaan,
+// sehingga setiap pembaruan isian otomatis dikenal AI tanpa pelatihan ulang. ====
+
+/** Baris LKPT di accreditation.json: [key, nomor tabel, nama, kode butir, unit, uraian, catatan]. */
+const LKPT_INFO = new Map<string, { tabel: string; nama: string; butir: string }>()
+for (const r of raw.LKPT as unknown as string[][]) LKPT_INFO.set(r[0], { tabel: r[1], nama: r[2], butir: r[3] })
+const LKPT_BY_TABEL = new Map<string, string>([...LKPT_INFO].map(([k, v]) => [v.tabel, k]))
+const GRID = raw.LKPT_GRID as Record<string, { mode?: string; columns?: { key: string; label: string }[]; rows?: { key: string; label: string }[] }>
+
+/** HTML tersanitasi → teks polos (tag <img> dibuang agar dataURL base64 tidak masuk prompt). */
+export function stripHtml(html: string): string {
+  return html
+    .replace(/<img\b[^>]*>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** Potong pada batas kata + tandai lanjutan. */
+export function potong(s: string, n: number): string {
+  const t = s.trim()
+  if (t.length <= n) return t
+  return t.slice(0, n - 1).replace(/\s+\S*$/, '') + ' …'
+}
+
+export type AppDB = {
+  isian: Record<string, Record<string, unknown>>
+  lkpt: Record<string, Record<string, unknown>>
+  naskah: Record<string, Record<string, unknown>>
+  profil: Record<string, Record<string, unknown>>
+  jadwal: Record<string, Record<string, unknown>>
+  n: number
+}
+
+/** Muat seluruh isian aplikasi dari D1. Gagal → null (AI tetap jalan tanpa pengetahuan). */
+async function muatIsian(ctx: FCtx): Promise<AppDB | null> {
+  try {
+    const { results } = await ctx.env.DB.prepare('SELECT category, itemKey, data FROM "Entry"').all<{
+      category: string
+      itemKey: string
+      data: string
+    }>()
+    const db: AppDB = { isian: {}, lkpt: {}, naskah: {}, profil: {}, jadwal: {}, n: 0 }
+    for (const r of results || []) {
+      let j: unknown
+      try {
+        j = JSON.parse(r.data)
+      } catch {
+        continue
+      }
+      if (!j || typeof j !== 'object') continue
+      db.n++
+      const o = j as Record<string, unknown>
+      if (r.category === 'profil') db.profil[r.itemKey] = o
+      else if (r.category === 'isian') db.isian[r.itemKey] = o
+      else if (r.category === 'lkpt') db.lkpt[r.itemKey] = o
+      else if (r.category === 'naskah') db.naskah[r.itemKey] = o
+      else if (r.category === 'jadwal') db.jadwal[r.itemKey] = o
+    }
+    return db.n ? db : null
+  } catch {
+    return null
+  }
+}
+
+const SV = (o: Record<string, unknown> | undefined, k: string): string => (typeof o?.[k] === 'string' ? (o[k] as string).trim() : '')
+
+/** Digest seluruh isian (profil, jadwal, naskah, LKPT, narasi butir lain) — ringkas & berbatas ukuran. */
+export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
+  const out: string[] = []
+
+  // Profil institusi + tim
+  const idn = db.profil['identitas']
+  const tim = db.profil['tim']
+  if (idn || tim) {
+    const p: string[] = []
+    if (idn) {
+      for (const [k, v] of Object.entries(idn)) {
+        if (k === 'sk_url' || k === 'prodi' || k.startsWith('diubah')) continue
+        if (!v || typeof v !== 'string' || !v.trim()) continue
+        p.push(`${k}: ${potong(v, 120)}`)
+      }
+      const prodi = idn['prodi']
+      if (Array.isArray(prodi) && prodi.length) {
+        const rows = (prodi as Record<string, string>[]).slice(0, 12)
+        const isi = rows.map(r => `${SV(r, 'jenjang')} ${SV(r, 'prodi')} ${SV(r, 'status')}`).filter(Boolean).join('; ')
+        if (isi) p.push(`prodi (${prodi.length} data): ${isi}`)
+      }
+    }
+    const ang = (Array.isArray(tim?.['anggota']) ? tim?.['anggota'] : []) as Record<string, string>[]
+    const nama = ang.map(a => SV(a, 'nama') + (SV(a, 'peran') ? ` (${SV(a, 'peran')})` : '')).filter(Boolean)
+    if (nama.length) p.push(`tim akreditasi: ${nama.slice(0, 12).join('; ')}`)
+    if (p.length) out.push('PROFIL INSTITUSI:\n- ' + p.join('\n- '))
+  }
+
+  // Jadwal akreditasi
+  const jd = Object.values(db.jadwal).slice(0, 10)
+  const jdL = jd
+    .map(v => `- ${SV(v, 'tahap')}: ${SV(v, 'mulai')} s.d. ${SV(v, 'selesai')} (${SV(v, 'status') || '-'})`)
+    .filter(l => l.length > 8)
+  if (jdL.length) out.push('JADWAL AKREDITASI:\n' + jdL.join('\n'))
+
+  // Naskah akreditasi
+  const nk = Object.entries(db.naskah).slice(0, 6)
+  if (nk.length) {
+    out.push(
+      'NASKAH AKREDITASI:\n' +
+        nk.map(([k, v]) => `- ${k}: status ${SV(v, 'status') || '-'}${SV(v, 'penulis') ? `, penulis ${SV(v, 'penulis')}` : ''}`).join('\n'),
+    )
+  }
+
+  // LKPT — ringkasan seluruh tabel; tabel milik butir aktif dibedah detail
+  const tabelAktif = INS_BY.get(kodeAktif)?.tabel_lkpt || ''
+  const relKey = (tabelAktif && LKPT_BY_TABEL.get(tabelAktif)) || [...LKPT_INFO].find(([, v]) => v.butir === kodeAktif)?.[0]
+  const lk = Object.entries(db.lkpt)
+  if (lk.length) {
+    const ringkas: string[] = []
+    let detail = ''
+    for (const [key, v] of lk) {
+      const info = LKPT_INFO.get(key)
+      const label = info ? `${info.tabel} — ${info.nama} (butir ${info.butir})` : key
+      const cat = SV(v, 'catatan')
+      const ter = v['terisi']
+      ringkas.push(
+        `- ${key} ${label}: ${SV(v, 'status') || 'status kosong'}${ter !== undefined && ter !== '' ? `, terisi ${ter}` : ''}${cat ? `; catatan: ${potong(cat, 120)}` : ''}`,
+      )
+      if (key === relKey) {
+        const g = GRID[key]
+        const kol = new Map((g?.columns || []).map(c => [c.key, c.label]))
+        const bar = new Map((g?.rows || []).map(r => [r.key, r.label]))
+        const sel: string[] = []
+        const cells = v['cells'] as Record<string, Record<string, string>> | undefined
+        const rowsDyn = v['rows'] as Record<string, string>[] | undefined
+        if (cells && typeof cells === 'object') {
+          for (const [rk, cv] of Object.entries(cells)) {
+            const isi = Object.entries(cv || {}).filter(([, w]) => String(w).trim() !== '')
+            if (isi.length) sel.push(`${bar.get(rk) || rk}: ` + isi.map(([ck, w]) => `${kol.get(ck) || ck}=${w}`).join(', '))
+          }
+        } else if (Array.isArray(rowsDyn)) {
+          rowsDyn.slice(0, 15).forEach((r, i) => {
+            const isi = Object.entries(r || {}).filter(([, w]) => String(w).trim() !== '')
+            if (isi.length) sel.push(`baris ${i + 1}: ` + isi.map(([ck, w]) => `${kol.get(ck) || ck}=${w}`).join(', '))
+          })
+        }
+        const bid = SV(v, 'bidang')
+        if (bid) sel.push(`bidang diferensiasi misi: ${bid}`)
+        if (sel.length) detail = `\nISIAN TERSEDIA PADA ${key}${info ? ` (${info.tabel})` : ''} — kutip bila relevan:\n- ` + sel.map(s => potong(s, 160)).join('\n- ')
+      }
+    }
+    out.push('DATA LKPT (tabel kinerja):\n' + ringkas.join('\n') + detail)
+  }
+
+  // Narasi butir lain yang sudah berisi — sekriteria diberi ruang lebih besar
+  const krAktif = INS_BY.get(kodeAktif)?.kriteria
+  const bag: string[] = []
+  let anggaran = 16_000
+  for (const b of INS) {
+    if (b.kode === kodeAktif) continue
+    const d = db.isian[b.kode]
+    if (!d) continue
+    const teks = stripHtml(SV(d, 'analisis'))
+    if (teks.length < 60) continue
+    const alokasi = Math.min(b.kriteria === krAktif ? 900 : 380, anggaran)
+    if (alokasi < 120) break
+    const bukti = Array.isArray(d['bukti']) ? (d['bukti'] as { nama?: unknown }[]).map(x => (typeof x?.nama === 'string' ? x.nama : '')).filter(Boolean) : []
+    const kel =
+      `BUTIR ${b.kode} — ${b.nama} [${b.kriteria}] · status ${SV(d, 'status') || '-'}${SV(d, 'sim_u') === 'ya' ? ' · simulasi: memenuhi Unggul' : SV(d, 'sim_u') === 'tidak' ? ' · simulasi: belum Unggul' : ''}` +
+      (bukti.length ? ` · bukti: ${bukti.slice(0, 4).join(', ')}` : '') +
+      `\n${potong(teks, alokasi)}`
+    bag.push(kel)
+    anggaran -= kel.length
+  }
+  if (bag.length) out.push('NARASI BUTIR LAIN YANG SUDAH TERISI (kutip fakta bila relevan; jangan ditulis ulang):\n' + bag.join('\n\n'))
+
+  return out.join('\n\n')
+}
 
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
 // Diuji 2026-12 (kunci NVIDIA aktif): Nemotron 3 Ultra cepat & baik berbahasa Indonesia.
@@ -58,8 +248,8 @@ function listModel(v: string | undefined, def: string[]): string[] {
 
 const list = (xs?: string[]) => (xs && xs.length ? xs.map(x => `- ${x}`).join('\n') : '-')
 
-function systemPrompt(b: Butir): string {
-  return [
+function systemPrompt(b: Butir, konteks = ''): string {
+  const dasar = [
     'Anda adalah asisten penulis Laporan Evaluasi Diri (LED) Akreditasi Perguruan Tinggi (APT) untuk UNITA, sebuah perguruan tinggi di Indonesia yang menargetkan status Unggul.',
     '',
     'ATURAN WAJIB:',
@@ -80,6 +270,15 @@ function systemPrompt(b: Butir): string {
     list(b.kunci),
     'Bukti dukung yang disarankan:',
     list(b.bukti_saran),
+  ]
+  if (!konteks) return dasar.join('\n')
+  return [
+    ...dasar,
+    '',
+    '7. PENGETAHUAN APLIKASI di bawah berisi data riil UNITA yang dibaca langsung dari basis data aplikasi saat permintaan ini (profil, jadwal, LKPT, narasi butir lain). Anggap itu fakta resmi: kutip dan pakai bila relevan dengan butir ini — tetap jangan mengarang data yang tidak ada di sana maupun di teks pengguna.',
+    '',
+    '═══ PENGETAHUAN APLIKASI TERKINI (bacaan langsung basis data UNITA) ═══',
+    konteks,
   ].join('\n')
 }
 
@@ -223,6 +422,19 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
   const batas = user.role === 'admin' ? AI_LIMIT * 3 : AI_LIMIT
   if ((pakai?.n || 0) >= batas) return JERR(`Batas ${batas} permintaan AI per jam tercapai. Coba lagi nanti.`, 429)
 
+  // Pengetahuan aplikasi: baca seluruh isian TERBARU dari D1 (kecuali aksi gambar & bila
+  // dimatikan klien). Dibaca saat permintaan → setiap pembaruan isian otomatis dikenal AI.
+  const pakaiData = body?.pakai_data !== false
+  let konteks = ''
+  let nEntri = 0
+  if (pakaiData && aksi !== 'gambar') {
+    const db = await muatIsian(ctx)
+    if (db) {
+      konteks = konteksAplikasi(db, kode)
+      nEntri = db.n
+    }
+  }
+
   const visi = aksi === 'gambar'
   const models = visi ? listModel(env.NVIDIA_VISION_MODELS, VISION_MODELS) : listModel(env.NVIDIA_TEXT_MODELS, TEXT_MODELS)
   const up = userPrompt(aksi, b, teks, pilihan, instruksi, gambar.length)
@@ -245,7 +457,7 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
           max_tokens: aksi === 'draf' ? 3000 : 1800,
           chat_template_kwargs: { enable_thinking: false },
           messages: [
-            { role: 'system', content: systemPrompt(b) },
+            { role: 'system', content: systemPrompt(b, konteks) },
             { role: 'user', content },
           ],
         }),
@@ -260,7 +472,7 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
       if (r.status === 401 || r.status === 403) break // kunci salah: model lain juga akan gagal
       continue
     }
-    await audit(ctx, user.username, 'ai', `isian/${kode}`, `${aksi} · ${model}${gambar.length ? ` · ${gambar.length} gambar` : ''}`)
+    await audit(ctx, user.username, 'ai', `isian/${kode}`, `${aksi} · ${model}${gambar.length ? ` · ${gambar.length} gambar` : ''}${nEntri ? ` · pengetahuan(${nEntri} entri)` : ''}`)
     return new Response(r.body.pipeThrough(sseToText()), {
       headers: {
         'content-type': 'text/plain; charset=utf-8',

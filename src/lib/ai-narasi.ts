@@ -14,6 +14,8 @@ export interface AiPermintaan {
   pilihan?: string
   instruksi?: string
   gambar?: string[]
+  /** false = jangan sertakan pengetahuan aplikasi (profil/narasi lain/LKPT dari basis data). Default: true. */
+  pakai_data?: boolean
 }
 
 /** Minta AI; onChunk dipanggil dengan teks kumulatif. Mengembalikan teks akhir + nama model. */

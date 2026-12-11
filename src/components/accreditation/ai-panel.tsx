@@ -50,6 +50,7 @@ export function AiPanel({
   const [gUnggah, setGUnggah] = useState<string[]>([])
   const [gDipilih, setGDipilih] = useState<string[]>([])
   const [salin, setSalin] = useState(false)
+  const [pakaiData, setPakaiData] = useState(true)
   const abortRef = useRef<AbortController | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -91,7 +92,7 @@ export function AiPanel({
       let gambar: string[] | undefined
       if (aksi === 'gambar') gambar = await Promise.all(gDipilih.map((g) => siapkanGambar(g)))
       const r = await mintaAi(
-        { kode, aksi, teks, pilihan: pilihan || undefined, instruksi: instruksi.trim() || undefined, gambar },
+        { kode, aksi, teks, pilihan: pilihan || undefined, instruksi: instruksi.trim() || undefined, gambar, pakai_data: pakaiData },
         (s) => setHasil(s),
         ac.signal,
       )
@@ -158,6 +159,10 @@ export function AiPanel({
               ? `Bekerja pada ${pilihanLen} karakter yang Anda blok di editor.`
               : 'Tips: blok sebagian teks di editor agar AI hanya memproses bagian itu.'}
           </p>
+          <label className="ai-konteks">
+            <input type="checkbox" checked={pakaiData} onChange={(e) => setPakaiData(e.target.checked)} />
+            <span>AI memakai <b>data terbaru aplikasi</b> — profil, narasi butir lain, tabel LKPT, jadwal (selalu isi terkini)</span>
+          </label>
           <div className="ai-grid">
             {AKSI_TEKS.map((a) => (
               <button key={a.aksi} type="button" className="ai-act" title={a.ket} disabled={!!busy} onClick={() => jalan(a.aksi)}>

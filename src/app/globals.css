@@ -2764,6 +2764,11 @@ footer.wrap {
 }
 .ai-sec h4 small { font-weight: 500; color: var(--muted); font-size: 11px; }
 .ai-note { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.ai-konteks {
+  display: flex; align-items: flex-start; gap: 7px; margin: 0 0 8px;
+  font-size: 11.5px; color: var(--muted); line-height: 1.45; cursor: pointer;
+}
+.ai-konteks input { margin-top: 2px; accent-color: var(--accent, #4f46e5); flex: none; }
 .ai-note mark, .ai-hasil mark { background: #fef3c7; color: #92400e; border-radius: 3px; padding: 0 2px; }
 .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ai-act {
