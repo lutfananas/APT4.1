@@ -34,8 +34,10 @@ type Butir = {
 const INS = (raw as unknown as { INS: Butir[] }).INS
 
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
-// Diuji 2026-12: Nemotron 3 Ultra cepat & baik berbahasa Indonesia; Mistral Large 4 sebagai cadangan.
-const TEXT_MODELS = ['nvidia/nemotron-3-ultra-550b-a55b', 'mistralai/mistral-large-4-1t-a52b']
+// Diuji 2026-12 (kunci NVIDIA aktif): Nemotron 3 Ultra cepat & baik berbahasa Indonesia.
+// Inkling 2 Mini (model thinking) & Mistral Large 4 sebagai cadangan; urutan dapat
+// ditimpa lewat rahasia Pages NVIDIA_TEXT_MODELS (dipisah koma).
+const TEXT_MODELS = ['nvidia/nemotron-3-ultra-550b-a55b', 'thinkingmachines/inkling-2-mini', 'mistralai/mistral-large-4-1t-a52b']
 const VISION_MODELS = ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning']
 
 const AI_LIMIT = 40 // per jam per pengguna
