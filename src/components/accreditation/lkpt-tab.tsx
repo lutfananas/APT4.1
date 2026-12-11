@@ -13,6 +13,8 @@ import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
 import { BuktiUpload } from './bukti-upload'
+import { FileDown, FileUp, Loader2 } from 'lucide-react'
+import { uploadDriveFile } from '@/lib/drive-upload'
 
 export function LkptTab() {
   const { data } = useStore()
@@ -106,7 +108,7 @@ export function LkptTab() {
 }
 
 function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: string; tab: string; jud: string; ind: string; src: string; kolom: string; cat: string; open: boolean; onToggle: () => void }) {
-  const { data, save, canWrite } = useStore()
+  const { data, save, canWrite, showToast } = useStore()
   const stored = data.lkpt[id] || {}
   const spec = LKPT_GRID[id]
   const rw = canWrite('lkpt', id)
@@ -157,6 +159,62 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
     setD(prev => ({ ...prev, bukti: next }))
     setDirty(true)
     return doSave(next)
+  }
+
+  // ==== Template Excel: unduh (berisi data saat ini) & unggah (isi grid + simpan + arsip ke Drive) ====
+  const [xlBusy, setXlBusy] = useState<'unduh' | 'unggah' | null>(null)
+  const xlRef = React.useRef<HTMLInputElement>(null)
+  const unduhTemplate = async () => {
+    if (!spec) return
+    setXlBusy('unduh')
+    try {
+      const { buatTemplateLkpt } = await import('@/lib/lkpt-excel')
+      const blob = await buatTemplateLkpt(id, jud, spec, { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = `Template ${id} - ${jud}.xlsx`.replace(/[\\/:*?"<>|]/g, ' ')
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Gagal membuat template')
+    } finally {
+      setXlBusy(null)
+    }
+  }
+  const unggahExcel = async (f: File | undefined) => {
+    if (xlRef.current) xlRef.current.value = ''
+    if (!f || !spec || !rw) return
+    setXlBusy('unggah')
+    try {
+      const { bacaTemplateLkpt } = await import('@/lib/lkpt-excel')
+      const hasil = await bacaTemplateLkpt(f, id, spec)
+      const adaIsi =
+        (d.rows || []).some(r => Object.values(r || {}).some(v => String(v ?? '').trim())) ||
+        Object.values(d.cells || {}).some(r => Object.values(r || {}).some(v => String(v ?? '').trim()))
+      if (adaIsi && !window.confirm(`Isi tabel ${id} di web akan diganti dengan isi file Excel (${hasil.ringkas}). Lanjutkan?`)) return
+      // Arsipkan file Excel ke folder Drive tabel ini (link di "Link file tabel terisi").
+      let fileUrl = d.file_url
+      const up = await uploadDriveFile(f, id, `${id} - tabel terisi ${new Date().toISOString().slice(0, 10)}`)
+      if (up.ok && up.file) fileUrl = up.file.url
+      const next: LkptData = { ...d, cells: hasil.cells, rows: hasil.rows, bidang: spec.picker ? hasil.bidang : d.bidang, file_url: fileUrl }
+      setD(next)
+      setDirty(true)
+      const ok = await save('lkpt', id, {
+        ...next,
+        terisi: next.terisi === '' ? '' : Math.max(0, Math.min(100, Number(next.terisi))),
+        bukti: cleanLinks(next.bukti),
+      })
+      if (ok) {
+        setDirty(false)
+        showToast(`Excel ${id} dimuat & tersimpan — ${hasil.ringkas}${up.ok ? '' : ' (arsip ke Drive gagal: ' + (up.error || '') + ')'}`)
+      }
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Gagal membaca Excel')
+    } finally {
+      setXlBusy(null)
+    }
   }
 
   const pct = Number(d.terisi ?? 0) || 0
@@ -213,6 +271,42 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
           {spec && (
             <div className="field">
               <FieldLabel>Isian kolom tabel · format resmi Panduan Penyusunan LKPT (IAPT 4.1)</FieldLabel>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '4px 0 8px' }}>
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ background: '#15803d', borderColor: '#15803d', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  disabled={!!xlBusy}
+                  onClick={() => void unduhTemplate()}
+                  title="Unduh template Excel tabel ini (berisi data yang sudah tersimpan) untuk diisi di Excel"
+                >
+                  {xlBusy === 'unduh' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                  Unduh template Excel {id}
+                </button>
+                {rw && (
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ background: '#1d4ed8', borderColor: '#1d4ed8', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    disabled={!!xlBusy}
+                    onClick={() => xlRef.current?.click()}
+                    title="Unggah template Excel yang sudah diisi — isi tabel di web diganti, langsung tersimpan, file Excel diarsipkan ke Drive"
+                  >
+                    {xlBusy === 'unggah' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+                    {xlBusy === 'unggah' ? 'Memuat Excel…' : 'Unggah Excel'}
+                  </button>
+                )}
+                <input
+                  ref={xlRef}
+                  type="file"
+                  hidden
+                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  onChange={e => void unggahExcel(e.target.files?.[0])}
+                />
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  Isi di Excel lalu unggah kembali — kolom & baris mengikuti tabel di bawah.
+                </span>
+              </div>
               <LkptGrid
                 spec={spec}
                 cells={d.cells || {}}
