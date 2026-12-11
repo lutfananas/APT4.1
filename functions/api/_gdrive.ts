@@ -114,3 +114,39 @@ export function driveIdFromUrl(url: string): string | null {
   const m = url.match(/\/file\/d\/([A-Za-z0-9_-]{20,})\//) || url.match(/[?&]id=([A-Za-z0-9_-]{20,})/)
   return m ? m[1] : null
 }
+
+/** Ekstrak ID dari URL Drive/Docs apa pun (file, folder, dokumen Google, ?id=). */
+export function driveIdAny(url: string): string | null {
+  const m =
+    url.match(/\/(?:file|document|spreadsheets|presentation|forms|drawings)\/d\/([A-Za-z0-9_-]{10,})/) ||
+    url.match(/\/folders\/([A-Za-z0-9_-]{10,})/) ||
+    url.match(/[?&]id=([A-Za-z0-9_-]{10,})/)
+  return m ? m[1] : null
+}
+
+/** URL mengarah ke Google Drive/Docs? */
+export function isDriveUrl(url: string): boolean {
+  return /^https?:\/\/(?:drive|docs)\.google\.com\//i.test(url.trim())
+}
+
+/**
+ * true bila item Drive (file/folder) berada di dalam folder resmi aplikasi (GDRIVE.rootId),
+ * ditelusuri lewat rantai parent memakai akun Drive resmi. Item yang tidak dapat dibaca
+ * akun resmi (Drive pribadi orang lain) -> false.
+ */
+export async function isUnderOfficialRoot(env: GCred, id: string): Promise<boolean> {
+  const token = await getAccessToken(env)
+  let cur = id
+  for (let depth = 0; depth < 10; depth++) {
+    if (cur === GDRIVE.rootId) return true
+    const r = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cur)}?fields=parents,trashed&supportsAllDrives=true`,
+      { headers: { authorization: `Bearer ${token}` } },
+    )
+    if (!r.ok) return false
+    const j = (await r.json()) as { parents?: string[]; trashed?: boolean }
+    if (j.trashed || !j.parents?.length) return false
+    cur = j.parents[0]
+  }
+  return false
+}
