@@ -1,10 +1,11 @@
 /**
  * SEMENTARA — POST /api/migrasi-drive
  * Menyalin bukti yang tersimpan di Drive pribadi user ke Drive resmi aplikasi.
- * Hanya tiga aksi, semuanya non-destruktif (tidak ada hapus / trash / pindah):
+ * Empat aksi, tanpa hapus / trash / pindah file:
  *   { aksi: 'mkdir', parentId, nama }          -> buat folder (atau pakai yang sudah ada, idempoten)
  *   { aksi: 'copy',  fileId, parentId, nama }  -> salin file (lewati bila nama sudah ada di folder tujuan)
  *   { aksi: 'list',  folderId }                -> daftar isi folder (verifikasi)
+ *   { aksi: 'tautan', expectUpdatedAt, peta }  -> ganti URL folder bukti isian/5 ke folder resmi (url lama -> url_asal)
  * Dilindungi header `x-migrasi-token`: SHA-256-nya harus sama dengan TOKEN_HASH (token asli tidak di repo).
  * Hapus berkas ini setelah migrasi selesai.
  */
@@ -76,6 +77,47 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
       })
       if (!r.ok) return json({ ok: false, error: `${r.status} ${await r.text()}` }, 502)
       return json({ ok: true, ...(await r.json()) })
+    }
+
+    if (aksi === 'tautan') {
+      // Ganti URL folder lama -> folder resmi pada bukti isian/5 saja; URL lama disimpan di url_asal.
+      const expect = str('expectUpdatedAt')
+      const peta = (b.peta && typeof b.peta === 'object' ? b.peta : {}) as Record<string, unknown>
+      const pairs = Object.entries(peta).filter(([k, v]) => ID_RE.test(k) && typeof v === 'string' && ID_RE.test(v)) as [string, string][]
+      if (!expect || !pairs.length) return JERR('expectUpdatedAt/peta tidak valid', 400)
+      for (const [, baru] of pairs) {
+        if (!(await underOfficialRoot(token, baru))) return JERR(`Folder ${baru} bukan folder resmi`, 400)
+      }
+      const db = ctx.env.DB
+      const row = await db
+        .prepare(`SELECT id, data, updatedAt FROM Entry WHERE category = 'isian' AND itemKey = '5'`)
+        .first<{ id: string; data: string; updatedAt: string }>()
+      if (!row) return JERR('Entri isian/5 tidak ada', 404)
+      if (row.updatedAt !== expect) return json({ ok: false, error: 'Entri berubah sejak dicadangkan', updatedAt: row.updatedAt }, 409)
+      const d = JSON.parse(row.data) as { bukti?: { nama: string; url: string; url_asal?: string }[] }
+      let n = 0
+      for (const bk of d.bukti || []) {
+        const m = bk.url.match(/\/folders\/([A-Za-z0-9_-]+)/)
+        const baru = m && peta[m[1]]
+        if (typeof baru === 'string') {
+          bk.url_asal = bk.url
+          bk.url = `https://drive.google.com/drive/folders/${baru}?usp=sharing`
+          n++
+        }
+      }
+      const now = new Date().toISOString()
+      const r = await db
+        .prepare(`UPDATE Entry SET data = ?, updatedAt = ? WHERE id = ? AND updatedAt = ?`)
+        .bind(JSON.stringify(d), now, row.id, expect)
+        .run()
+      const changes = Number((r.meta as { changes?: number } | undefined)?.changes ?? 0)
+      if (changes !== 1) return json({ ok: false, error: 'Update tidak diterapkan', changes }, 409)
+      await db
+        .prepare(`INSERT INTO AuditLog (id, username, action, path, detail, createdAt) VALUES (?, ?, ?, ?, ?, ?)`)
+        .bind(`mig${crypto.randomUUID().replace(/-/g, '')}`, 'ppmunita', 'save', 'isian/5',
+          `Migrasi ${n} bukti ppmk21 dari Drive pribadi ke Drive resmi (url lama di url_asal)`, now)
+        .run()
+      return json({ ok: true, diganti: n, updatedAt: now, bukti: d.bukti })
     }
 
     const parentId = str('parentId')
