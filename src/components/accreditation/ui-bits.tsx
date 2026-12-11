@@ -311,10 +311,20 @@ export function LinkEditor({
         </button>
         {chipPilih === nm && !disabled && (
           <span className="chip" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', background: 'transparent' }}>
-            <button type="button" className="btn ghost" onClick={() => chipRef.current?.click()}>
+            <button
+              type="button"
+              className="btn"
+              style={{ background: '#ea580c', borderColor: '#ea580c', color: '#fff' }}
+              onClick={() => chipRef.current?.click()}
+            >
               <FilePlus2 className="h-3.5 w-3.5" /> Pilih file (boleh banyak)
             </button>
-            <button type="button" className="btn ghost" onClick={() => chipDirRef.current?.click()}>
+            <button
+              type="button"
+              className="btn"
+              style={{ background: '#7c3aed', borderColor: '#7c3aed', color: '#fff' }}
+              onClick={() => chipDirRef.current?.click()}
+            >
               <FolderUp className="h-3.5 w-3.5" /> Pilih folder
             </button>
             <button type="button" className="icon" aria-label="Batal" onClick={() => setChipPilih(null)}>
