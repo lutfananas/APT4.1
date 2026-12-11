@@ -7,7 +7,7 @@
 import React from 'react'
 import { Check, Eye, FilePlus2, FolderUp, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
-import { createDriveFolder, driveFolderId, ringkasHasil, uploadBukti } from '@/lib/drive-upload'
+import { createDriveFolder, driveFolderId, ringkasHasil, trashDriveItem, uploadBukti } from '@/lib/drive-upload'
 import type { DenyCtx } from '@/lib/accreditation'
 
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
@@ -140,6 +140,7 @@ export function LinkEditor({
   target,
   onReplace,
   onAdd,
+  onRemove,
 }: {
   links: { nama: string; url: string }[]
   setLinks: (l: { nama: string; url: string }[]) => void
@@ -151,9 +152,11 @@ export function LinkEditor({
   /** Kode target folder Drive (B<kode> / L01..L24) — wajib bila onReplace/onAdd diisi. */
   target?: string
   /** Jika diisi: baris berlink Drive dapat "Ganti file" — unggah versi baru, file lama ke tempat sampah Drive. */
-  onReplace?: (ix: number, e: { nama: string; url: string }) => Promise<void> | void
+  onReplace?: (ix: number, e: { nama: string; url: string }) => Promise<boolean | void> | boolean | void
   /** Jika diisi: chip checklist langsung unggah file ke Drive dengan nama sesuai template (baris baru + simpan). */
   onAdd?: (e: { nama: string; url: string }) => Promise<void> | void
+  /** Jika diisi: hapus baris langsung disimpan (true = tersimpan); setelah itu file/folder Drive-nya dibuang ke sampah. */
+  onRemove?: (next: { nama: string; url: string }[]) => Promise<boolean>
 }) {
   const { showToast } = useStore()
   const have = new Set(links.map(l => (l.nama || '').trim()))
@@ -177,15 +180,14 @@ export function LinkEditor({
       if (!(r.ok && j?.ok && j.file)) throw new Error(j?.error || `Gagal mengunggah (${r.status})`)
       const oldId = driveFileId(links[ix]?.url)
       patch(ix, { url: j.file.url })
-      // File lama dipindah ke tempat sampah Drive (diam-diam), sama seperti hapus baris.
-      if (oldId)
-        void fetch('/api/upload', {
-          method: 'DELETE',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ fileId: oldId }),
-        }).catch(() => {})
-      void onReplace?.(ix, { nama: j.file.nama, url: j.file.url })
-      showToast('File diganti — versi lama pindah ke tempat sampah Drive ✓')
+      // Simpan dulu; file lama baru dibuang ke sampah Drive setelah link baru tersimpan.
+      const tersimpan = await onReplace?.(ix, { nama: j.file.nama, url: j.file.url })
+      if (tersimpan === false) throw new Error('File baru terunggah, tetapi gagal disimpan — file lama tidak dibuang')
+      const dipakaiLain = links.some((l, i2) => i2 !== ix && l.url.includes(oldId || '\u0000'))
+      if (oldId && !dipakaiLain) {
+        const t = await trashDriveItem(target, oldId)
+        showToast(t.ok ? 'File diganti — versi lama pindah ke tempat sampah Drive ✓' : `File diganti, tetapi versi lama gagal dibuang: ${t.error}`)
+      } else showToast('File diganti ✓')
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Gagal mengganti file')
     } finally {
@@ -336,17 +338,39 @@ export function LinkEditor({
     )
   }
 
-  /** Hapus satu baris bukti; bila barisnya berlink file Drive, file dipindah ke tempat sampah Drive.
-   *  Baris berupa folder Drive TIDAK menyentuh foldernya (isi folder tetap aman). */
-  const hapusBaris = (ix: number) => {
-    const id = driveFileId(links[ix]?.url)
-    setLinks(links.filter((_, i2) => i2 !== ix))
-    if (id)
-      void fetch('/api/upload', {
-        method: 'DELETE',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ fileId: id }),
-      }).catch(() => {})
+  /**
+   * Hapus satu baris bukti. Dengan onRemove: minta konfirmasi → daftar baru langsung DISIMPAN →
+   * setelah tersimpan, file/folder Drive-nya dibuang ke tempat sampah Drive (dapat dipulihkan ±30 hari).
+   * Tanpa onRemove: hanya menghapus baris di draf (Drive tidak disentuh).
+   */
+  const [hapusIx, setHapusIx] = React.useState<number | null>(null)
+  const hapusBaris = async (ix: number) => {
+    const row = links[ix]
+    const next = links.filter((_, i2) => i2 !== ix)
+    const driveId = driveFileId(row?.url) || driveFolderId(row?.url)
+    if (!onRemove) {
+      setLinks(next)
+      return
+    }
+    if (isUrl(row?.url) || (row?.nama || '').trim()) {
+      const jenis = driveFolderId(row?.url) ? 'folder beserta seluruh isinya' : 'file'
+      const pesan = driveId && target
+        ? `Hapus bukti "${row.nama || '(tanpa nama)'}"?\n\nBaris langsung tersimpan terhapus dan ${jenis} di Google Drive dipindah ke Sampah Drive (masih bisa dipulihkan dari Sampah ±30 hari).`
+        : `Hapus bukti "${row.nama || '(tanpa nama)'}" dari daftar?`
+      if (!window.confirm(pesan)) return
+    }
+    setHapusIx(ix)
+    try {
+      const ok = await onRemove(next)
+      if (!ok) return // pesan gagal simpan sudah tampil; Drive tidak disentuh
+      const dipakaiLain = !!driveId && next.some(l => l.url.includes(driveId))
+      if (driveId && target && !dipakaiLain) {
+        const t = await trashDriveItem(target, driveId)
+        showToast(t.ok ? 'Bukti dihapus — file/folder pindah ke Sampah Google Drive ✓' : `Baris dihapus, tetapi di Drive gagal: ${t.error}`)
+      } else showToast('Bukti dihapus ✓')
+    } finally {
+      setHapusIx(null)
+    }
   }
 
   return (
@@ -421,11 +445,15 @@ export function LinkEditor({
             type="button"
             className="icon"
             aria-label="Hapus baris bukti"
-            disabled={disabled}
-            title={driveFileId(l.url) ? 'Hapus baris — file di Google Drive dipindah ke tempat sampah' : 'Hapus baris'}
-            onClick={() => hapusBaris(i)}
+            disabled={disabled || hapusIx !== null}
+            title={
+              onRemove && (driveFileId(l.url) || driveFolderId(l.url))
+                ? 'Hapus bukti — langsung tersimpan; file/folder di Google Drive dipindah ke Sampah Drive'
+                : 'Hapus baris'
+            }
+            onClick={() => void hapusBaris(i)}
           >
-            <X className="h-4 w-4" />
+            {hapusIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
           </button>
         </div>
       ))}

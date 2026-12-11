@@ -9,7 +9,8 @@
  *     Respons: { ok, folder: { id, nama, url } } — untuk bukti multi-file / unggah folder.
  *     Opsional: fileId — file bukti tunggal yang sudah ada DIPINDAH (bukan dihapus) ke folder baru,
  *     agar baris bukti satu-file bisa ditambah file lain (wajib berada di dalam folder target).
- * DELETE /api/upload — { fileId } → pindahkan file Drive ke tempat sampah.
+ * DELETE /api/upload — { fileId, target } → pindahkan file/folder bukti ke Sampah Drive (dapat dipulihkan).
+ *     Wajib berada di dalam folder target yang boleh diunggah user; folder struktur aplikasi ditolak.
  *
  * Izin diverifikasi di server: LKPT kolaboratif (semua akun masuk), butir/kriteria
  * hanya milik kriteria terkait (atau admin) — konsisten dengan canWrite di _lib.
@@ -139,11 +140,31 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
 export async function onRequestDelete(ctx: FCtx): Promise<Response> {
   const user = await getSessionUser(ctx)
   if (!user) return JERR('Belum masuk', 401)
-  const body = (await ctx.request.json().catch(() => null)) as { fileId?: unknown } | null
+  const body = (await ctx.request.json().catch(() => null)) as { fileId?: unknown; target?: unknown } | null
   const fileId = typeof body?.fileId === 'string' ? body.fileId : ''
-  if (!fileId || !/^[A-Za-z0-9_-]{20,}$/.test(fileId)) return JERR('ID file tidak valid', 400)
-  const ok = await trashFile(ctx.env as unknown as GCred, fileId)
-  if (!ok) return JERR('Gagal menghapus di Google Drive', 502)
-  await audit(ctx, user.username, 'upload-del', 'upload', `trash ${fileId}`)
+  const target = typeof body?.target === 'string' ? body.target : ''
+  if (!fileId || !ID_RE.test(fileId)) return JERR('ID file tidak valid', 400)
+  if (!TARGET_RE.test(target)) return JERR('Target folder tidak dikenal', 400)
+  if (!canUpload(target, user)) {
+    await audit(ctx, user.username, 'denied', `upload/${target}`, `Tanpa izin hapus ${fileId}`)
+    return JERR('Anda tidak memiliki izin menghapus di folder ini', 403)
+  }
+  const dest = folderFor(target)
+  if (!dest) return JERR('Folder Drive tidak ditemukan', 500)
+  // Folder struktur aplikasi (root, folder tabel/butir/kriteria) tidak boleh dibuang.
+  const STRUKTUR = new Set([GDRIVE.rootId, ...Object.values(GDRIVE.targets).map(t => t.id)])
+  if (STRUKTUR.has(fileId)) return JERR('Folder struktur aplikasi tidak dapat dihapus', 400)
+  const env = ctx.env as unknown as GCred
+  try {
+    if (!(await isUnderFolder(env, fileId, dest.id))) {
+      await audit(ctx, user.username, 'denied', `upload/${target}`, `Hapus di luar folder ${fileId}`)
+      return JERR('File/folder bukan bagian dari folder bukti ini', 400)
+    }
+    const ok = await trashFile(env, fileId)
+    if (!ok) return JERR('Gagal menghapus di Google Drive', 502)
+  } catch (e) {
+    return json({ ok: false, error: e instanceof Error ? e.message : 'Gagal menghapus di Google Drive' }, 502)
+  }
+  await audit(ctx, user.username, 'upload-del', `upload/${target}`, `trash ${fileId}`)
   return json({ ok: true })
 }

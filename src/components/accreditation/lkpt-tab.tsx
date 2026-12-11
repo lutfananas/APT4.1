@@ -146,10 +146,17 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
 
   /** Ganti file Drive pada baris ix (LinkEditor memindahkan file lama ke tempat sampah Drive). */
   const replaceDriveFile = async (ix: number, e: { nama: string; url: string }) => {
-    const next = d.bukti.map((x, ix2) => (ix2 === ix ? { nama: x.nama, url: e.url } : x))
+    const next = d.bukti.map((x, ix2) => (ix2 === ix ? { ...x, url: e.url } : x))
     setD(prev => ({ ...prev, bukti: next }))
     setDirty(true)
-    await doSave(next)
+    return doSave(next)
+  }
+
+  /** Hapus baris bukti: daftar baru langsung disimpan ke database (LinkEditor lalu membuang file/folder Drive-nya). */
+  const removeBukti = async (next: { nama: string; url: string }[]) => {
+    setD(prev => ({ ...prev, bukti: next }))
+    setDirty(true)
+    return doSave(next)
   }
 
   const pct = Number(d.terisi ?? 0) || 0
@@ -264,6 +271,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
               target={id}
               onAdd={addDriveFile}
               onReplace={replaceDriveFile}
+              onRemove={removeBukti}
               disabled={!rw}
               setLinks={l => mut({ bukti: l })}
             />

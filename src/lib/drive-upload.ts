@@ -47,6 +47,24 @@ export async function createDriveFolder(
   throw new Error(j?.error || `Gagal membuat folder (${r.status})`)
 }
 
+/**
+ * Buang file/folder bukti ke tempat sampah Google Drive (dapat dipulihkan dari Sampah Drive ±30 hari).
+ * Server memastikan item berada di dalam folder bukti `target` dan bukan folder struktur aplikasi.
+ */
+export async function trashDriveItem(target: string, fileId: string): Promise<{ ok: boolean; error?: string }> {
+  const r = await fetch('/api/upload', {
+    method: 'DELETE',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ fileId, target }),
+  }).catch(() => null)
+  if (!r) return { ok: false, error: 'Koneksi gagal' }
+  const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null
+  return r.ok && j?.ok ? { ok: true } : { ok: false, error: j?.error || `Gagal menghapus di Drive (${r.status})` }
+}
+
+/** File sistem yang tidak perlu ikut diunggah saat memilih folder. */
+export const fileSampah = (f: File) => /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*|~\$.*)$/i.test(f.name)
+
 /** ID folder Drive dari URL bukti (…/folders/<id>), selain itu null. */
 export const driveFolderId = (u?: string): string | null => u?.match(/\/folders\/([A-Za-z0-9_-]{10,})/)?.[1] || null
 
@@ -88,7 +106,7 @@ export async function uploadBukti(
     onProgress?: (selesai: number, total: number) => void
   } = {},
 ): Promise<HasilBukti> {
-  const list = files.filter(f => f && f.size >= 0)
+  const list = files.filter(f => f && f.size >= 0 && !fileSampah(f))
   if (!list.length) return { ok: false, terunggah: 0, gagal: [], error: 'Tidak ada file dipilih' }
   const gagal: HasilBukti['gagal'] = []
   const terlaluBesar = (f: File) => f.size > MAX_MB * 1024 * 1024
