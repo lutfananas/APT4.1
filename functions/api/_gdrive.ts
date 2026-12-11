@@ -182,3 +182,24 @@ export async function ensureFolder(env: GCred, parentId: string, name: string): 
 export function driveFolderUrl(id: string): string {
   return `https://drive.google.com/drive/folders/${id}?usp=sharing`
 }
+
+/**
+ * Pindahkan file ke folder lain (ubah parent) — file TIDAK dihapus/disalin, ID dan link lama tetap berlaku.
+ */
+export async function moveFileToFolder(env: GCred, fileId: string, folderId: string): Promise<void> {
+  const token = await getAccessToken(env)
+  const g = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=parents&supportsAllDrives=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  )
+  if (!g.ok) throw new Error(`File tidak ditemukan di Drive: ${g.status}`)
+  const parents = ((await g.json()) as { parents?: string[] }).parents || []
+  if (parents.includes(folderId)) return
+  const qs = new URLSearchParams({ addParents: folderId, removeParents: parents.join(','), supportsAllDrives: 'true', fields: 'id' })
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?${qs}`, {
+    method: 'PATCH',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: '{}',
+  })
+  if (!r.ok) throw new Error(`Gagal memindahkan file ke folder: ${r.status}`)
+}

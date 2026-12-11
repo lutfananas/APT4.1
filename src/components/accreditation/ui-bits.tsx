@@ -5,9 +5,9 @@
  * SaveBar (savebar), LinkEditor (links/lnk/chip), pill status, Shield larangan.
  */
 import React from 'react'
-import { Check, Eye, FilePlus2, Loader2, Plus, RefreshCw, X } from 'lucide-react'
+import { Check, Eye, FilePlus2, FolderUp, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
-import { driveFolderId, ringkasHasil, uploadBukti } from '@/lib/drive-upload'
+import { createDriveFolder, driveFolderId, ringkasHasil, uploadBukti } from '@/lib/drive-upload'
 import type { DenyCtx } from '@/lib/accreditation'
 
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
@@ -196,15 +196,20 @@ export function LinkEditor({
   }
 
   // ==== Unggah langsung dari chip checklist: nama otomatis sesuai template ====
+  // Bukti checklist sering lebih dari satu dokumen → selalu dibuat sebagai folder bukti,
+  // sehingga file berikutnya bisa ditambah kapan saja (chip ✓ / tombol Tambah file).
   const [chipBusy, setChipBusy] = React.useState<string | null>(null)
+  const [chipPilih, setChipPilih] = React.useState<string | null>(null)
   const chipRef = React.useRef<HTMLInputElement>(null)
+  const chipDirRef = React.useRef<HTMLInputElement>(null)
   const chipNamaRef = React.useRef<string>('')
   const doChipUpload = async (files: File[]) => {
     const nm = chipNamaRef.current
+    setChipPilih(null)
     if (!files.length || !nm || !target || !onAdd) return
     setChipBusy(nm)
     try {
-      const res = await uploadBukti(files, target, nm)
+      const res = await uploadBukti(files, target, nm, { selaluFolder: true })
       if (!res.ok || !res.url) throw new Error(res.error || 'Gagal mengunggah')
       await onAdd({ nama: nm, url: res.url })
       showToast(ringkasHasil(res, nm))
@@ -213,26 +218,112 @@ export function LinkEditor({
     } finally {
       setChipBusy(null)
       if (chipRef.current) chipRef.current.value = ''
+      if (chipDirRef.current) chipDirRef.current.value = ''
     }
   }
 
-  // ==== Tambah file ke baris bukti berupa folder Drive (bukti multi-file) ====
+  // ==== Tambah file ke baris bukti (bukti multi-file) ====
+  // Baris folder → file masuk ke folder itu. Baris satu-file → dibuat folder bernama bukti,
+  // file lama DIPINDAH ke dalamnya (tidak dihapus), link baris diganti ke folder, lalu file baru masuk.
   const [addIx, setAddIx] = React.useState<number | null>(null)
   const [addProg, setAddProg] = React.useState<string>('')
+  const [addBusy, setAddBusy] = React.useState(false)
   const addRef = React.useRef<HTMLInputElement>(null)
+  const mulaiTambah = (ix: number) => {
+    setAddIx(ix)
+    addRef.current?.click()
+  }
   const doAddToFolder = async (files: File[]) => {
     const ix = addIx
-    const fid = ix === null ? null : driveFolderId(links[ix]?.url)
-    if (!files.length || ix === null || !fid || !target) return
+    if (!files.length || ix === null || !target) {
+      setAddIx(null)
+      return
+    }
+    setAddBusy(true)
     try {
       const nm = links[ix]?.nama || 'bukti'
+      let fid = driveFolderId(links[ix]?.url)
+      const fileLama = driveFileId(links[ix]?.url)
+      if (!fid && fileLama) {
+        setAddProg('…')
+        const f = await createDriveFolder(target, nm, undefined, fileLama)
+        fid = f.id
+        patch(ix, { url: f.url })
+        await onReplace?.(ix, { nama: nm, url: f.url })
+      }
+      if (!fid) throw new Error('Baris ini bukan file/folder Google Drive hasil unggah')
       const res = await uploadBukti(files, target, nm, { folderId: fid, onProgress: (a, b) => setAddProg(`${a}/${b}`) })
       showToast(ringkasHasil(res, nm))
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Gagal menambah file')
     } finally {
+      setAddBusy(false)
       setAddIx(null)
       setAddProg('')
       if (addRef.current) addRef.current.value = ''
     }
+  }
+
+  /** Chip checklist: belum ada → pilih file/folder untuk diunggah; sudah ada (✓) → tambah file ke bukti itu. */
+  const renderChip = (nm: string) => {
+    const ada = have.has(nm)
+    const ixAda = ada ? links.findIndex(l => (l.nama || '').trim() === nm) : -1
+    const bisaTambah = ada && ixAda >= 0 && !!onReplace && !!target && !!(driveFolderId(links[ixAda]?.url) || driveFileId(links[ixAda]?.url))
+    return (
+      <React.Fragment key={nm}>
+        <button
+          type="button"
+          className="chip"
+          disabled={disabled || chipBusy === nm || addBusy || (ada && !bisaTambah)}
+          title={
+            ada
+              ? bisaTambah
+                ? 'Sudah ada — klik untuk menambah file lain ke bukti ini (masuk ke folder buktinya)'
+                : 'Sudah ada di daftar link di atas'
+              : disabled
+                ? ''
+                : 'Unggah bukti ini ke Google Drive — boleh banyak file atau satu folder; nama otomatis sesuai daftar'
+          }
+          onClick={() => {
+            if (ada) {
+              if (bisaTambah) mulaiTambah(ixAda)
+              return
+            }
+            if (!onAdd || !target) {
+              setLinks([...links, { nama: nm, url: '' }])
+              return
+            }
+            chipNamaRef.current = nm
+            setChipPilih(p => (p === nm ? null : nm))
+          }}
+        >
+          {chipBusy === nm || (addBusy && addIx === ixAda) ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : ada ? (
+            '✓ '
+          ) : disabled ? (
+            '• '
+          ) : (
+            '+ '
+          )}
+          {nm}
+          {bisaTambah && !disabled ? ' · + file' : ''}
+        </button>
+        {chipPilih === nm && !disabled && (
+          <span className="chip" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', background: 'transparent' }}>
+            <button type="button" className="btn ghost" onClick={() => chipRef.current?.click()}>
+              <FilePlus2 className="h-3.5 w-3.5" /> Pilih file (boleh banyak)
+            </button>
+            <button type="button" className="btn ghost" onClick={() => chipDirRef.current?.click()}>
+              <FolderUp className="h-3.5 w-3.5" /> Pilih folder
+            </button>
+            <button type="button" className="icon" aria-label="Batal" onClick={() => setChipPilih(null)}>
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        )}
+      </React.Fragment>
+    )
   }
 
   /** Hapus satu baris bukti; bila barisnya berlink file Drive, file dipindah ke tempat sampah Drive.
@@ -281,19 +372,20 @@ export function LinkEditor({
               <Eye className="h-4 w-4" />
             </a>
           )}
-          {isUrl(l.url) && onReplace && target && driveFolderId(l.url) && (
+          {isUrl(l.url) && onReplace && target && (driveFolderId(l.url) || driveFileId(l.url)) && (
             <button
               type="button"
               className="icon"
               aria-label="Tambah file ke folder bukti"
-              title="Tambah file ke folder bukti ini di Google Drive (boleh banyak file sekaligus)"
-              disabled={disabled || addIx !== null}
-              onClick={() => {
-                setAddIx(i)
-                addRef.current?.click()
-              }}
+              title={
+                driveFolderId(l.url)
+                  ? 'Tambah file ke folder bukti ini di Google Drive (boleh banyak file sekaligus)'
+                  : 'Tambah file: bukti ini dijadikan folder (file yang ada dipindah ke dalamnya, tidak dihapus), lalu file baru ditambahkan'
+              }
+              disabled={disabled || addBusy}
+              onClick={() => mulaiTambah(i)}
             >
-              {addIx === i ? (
+              {addBusy && addIx === i ? (
                 addProg ? <span style={{ fontSize: 10 }}>{addProg}</span> : <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <FilePlus2 className="h-4 w-4" />
@@ -347,14 +439,24 @@ export function LinkEditor({
         />
       )}
       {onAdd && target && !disabled && (
-        <input
-          ref={chipRef}
-          type="file"
-          hidden
-          multiple
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
-          onChange={e => void doChipUpload(Array.from(e.target.files || []))}
-        />
+        <>
+          <input
+            ref={chipRef}
+            type="file"
+            hidden
+            multiple
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
+            onChange={e => void doChipUpload(Array.from(e.target.files || []))}
+          />
+          <input
+            ref={chipDirRef}
+            type="file"
+            hidden
+            multiple
+            {...({ webkitdirectory: '', directory: '' } as unknown as React.InputHTMLAttributes<HTMLInputElement>)}
+            onChange={e => void doChipUpload(Array.from(e.target.files || []))}
+          />
+        </>
       )}
       {!disabled && (
         <button type="button" className="btn ghost" onClick={() => setLinks([...links, { nama: '', url: '' }])}>
@@ -365,28 +467,9 @@ export function LinkEditor({
       {saran.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah file ke Google Drive (boleh banyak file — otomatis jadi satu folder; nama sesuai daftar):'}
+            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah (boleh banyak file atau satu folder — disimpan sebagai folder bukti; klik item ✓ untuk menambah file):'}
           </span>
-          {saran.map(nm => (
-            <button
-              key={nm}
-              type="button"
-              className="chip"
-              disabled={disabled || have.has(nm) || chipBusy === nm}
-              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : disabled ? '' : 'Unggah file bukti ini ke Google Drive — nama dokumen otomatis sesuai daftar'}
-              onClick={() => {
-                if (!onAdd || !target) {
-                  setLinks([...links, { nama: nm, url: '' }])
-                  return
-                }
-                chipNamaRef.current = nm
-                chipRef.current?.click()
-              }}
-            >
-              {chipBusy === nm ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
-              {nm}
-            </button>
-          ))}
+          {saran.map(renderChip)}
         </div>
       )}
       {/* CHECKLIST WAJIB TINGKAT KRITERIA — hanya item kriteria yang DIPETAKAN ke butir ini
@@ -394,28 +477,9 @@ export function LinkEditor({
       {saranKriteria.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah file ke Google Drive (boleh banyak file — otomatis jadi satu folder; nama sesuai daftar):'}`}
+            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah (boleh banyak file atau satu folder — disimpan sebagai folder bukti; klik item ✓ untuk menambah file):'}`}
           </span>
-          {saranKriteria.map(nm => (
-            <button
-              key={nm}
-              type="button"
-              className="chip"
-              disabled={disabled || have.has(nm) || chipBusy === nm}
-              title={have.has(nm) ? 'Sudah ada di daftar link di atas' : disabled ? '' : 'Unggah file bukti ini ke Google Drive — nama dokumen otomatis sesuai daftar'}
-              onClick={() => {
-                if (!onAdd || !target) {
-                  setLinks([...links, { nama: nm, url: '' }])
-                  return
-                }
-                chipNamaRef.current = nm
-                chipRef.current?.click()
-              }}
-            >
-              {chipBusy === nm ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : have.has(nm) ? '✓ ' : disabled ? '• ' : '+ '}
-              {nm}
-            </button>
-          ))}
+          {saranKriteria.map(renderChip)}
         </div>
       )}
     </div>

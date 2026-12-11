@@ -25,16 +25,20 @@ export async function uploadDriveFile(
   return { ok: false, error: j?.error || `Gagal mengunggah (${r.status})` }
 }
 
-/** Buat (atau pakai yang sudah ada) subfolder bukti bernama `nama` di folder target / parentId. */
+/**
+ * Buat (atau pakai yang sudah ada) subfolder bukti bernama `nama` di folder target / parentId.
+ * `fileId` (opsional): file bukti tunggal yang sudah ada dipindah ke folder ini (tidak dihapus).
+ */
 export async function createDriveFolder(
   target: string,
   nama: string,
   parentId?: string,
+  fileId?: string,
 ): Promise<{ id: string; nama: string; url: string }> {
   const r = await fetch('/api/upload', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ target, nama, parentId }),
+    body: JSON.stringify({ target, nama, parentId, fileId }),
   })
   const j = (await r.json().catch(() => null)) as
     | { ok?: boolean; error?: string; folder?: { id: string; nama: string; url: string } }
@@ -77,7 +81,12 @@ export async function uploadBukti(
   files: File[],
   target: string,
   nama: string,
-  opts: { folderId?: string; onProgress?: (selesai: number, total: number) => void } = {},
+  opts: {
+    folderId?: string
+    /** Selalu buat folder walau hanya 1 file (bukti checklist: sering lebih dari satu dokumen). */
+    selaluFolder?: boolean
+    onProgress?: (selesai: number, total: number) => void
+  } = {},
 ): Promise<HasilBukti> {
   const list = files.filter(f => f && f.size >= 0)
   if (!list.length) return { ok: false, terunggah: 0, gagal: [], error: 'Tidak ada file dipilih' }
@@ -86,7 +95,7 @@ export async function uploadBukti(
   const kosong = (f: File) => f.size === 0
 
   // Satu file biasa → perilaku lama (link file).
-  if (!opts.folderId && list.length === 1 && !relPath(list[0])) {
+  if (!opts.folderId && !opts.selaluFolder && list.length === 1 && !relPath(list[0])) {
     const f = list[0]
     if (terlaluBesar(f)) return { ok: false, terunggah: 0, gagal: [], error: `File terlalu besar (maks ${MAX_MB} MB)` }
     if (kosong(f)) return { ok: false, terunggah: 0, gagal: [], error: 'File kosong' }
@@ -158,6 +167,7 @@ export async function uploadBukti(
 export function ringkasHasil(h: HasilBukti, nama: string): string {
   if (!h.ok) return h.error || 'Gagal mengunggah'
   if (h.jenis === 'file') return `"${nama}" terunggah ke Google Drive ✓`
+  if (h.terunggah === 1 && !h.gagal.length) return `"${nama}" terunggah ke folder bukti di Google Drive ✓ — file lain bisa ditambah lewat tombol Tambah file`
   const g = h.gagal.length
   return g
     ? `${h.terunggah} file terunggah ke folder "${nama}", ${g} gagal: ${h.gagal

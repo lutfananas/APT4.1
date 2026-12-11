@@ -7,6 +7,8 @@
  * POST /api/upload (application/json) — { target, nama, parentId? } → buat/pakai subfolder bukti
  *     bernama `nama` di folder target (atau di parentId, yang wajib berada di dalam folder target).
  *     Respons: { ok, folder: { id, nama, url } } — untuk bukti multi-file / unggah folder.
+ *     Opsional: fileId — file bukti tunggal yang sudah ada DIPINDAH (bukan dihapus) ke folder baru,
+ *     agar baris bukti satu-file bisa ditambah file lain (wajib berada di dalam folder target).
  * DELETE /api/upload — { fileId } → pindahkan file Drive ke tempat sampah.
  *
  * Izin diverifikasi di server: LKPT kolaboratif (semua akun masuk), butir/kriteria
@@ -15,7 +17,7 @@
 import rawAcc from '../../src/data/accreditation.json'
 import { audit, getSessionUser, JERR, json, type FCtx } from './_lib'
 import { GDRIVE } from './gdrive_folders'
-import { type GCred, driveFolderUrl, driveViewUrl, ensureFolder, folderFor, isUnderFolder, trashFile, uploadToFolder } from './_gdrive'
+import { type GCred, driveFolderUrl, driveViewUrl, ensureFolder, folderFor, isUnderFolder, moveFileToFolder, trashFile, uploadToFolder } from './_gdrive'
 
 const INS = (rawAcc as { INS: { kode: string; kriteria: string }[] }).INS
 
@@ -50,13 +52,17 @@ function bersihNama(v: unknown): string {
 
 /** Buat (atau pakai) subfolder bukti di folder target — untuk bukti berisi banyak file. */
 async function buatFolder(ctx: FCtx, user: { username: string; role: string; kriteria: string }): Promise<Response> {
-  const b = (await ctx.request.json().catch(() => null)) as { target?: unknown; nama?: unknown; parentId?: unknown } | null
+  const b = (await ctx.request.json().catch(() => null)) as
+    | { target?: unknown; nama?: unknown; parentId?: unknown; fileId?: unknown }
+    | null
   const target = String(b?.target || '')
   const nama = bersihNama(b?.nama)
   const parentId = typeof b?.parentId === 'string' ? b.parentId : ''
   if (!TARGET_RE.test(target)) return JERR('Target folder tidak dikenal', 400)
   if (!nama) return JERR('Nama folder wajib diisi', 400)
   if (parentId && !ID_RE.test(parentId)) return JERR('Folder induk tidak valid', 400)
+  const fileId = typeof b?.fileId === 'string' ? b.fileId : ''
+  if (fileId && !ID_RE.test(fileId)) return JERR('File tidak valid', 400)
   if (!canUpload(target, user)) {
     await audit(ctx, user.username, 'denied', `upload/${target}`, 'Tanpa izin buat folder')
     return JERR('Anda tidak memiliki izin upload untuk folder ini', 403)
@@ -67,8 +73,11 @@ async function buatFolder(ctx: FCtx, user: { username: string; role: string; kri
     const env = ctx.env as unknown as GCred
     if (parentId && !(await isUnderFolder(env, parentId, dest.id)))
       return JERR('Folder induk bukan bagian dari folder bukti ini', 400)
+    if (fileId && !(await isUnderFolder(env, fileId, dest.id)))
+      return JERR('File bukan bagian dari folder bukti ini', 400)
     const f = await ensureFolder(env, parentId || dest.id, nama)
-    await audit(ctx, user.username, 'upload', `upload/${target}`, `folder ${nama}`)
+    if (fileId) await moveFileToFolder(env, fileId, f.id)
+    await audit(ctx, user.username, 'upload', `upload/${target}`, `folder ${nama}${fileId ? ` (+pindah ${fileId})` : ''}`)
     return json({ ok: true, folder: { id: f.id, nama: f.name, url: driveFolderUrl(f.id) } })
   } catch (e) {
     return json({ ok: false, error: e instanceof Error ? e.message : 'Gagal membuat folder di Google Drive' }, 502)
