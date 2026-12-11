@@ -130,15 +130,15 @@ export function isDriveUrl(url: string): boolean {
 }
 
 /**
- * true bila item Drive (file/folder) berada di dalam folder resmi aplikasi (GDRIVE.rootId),
+ * true bila item Drive (file/folder) `id` sama dengan atau berada di dalam folder `ancestorId`,
  * ditelusuri lewat rantai parent memakai akun Drive resmi. Item yang tidak dapat dibaca
- * akun resmi (Drive pribadi orang lain) -> false.
+ * akun resmi (Drive pribadi orang lain) atau sudah di tempat sampah -> false.
  */
-export async function isUnderOfficialRoot(env: GCred, id: string): Promise<boolean> {
+export async function isUnderFolder(env: GCred, id: string, ancestorId: string): Promise<boolean> {
   const token = await getAccessToken(env)
   let cur = id
-  for (let depth = 0; depth < 10; depth++) {
-    if (cur === GDRIVE.rootId) return true
+  for (let depth = 0; depth < 12; depth++) {
+    if (cur === ancestorId) return true
     const r = await fetch(
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cur)}?fields=parents,trashed&supportsAllDrives=true`,
       { headers: { authorization: `Bearer ${token}` } },
@@ -149,4 +149,36 @@ export async function isUnderOfficialRoot(env: GCred, id: string): Promise<boole
     cur = j.parents[0]
   }
   return false
+}
+
+/** true bila item Drive berada di dalam folder resmi aplikasi (GDRIVE.rootId). */
+export async function isUnderOfficialRoot(env: GCred, id: string): Promise<boolean> {
+  return isUnderFolder(env, id, GDRIVE.rootId)
+}
+
+/** Buat subfolder `name` di `parentId`, atau pakai yang sudah ada dengan nama sama (idempoten). */
+export async function ensureFolder(env: GCred, parentId: string, name: string): Promise<{ id: string; name: string }> {
+  const token = await getAccessToken(env)
+  const esc = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+  const q = `'${parentId}' in parents and name = '${esc}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`
+  const s = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&supportsAllDrives=true&includeItemsFromAllDrives=true`,
+    { headers: { authorization: `Bearer ${token}` } },
+  )
+  if (s.ok) {
+    const j = (await s.json()) as { files?: { id: string; name: string }[] }
+    if (j.files?.[0]) return j.files[0]
+  }
+  const r = await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId] }),
+  })
+  if (!r.ok) throw new Error(`Gagal membuat folder Drive: ${r.status}`)
+  return (await r.json()) as { id: string; name: string }
+}
+
+/** Link pembuka folder Drive. */
+export function driveFolderUrl(id: string): string {
+  return `https://drive.google.com/drive/folders/${id}?usp=sharing`
 }

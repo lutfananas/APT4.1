@@ -5,9 +5,9 @@
  * SaveBar (savebar), LinkEditor (links/lnk/chip), pill status, Shield larangan.
  */
 import React from 'react'
-import { Check, Eye, Loader2, Plus, RefreshCw, X } from 'lucide-react'
+import { Check, Eye, FilePlus2, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
-import { uploadDriveFile } from '@/lib/drive-upload'
+import { driveFolderId, ringkasHasil, uploadBukti } from '@/lib/drive-upload'
 import type { DenyCtx } from '@/lib/accreditation'
 
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
@@ -24,8 +24,11 @@ export const isUrl = (u?: string) => /^https?:\/\/\S+$/i.test(u || '')
 /** ID file Drive dari URL link bukti — untuk hapus baris → file ke tempat sampah Drive. */
 export const driveFileId = (u?: string): string | null => u?.match(/\/file\/d\/([A-Za-z0-9_-]{20,})\//)?.[1] || null
 
-export const cleanLinks = (l?: { nama: string; url: string }[]) =>
-  (l || []).map(x => ({ nama: (x.nama || '').trim(), url: (x.url || '').trim() })).filter(x => x.nama || x.url)
+/** Rapikan daftar link (trim, buang baris kosong); field tambahan seperti url_asal (jejak migrasi) dipertahankan. */
+export const cleanLinks = (l?: { nama: string; url: string; url_asal?: string }[]) =>
+  (l || [])
+    .map(x => ({ ...x, nama: (x.nama || '').trim(), url: (x.url || '').trim() }))
+    .filter(x => x.nama || x.url)
 
 export function statusTone(s?: string): 'ok' | 'bad' | 'na' | '' {
   switch (s) {
@@ -196,15 +199,15 @@ export function LinkEditor({
   const [chipBusy, setChipBusy] = React.useState<string | null>(null)
   const chipRef = React.useRef<HTMLInputElement>(null)
   const chipNamaRef = React.useRef<string>('')
-  const doChipUpload = async (f: File) => {
+  const doChipUpload = async (files: File[]) => {
     const nm = chipNamaRef.current
-    if (!f || !nm || !target || !onAdd) return
+    if (!files.length || !nm || !target || !onAdd) return
     setChipBusy(nm)
     try {
-      const res = await uploadDriveFile(f, target, nm)
-      if (!res.ok || !res.file) throw new Error(res.error || 'Gagal mengunggah')
-      await onAdd({ nama: nm, url: res.file.url })
-      showToast(`"${nm}" terunggah ke Google Drive ✓`)
+      const res = await uploadBukti(files, target, nm)
+      if (!res.ok || !res.url) throw new Error(res.error || 'Gagal mengunggah')
+      await onAdd({ nama: nm, url: res.url })
+      showToast(ringkasHasil(res, nm))
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Gagal mengunggah')
     } finally {
@@ -213,7 +216,27 @@ export function LinkEditor({
     }
   }
 
-  /** Hapus satu baris bukti; bila barisnya berlink file Drive, file dipindah ke tempat sampah Drive. */
+  // ==== Tambah file ke baris bukti berupa folder Drive (bukti multi-file) ====
+  const [addIx, setAddIx] = React.useState<number | null>(null)
+  const [addProg, setAddProg] = React.useState<string>('')
+  const addRef = React.useRef<HTMLInputElement>(null)
+  const doAddToFolder = async (files: File[]) => {
+    const ix = addIx
+    const fid = ix === null ? null : driveFolderId(links[ix]?.url)
+    if (!files.length || ix === null || !fid || !target) return
+    try {
+      const nm = links[ix]?.nama || 'bukti'
+      const res = await uploadBukti(files, target, nm, { folderId: fid, onProgress: (a, b) => setAddProg(`${a}/${b}`) })
+      showToast(ringkasHasil(res, nm))
+    } finally {
+      setAddIx(null)
+      setAddProg('')
+      if (addRef.current) addRef.current.value = ''
+    }
+  }
+
+  /** Hapus satu baris bukti; bila barisnya berlink file Drive, file dipindah ke tempat sampah Drive.
+   *  Baris berupa folder Drive TIDAK menyentuh foldernya (isi folder tetap aman). */
   const hapusBaris = (ix: number) => {
     const id = driveFileId(links[ix]?.url)
     setLinks(links.filter((_, i2) => i2 !== ix))
@@ -258,6 +281,25 @@ export function LinkEditor({
               <Eye className="h-4 w-4" />
             </a>
           )}
+          {isUrl(l.url) && onReplace && target && driveFolderId(l.url) && (
+            <button
+              type="button"
+              className="icon"
+              aria-label="Tambah file ke folder bukti"
+              title="Tambah file ke folder bukti ini di Google Drive (boleh banyak file sekaligus)"
+              disabled={disabled || addIx !== null}
+              onClick={() => {
+                setAddIx(i)
+                addRef.current?.click()
+              }}
+            >
+              {addIx === i ? (
+                addProg ? <span style={{ fontSize: 10 }}>{addProg}</span> : <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <FilePlus2 className="h-4 w-4" />
+              )}
+            </button>
+          )}
           {isUrl(l.url) && onReplace && target && driveFileId(l.url) && (
             <button
               type="button"
@@ -294,13 +336,24 @@ export function LinkEditor({
           onChange={e => e.target.files?.[0] && void doReplace(e.target.files[0])}
         />
       )}
+      {onReplace && target && (
+        <input
+          ref={addRef}
+          type="file"
+          hidden
+          multiple
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
+          onChange={e => void doAddToFolder(Array.from(e.target.files || []))}
+        />
+      )}
       {onAdd && target && !disabled && (
         <input
           ref={chipRef}
           type="file"
           hidden
+          multiple
           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip"
-          onChange={e => e.target.files?.[0] && void doChipUpload(e.target.files[0])}
+          onChange={e => void doChipUpload(Array.from(e.target.files || []))}
         />
       )}
       {!disabled && (
@@ -312,7 +365,7 @@ export function LinkEditor({
       {saran.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah filenya ke Google Drive (nama otomatis sesuai daftar):'}
+            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah file ke Google Drive (boleh banyak file — otomatis jadi satu folder; nama sesuai daftar):'}
           </span>
           {saran.map(nm => (
             <button
@@ -341,7 +394,7 @@ export function LinkEditor({
       {saranKriteria.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah filenya ke Google Drive (nama otomatis sesuai daftar):'}`}
+            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah file ke Google Drive (boleh banyak file — otomatis jadi satu folder; nama sesuai daftar):'}`}
           </span>
           {saranKriteria.map(nm => (
             <button

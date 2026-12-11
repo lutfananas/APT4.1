@@ -282,7 +282,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
           <div className="field">
             <FieldLabel>Link bukti</FieldLabel>
             <FieldHint>
-              Satu dokumen satu baris. Bukti wajib: klik item di checklist untuk mengunggah filenya langsung ke Drive —
+              Satu bukti satu baris — boleh berisi banyak file atau satu folder (otomatis dibuat folder di Drive). Bukti wajib: klik item di checklist untuk mengunggah langsung ke Drive —
               nama otomatis sesuai daftar. Dokumen di luar checklist: pakai tombol Upload dan beri nama sendiri. Pakai
               tautan yang bisa dibuka asesor tanpa login; dokumen formal sebaiknya bertanda tangan/SK, bukan draf.
             </FieldHint>
