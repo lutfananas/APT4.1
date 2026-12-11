@@ -30,15 +30,18 @@ jobs:
       - name: Build statis
         run: bash scripts/build-static.sh
 
-      - name: Pasang rahasia Google Drive pada Pages (idempoten, sebelum deploy)
+      - name: Pasang rahasia Google Drive & NVIDIA NIM pada Pages (idempoten, sebelum deploy)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
-          printf '{"GOOGLE_CLIENT_ID":"%s","GOOGLE_CLIENT_SECRET":"%s","GOOGLE_REFRESH_TOKEN":"%s"}\n' \
-            "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" "$GOOGLE_REFRESH_TOKEN" \
+          # NVIDIA_API_KEY hanya dipasang bila secret GitHub-nya ada — tidak menimpa nilai yang diisi lewat dasbor Cloudflare.
+          jq -n \
+            --arg a "$GOOGLE_CLIENT_ID" --arg b "$GOOGLE_CLIENT_SECRET" --arg c "$GOOGLE_REFRESH_TOKEN" --arg n "$NVIDIA_API_KEY" \
+            '{GOOGLE_CLIENT_ID:$a, GOOGLE_CLIENT_SECRET:$b, GOOGLE_REFRESH_TOKEN:$c} + (if $n == "" then {} else {NVIDIA_API_KEY:$n} end)' \
             | npx wrangler@4 pages secret bulk --project-name aptunita
 
       - name: Deploy ke Cloudflare Pages

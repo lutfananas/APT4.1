@@ -13,8 +13,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Eraser, Heading2, Heading3, Image as ImageIcon,
-  Italic, Link2, Link2Off, List, ListOrdered, Loader2, Maximize2, Redo2, Strikethrough, Underline, Undo2, Upload, X,
+  Italic, Link2, Link2Off, List, ListOrdered, Loader2, Maximize2, Redo2, Sparkles, Strikethrough, Underline, Undo2, Upload, X,
 } from 'lucide-react'
+import { AiPanel, type TerapkanMode } from './ai-panel'
 
 const LIMIT_KB = 180 // di bawah batas payload D1 (~200KB) agar ada ruang untuk field lain
 
@@ -267,6 +268,46 @@ function RichSurface({
   )
 }
 
+/**
+ * Sisipkan HTML ke permukaan editor.
+ * - range: posisi/seleksi yang disimpan (kursor terakhir di editor); tanpa range → di akhir teks.
+ * - semua: ganti seluruh isi (tetap lewat execCommand agar bisa Ctrl+Z).
+ * Jaga-jaga lintas-browser: bila execCommand menyisipkan HTML sebagai teks mentah / tidak masuk,
+ * batalkan lalu tempel langsung sebagai node DOM.
+ */
+function sisipkanHtml(el: HTMLDivElement, html: string, range: Range | null, semua = false) {
+  el.focus()
+  const sel = window.getSelection()
+  const r = document.createRange()
+  if (semua) r.selectNodeContents(el)
+  else if (range && el.contains(range.commonAncestorContainer)) {
+    r.setStart(range.startContainer, range.startOffset)
+    r.setEnd(range.endContainer, range.endOffset)
+  } else {
+    r.selectNodeContents(el)
+    r.collapse(false)
+  }
+  sel?.removeAllRanges()
+  sel?.addRange(r)
+  const before = el.innerHTML
+  document.execCommand('insertHTML', false, html)
+  const rawText = /&lt;(p|ul|ol|h2|h3)\b/.test(el.innerHTML) && !/&lt;(p|ul|ol|h2|h3)\b/.test(before)
+  if (rawText || el.innerHTML === before) {
+    if (rawText) document.execCommand('undo')
+    const tpl = document.createElement('template')
+    tpl.innerHTML = html
+    if (semua) el.innerHTML = ''
+    else if (range && el.contains(range.commonAncestorContainer)) {
+      r.deleteContents()
+      r.insertNode(tpl.content)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+    el.appendChild(tpl.content)
+  }
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 /** Editor layar penuh (mode zoom besar) untuk narasi satu indikator. */
 export function RichEditorModal({
   open, kode, nama, initialHtml, kerangka, onClose, onSave,
@@ -281,7 +322,25 @@ export function RichEditorModal({
 }) {
   const htmlRef = useRef('')
   const surfaceRef = useRef<HTMLDivElement | null>(null)
+  const rangeRef = useRef<Range | null>(null)
   const [key, setKey] = useState(0)
+  const [aiOpen, setAiOpen] = useState(false)
+
+  useEffect(() => {
+    if (open) setAiOpen(typeof window !== 'undefined' && window.innerWidth >= 1100)
+  }, [open])
+
+  // Simpan posisi kursor/seleksi terakhir DI DALAM editor (klik panel AI memindahkan fokus).
+  useEffect(() => {
+    if (!open) return
+    const h = () => {
+      const el = surfaceRef.current
+      const sel = window.getSelection()
+      if (el && sel && sel.rangeCount && el.contains(sel.anchorNode)) rangeRef.current = sel.getRangeAt(0).cloneRange()
+    }
+    document.addEventListener('selectionchange', h)
+    return () => document.removeEventListener('selectionchange', h)
+  }, [open])
 
   useEffect(() => {
     if (open) {
@@ -309,50 +368,52 @@ export function RichEditorModal({
   const init = htmlRef.current || plainToHtml(initialHtml)
   const insertKerangka = () => {
     // Ref langsung ke permukaan editor modal — JANGAN document.querySelector('.rte-surface'):
-    // pratinjau narasi di halaman memakai class sama dan muncul lebih dulu di dokumen,
-    // sehingga sisipan bisa masuk ke pratinjau (tak terlihat) alih-alih ke editor ini.
+    // pratinjau narasi di halaman memakai class sama dan muncul lebih dulu di dokumen.
+    const el = surfaceRef.current
+    if (el) sisipkanHtml(el, plainToHtml(kerangka), rangeRef.current)
+  }
+
+  const ambilAi = () => {
+    const el = surfaceRef.current
+    const r = rangeRef.current
+    const pilihan = el && r && !r.collapsed && el.contains(r.commonAncestorContainer) ? r.toString().trim() : ''
+    return { html: el ? el.innerHTML : htmlRef.current, pilihan }
+  }
+  const terapkanAi = (mode: TerapkanMode, html: string) => {
     const el = surfaceRef.current
     if (!el) return
-    const sel = window.getSelection()
-    const inside = !!(sel && sel.anchorNode && el.contains(sel.anchorNode))
-    if (!inside) {
-      // Kursor tidak di dalam editor: taruh kursor di akhir teks agar penyisipan selalu masuk permukaan
-      // (execCommand tanpa seleksi di editable bisa menyisipkan HTML sebagai teks mentah — sumber "<br>").
-      el.focus()
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      range.collapse(false)
-      sel?.removeAllRanges()
-      sel?.addRange(range)
+    let r = rangeRef.current
+    if (mode === 'kursor' && r) {
+      r = r.cloneRange()
+      r.collapse(false) // sisipkan setelah seleksi, jangan menimpanya
     }
-    const before = el.textContent?.length ?? 0
-    const html = plainToHtml(kerangka)
-    document.execCommand('insertHTML', false, html)
-    const rawText = el.innerHTML.includes('&lt;p') || el.innerHTML.includes('&lt;ul')
-    if (rawText || (el.textContent?.length ?? 0) === before) {
-      // Jaga-jaga lintas-browser: sisipan masuk sebagai teks mentah / tidak masuk —
-      // batalkan, lalu tempel langsung sebagai node DOM di akhir permukaan.
-      document.execCommand('undo')
-      const tpl = document.createElement('template')
-      tpl.innerHTML = html
-      el.appendChild(tpl.content)
-      el.dispatchEvent(new Event('input', { bubbles: true }))
-    }
+    sisipkanHtml(el, html, mode === 'ganti' ? null : r, mode === 'ganti')
   }
 
   // Portal ke body: modal tetap fullscreen relatif viewport walau ada animasi transform pada leluhur.
   return createPortal(
     <div className="rte-modal" role="dialog" aria-modal="true" aria-label={`Editor narasi butir ${kode}`}>
-      <div className="rte-win">
+      <div className={`rte-win${aiOpen ? ' with-ai' : ''}`}>
         <div className="rte-head">
           <div className="t">
             <b>Narasi Butir {kode}</b>
             <span>{nama}</span>
           </div>
-          <button type="button" className="rte-btn sp" aria-label="Tutup" title="Tutup (Esc)" onClick={() => { if (window.confirm('Tutup editor? Perubahan yang belum disimpan akan hilang.')) onClose() }}>
+          <button
+            type="button"
+            className={`ai-toggle${aiOpen ? ' on' : ''}`}
+            aria-pressed={aiOpen}
+            title="Asisten AI (NVIDIA NIM): draf, perbaikan bahasa, telaah, dan baca gambar"
+            onClick={() => setAiOpen((v) => !v)}
+          >
+            <Sparkles /> Asisten AI
+          </button>
+          <button type="button" className="rte-btn" aria-label="Tutup" title="Tutup (Esc)" onClick={() => { if (window.confirm('Tutup editor? Perubahan yang belum disimpan akan hilang.')) onClose() }}>
             <X />
           </button>
         </div>
+        <div className="rte-main">
+        <div className="rte-col">
         <RichSurface
           key={key}
           surfaceRef={surfaceRef}
@@ -360,6 +421,9 @@ export function RichEditorModal({
           ph="Tulis narasi di sini — gunakan toolbar untuk format, hyperlink, dan gambar. Klik “Sisipkan kerangka” di bawah untuk memuat kerangka paragraf narasi LED butir ini."
           onChange={(html) => (htmlRef.current = html)}
         />
+        </div>
+        {aiOpen && <AiPanel kode={kode} ambil={ambilAi} terapkan={terapkanAi} onClose={() => setAiOpen(false)} />}
+        </div>
         <div className="rte-foot" style={{ borderTop: '1px solid var(--line)' }}>
           <button type="button" className="btn ghost" onClick={insertKerangka}>
             Sisipkan kerangka jawaban butir {kode}

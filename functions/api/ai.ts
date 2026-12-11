@@ -1,0 +1,280 @@
+/**
+ * POST /api/ai — asisten AI (NVIDIA NIM) untuk editor narasi butir LED.
+ *
+ * - Kunci API hanya di rahasia Pages `NVIDIA_API_KEY` (tidak pernah dikirim ke browser).
+ * - Hanya pengguna yang boleh menulis butir tsb (canWrite isian/kode) yang dapat memakai.
+ * - Konteks butir (aspek, syarat Unggul, pertanyaan, kunci, kerangka) diambil dari data server,
+ *   bukan dari klien.
+ * - Modalitas: aksi "gambar" → model visi-bahasa (VLM); aksi lain → model teks (LLM).
+ *   Tiap modalitas punya daftar model cadangan; model berikutnya dicoba bila yang pertama gagal.
+ * - Respons: aliran teks polos (hanya isi jawaban; jejak "reasoning" model dibuang).
+ * - Pembatasan: maks. AI_LIMIT permintaan/jam/pengguna (dicatat di AuditLog, tanpa isi narasi).
+ */
+import raw from '../../src/data/accreditation.json'
+import { audit, canWrite, getSessionUser, JERR, type FCtx } from './_lib'
+
+interface AiEnv {
+  NVIDIA_API_KEY?: string
+  NVIDIA_TEXT_MODELS?: string
+  NVIDIA_VISION_MODELS?: string
+}
+
+type Butir = {
+  kode: string
+  nama: string
+  kriteria: string
+  sasaran?: string
+  aspek?: string
+  ambang_u?: string
+  tanya?: string[]
+  kunci?: string[]
+  bukti_saran?: string[]
+  kerangka?: string
+}
+const INS = (raw as unknown as { INS: Butir[] }).INS
+
+const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
+// Diuji 2026-12: Nemotron 3 Ultra cepat & baik berbahasa Indonesia; Mistral Large 4 sebagai cadangan.
+const TEXT_MODELS = ['nvidia/nemotron-3-ultra-550b-a55b', 'mistralai/mistral-large-4-1t-a52b']
+const VISION_MODELS = ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning']
+
+const AI_LIMIT = 40 // per jam per pengguna
+const MAX_TEKS = 24_000
+const MAX_PILIHAN = 8_000
+const MAX_INSTRUKSI = 1_500
+const MAX_GAMBAR = 3
+const MAX_GAMBAR_LEN = 360_000 // ±260 KB biner per gambar (klien mengecilkan ke ±170 KB)
+const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
+
+const AKSI = ['draf', 'lanjutkan', 'perbaiki', 'ringkas', 'kembangkan', 'telaah', 'gambar', 'bebas'] as const
+type Aksi = (typeof AKSI)[number]
+
+function listModel(v: string | undefined, def: string[]): string[] {
+  const l = (v || '').split(',').map(s => s.trim()).filter(Boolean)
+  return l.length ? l : def
+}
+
+const list = (xs?: string[]) => (xs && xs.length ? xs.map(x => `- ${x}`).join('\n') : '-')
+
+function systemPrompt(b: Butir): string {
+  return [
+    'Anda adalah asisten penulis Laporan Evaluasi Diri (LED) Akreditasi Perguruan Tinggi (APT) untuk UNITA, sebuah perguruan tinggi di Indonesia yang menargetkan status Unggul.',
+    '',
+    'ATURAN WAJIB:',
+    '1. Tulis dalam Bahasa Indonesia baku, gaya akademik-institusional, kalimat aktif, padat, tanpa basa-basi.',
+    '2. JANGAN mengarang fakta: angka, persentase, tahun, nomor SK/peraturan, nama dokumen, nama orang, atau nama unit yang tidak ada di teks pengguna. Bila data dibutuhkan tetapi tidak tersedia, tulis penanda [isi: keterangan data yang dibutuhkan].',
+    '3. Jangan menyebut nomor peraturan perundang-undangan kecuali tertulis di teks pengguna.',
+    '4. Tunjukkan siklus PPEPP (penetapan → pelaksanaan → evaluasi → pengendalian → peningkatan) dan dampak/hasil yang membaik, sesuai yang dinilai asesor.',
+    '5. Format keluaran: Markdown ringan saja — "## " untuk subjudul, paragraf dipisah baris kosong, "- " untuk poin, "1. " untuk daftar bernomor, **tebal** seperlunya. Tanpa tabel, tanpa blok kode, tanpa emoji.',
+    '6. Langsung berikan isi yang diminta. Jangan menulis kalimat pembuka/penutup seperti "Berikut adalah…" atau "Semoga membantu".',
+    '',
+    `BUTIR ${b.kode} — ${b.nama}`,
+    `Kriteria: ${b.kriteria}${b.sasaran ? ` · Sasaran: ${b.sasaran}` : ''}`,
+    `Aspek yang dinilai: ${b.aspek || '-'}`,
+    `Syarat peringkat Unggul: ${b.ambang_u || '-'}`,
+    'Pertanyaan yang harus dijawab narasi:',
+    list(b.tanya),
+    'Kunci penilaian asesor:',
+    list(b.kunci),
+    'Bukti dukung yang disarankan:',
+    list(b.bukti_saran),
+  ].join('\n')
+}
+
+function userPrompt(aksi: Aksi, b: Butir, teks: string, pilihan: string, instruksi: string, nGambar: number): string {
+  const narasi = teks ? `NARASI SAAT INI:\n"""\n${teks}\n"""` : 'NARASI SAAT INI: (masih kosong)'
+  const sasaran = pilihan ? `BAGIAN YANG DIPILIH PENGGUNA:\n"""\n${pilihan}\n"""` : ''
+  const tambahan = instruksi ? `\nINSTRUKSI TAMBAHAN PENGGUNA: ${instruksi}` : ''
+  switch (aksi) {
+    case 'draf':
+      return [
+        `Susun draf narasi LED lengkap untuk butir ${b.kode} (±600–900 kata) yang menjawab setiap pertanyaan butir secara berurutan dengan subjudul.`,
+        'Pakai fakta yang ada di narasi saat ini dan kerangka berikut; sisanya beri penanda [isi: …].',
+        `KERANGKA:\n"""\n${b.kerangka || '-'}\n"""`,
+        narasi,
+        tambahan,
+      ].join('\n\n')
+    case 'lanjutkan':
+      return [
+        'Lanjutkan narasi di bawah ini dari titik terakhirnya (±200–350 kata). Jangan mengulang yang sudah ada; fokus pada pertanyaan butir yang belum terjawab.',
+        narasi,
+        tambahan,
+      ].join('\n\n')
+    case 'perbaiki':
+      return [
+        `Perbaiki bahasa ${pilihan ? 'bagian yang dipilih' : 'seluruh narasi'}: ejaan (EYD), tata kalimat, koherensi, dan diksi akademik. Pertahankan semua fakta, angka, dan nama apa adanya; jangan menambah klaim baru. Keluarkan HANYA teks hasil perbaikan.`,
+        pilihan ? sasaran : narasi,
+        pilihan ? `Konteks (jangan ditulis ulang):\n"""\n${teks.slice(0, 6000)}\n"""` : '',
+        tambahan,
+      ].join('\n\n')
+    case 'ringkas':
+      return [
+        `Ringkas ${pilihan ? 'bagian yang dipilih' : 'narasi'} menjadi ±50–60% panjang semula tanpa membuang fakta, angka, dan bukti penting. Keluarkan HANYA teks ringkasannya.`,
+        pilihan ? sasaran : narasi,
+        tambahan,
+      ].join('\n\n')
+    case 'kembangkan':
+      return [
+        `Kembangkan ${pilihan ? 'bagian yang dipilih' : 'narasi'} menjadi lebih analitis: tambahkan penjelasan mekanisme, keterkaitan dengan siklus PPEPP, dan dampak. Fakta baru yang belum ada wajib berupa penanda [isi: …]. Keluarkan HANYA teks hasil pengembangan.`,
+        pilihan ? sasaran : narasi,
+        tambahan,
+      ].join('\n\n')
+    case 'telaah':
+      return [
+        `Telaah narasi butir ${b.kode} seperti asesor APT terhadap syarat Unggul dan kunci penilaian. Keluarkan:`,
+        '## Penilaian singkat\n(1 paragraf: seberapa dekat dengan syarat Unggul)',
+        '## Yang sudah kuat\n(poin)',
+        '## Yang belum terjawab / lemah\n(poin, sebut pertanyaan butir yang belum dijawab)',
+        '## Data & bukti yang perlu ditambahkan\n(poin konkret)',
+        '## Saran perbaikan kalimat\n(maks. 3 contoh kalimat perbaikan)',
+        narasi,
+        tambahan,
+      ].join('\n\n')
+    case 'gambar':
+      return [
+        `Pengguna melampirkan ${nGambar} gambar (grafik/tabel/foto dokumen) sebagai bahan narasi butir ${b.kode}.`,
+        'Baca isi gambar dengan cermat. Tulis 1–3 paragraf narasi LED yang: (a) menyebut apa yang ditunjukkan gambar, (b) membaca angka/tren yang benar-benar terlihat, (c) menafsirkan maknanya bagi butir ini, (d) menyebut tindak lanjut bila relevan. Bila teks di gambar tidak terbaca jelas, katakan [isi: angka dari gambar].',
+        'Awali dengan kalimat rujukan seperti "Sebagaimana ditunjukkan pada Gambar [isi: nomor], …".',
+        teks ? `Konteks narasi (jangan ditulis ulang):\n"""\n${teks.slice(0, 5000)}\n"""` : '',
+        tambahan,
+      ].join('\n\n')
+    case 'bebas':
+    default:
+      return [
+        `PERMINTAAN PENGGUNA: ${instruksi || '(kosong)'}`,
+        pilihan ? sasaran : '',
+        narasi,
+      ].join('\n\n')
+  }
+}
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+/** SSE NIM → teks polos: hanya delta.content (reasoning_content diabaikan). */
+function sseToText(): TransformStream<Uint8Array, Uint8Array> {
+  const dec = new TextDecoder()
+  const enc = new TextEncoder()
+  let buf = ''
+  const handle = (line: string, ctrl: TransformStreamDefaultController<Uint8Array>) => {
+    const l = line.trim()
+    if (!l.startsWith('data:')) return
+    const p = l.slice(5).trim()
+    if (!p || p === '[DONE]') return
+    try {
+      const j = JSON.parse(p) as { choices?: { delta?: { content?: string | null } }[] }
+      const c = j.choices?.[0]?.delta?.content
+      if (c) ctrl.enqueue(enc.encode(c))
+    } catch {
+      /* potongan non-JSON: abaikan */
+    }
+  }
+  return new TransformStream({
+    transform(chunk, ctrl) {
+      buf += dec.decode(chunk, { stream: true })
+      let i: number
+      while ((i = buf.indexOf('\n')) >= 0) {
+        handle(buf.slice(0, i), ctrl)
+        buf = buf.slice(i + 1)
+      }
+    },
+    flush(ctrl) {
+      if (buf) handle(buf, ctrl)
+    },
+  })
+}
+
+export async function onRequestPost(ctx: FCtx): Promise<Response> {
+  const user = await getSessionUser(ctx)
+  if (!user) return JERR('Belum masuk', 401)
+  const env = ctx.env as unknown as AiEnv
+  const key = env.NVIDIA_API_KEY
+  if (!key) return JERR('Fitur AI belum diaktifkan: admin perlu memasang rahasia NVIDIA_API_KEY.', 503)
+
+  const body = (await ctx.request.json().catch(() => null)) as Record<string, unknown> | null
+  const kode = str(body?.kode, 16)
+  const aksi = str(body?.aksi, 16) as Aksi
+  const b = INS.find(x => x.kode === kode)
+  if (!b || !AKSI.includes(aksi)) return JERR('Permintaan tidak valid', 400)
+  if (!canWrite(user, 'isian', kode)) {
+    await audit(ctx, user.username, 'denied', `ai/${kode}`, 'Tanpa izin tulis')
+    return JERR('Anda tidak memiliki izin menulis pada butir ini', 403)
+  }
+
+  const teks = str(body?.teks, MAX_TEKS).trim()
+  const pilihan = str(body?.pilihan, MAX_PILIHAN).trim()
+  const instruksi = str(body?.instruksi, MAX_INSTRUKSI).trim()
+  const gambar = Array.isArray(body?.gambar) ? (body!.gambar as unknown[]).filter((g): g is string => typeof g === 'string') : []
+  if (aksi === 'bebas' && !instruksi) return JERR('Tulis dulu perintah untuk AI', 400)
+  if (aksi === 'gambar') {
+    if (!gambar.length) return JERR('Pilih minimal satu gambar', 400)
+    if (gambar.length > MAX_GAMBAR) return JERR(`Maksimal ${MAX_GAMBAR} gambar per permintaan`, 400)
+    if (gambar.some(g => g.length > MAX_GAMBAR_LEN || !IMG_RE.test(g))) return JERR('Format/ukuran gambar tidak didukung', 400)
+  }
+  if (['perbaiki', 'ringkas', 'kembangkan', 'telaah', 'lanjutkan'].includes(aksi) && !teks && !pilihan)
+    return JERR('Narasi masih kosong — tulis dulu atau gunakan "Buat draf".', 400)
+
+  // Batas pemakaian per jam (hitung dari AuditLog).
+  const sejak = new Date(Date.now() - 3600_000).toISOString()
+  const pakai = await ctx.env.DB.prepare('SELECT COUNT(*) AS n FROM "AuditLog" WHERE username = ? AND action = ? AND createdAt > ?')
+    .bind(user.username, 'ai', sejak)
+    .first<{ n: number }>()
+  const batas = user.role === 'admin' ? AI_LIMIT * 3 : AI_LIMIT
+  if ((pakai?.n || 0) >= batas) return JERR(`Batas ${batas} permintaan AI per jam tercapai. Coba lagi nanti.`, 429)
+
+  const visi = aksi === 'gambar'
+  const models = visi ? listModel(env.NVIDIA_VISION_MODELS, VISION_MODELS) : listModel(env.NVIDIA_TEXT_MODELS, TEXT_MODELS)
+  const up = userPrompt(aksi, b, teks, pilihan, instruksi, gambar.length)
+  const content: unknown = visi
+    ? [{ type: 'text', text: up }, ...gambar.map(url => ({ type: 'image_url', image_url: { url } }))]
+    : up
+
+  let lastErr = ''
+  for (const model of models) {
+    let r: Response
+    try {
+      r = await fetch(NIM_URL, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', accept: 'text/event-stream' },
+        body: JSON.stringify({
+          model,
+          stream: true,
+          temperature: aksi === 'perbaiki' || aksi === 'gambar' ? 0.2 : 0.5,
+          top_p: 0.9,
+          max_tokens: aksi === 'draf' ? 3000 : 1800,
+          chat_template_kwargs: { enable_thinking: false },
+          messages: [
+            { role: 'system', content: systemPrompt(b) },
+            { role: 'user', content },
+          ],
+        }),
+      })
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : 'jaringan'
+      continue
+    }
+    if (!r.ok || !r.body) {
+      const t = await r.text().catch(() => '')
+      lastErr = `${r.status} ${t.slice(0, 160)}`
+      if (r.status === 401 || r.status === 403) break // kunci salah: model lain juga akan gagal
+      continue
+    }
+    await audit(ctx, user.username, 'ai', `isian/${kode}`, `${aksi} · ${model}${gambar.length ? ` · ${gambar.length} gambar` : ''}`)
+    return new Response(r.body.pipeThrough(sseToText()), {
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-ai-model': model,
+      },
+    })
+  }
+  await audit(ctx, user.username, 'ai-gagal', `isian/${kode}`, `${aksi} · ${lastErr.slice(0, 200)}`)
+  const kunciSalah = /^40[13]\b/.test(lastErr)
+  return JERR(
+    kunciSalah
+      ? 'Kunci NVIDIA ditolak (tidak valid/kedaluwarsa). Admin perlu memperbarui NVIDIA_API_KEY.'
+      : visi
+        ? 'Model visi NVIDIA sedang tidak tersedia. Coba lagi beberapa saat lagi.'
+        : 'Layanan AI NVIDIA sedang tidak tersedia. Coba lagi beberapa saat lagi.',
+    502,
+  )
+}
