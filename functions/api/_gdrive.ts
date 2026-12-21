@@ -30,8 +30,17 @@ export async function getAccessToken(env: GCred): Promise<string> {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body,
   })
-  const j = (await r.json()) as { access_token?: string; expires_in?: number; error_description?: string }
-  if (!r.ok || !j.access_token) throw new Error(`OAuth refresh gagal: ${j.error_description || r.status}`)
+  const j = (await r.json()) as { access_token?: string; expires_in?: number; error?: string; error_description?: string }
+  if (!r.ok || !j.access_token) {
+    const desc = j.error_description || j.error || String(r.status)
+    // Token mati (invalid_grant: expired/revoked) → pesan yang mengarah ke solusi, bukan teks mentah Google.
+    if (j.error === 'invalid_grant' || /expired|revoked/i.test(desc))
+      throw new Error(
+        'Token Google Drive kedaluwarsa/dicabut — unggah & verifikasi tautan Drive tidak tersedia sementara. ' +
+          'Admin: perbarui GOOGLE_REFRESH_TOKEN lewat panduan di /api/gdrive-auth (masuk sebagai admin), lalu tunggu deploy ulang.',
+      )
+    throw new Error(`OAuth refresh gagal: ${desc}`)
+  }
   tokCache = { token: j.access_token, exp: now + (j.expires_in ?? 3600) * 1000 }
   return j.access_token
 }
