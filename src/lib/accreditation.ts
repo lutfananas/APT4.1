@@ -94,6 +94,52 @@ export const krKode = (kriteria: string) => (KR.find(x => x[0] === kriteria) || 
 export function buktiUntukButir(kriteria: string, kode: string): string[] {
   return BUKTI_PETA.filter(p => p.kriteria === kriteria && p.butir.includes(kode)).map(p => p.bukti)
 }
+
+/** Normalisasi nama bukti untuk pencocokan: spasi dirapikan + huruf kecil (abaikan besar-kecil). */
+export const normBuktiNama = (nm: string) => (nm || '').replace(/\s+/g, ' ').trim().toLowerCase()
+
+export interface BuktiStatus {
+  /** Seluruh bukti wajib butir (bukti_saran butir + bukti kriteria terpeta, tanpa duplikat). */
+  wajib: string[]
+  /** Nama bukti wajib yang SUDAH terunggah (baris bernama sama + link tidak kosong). */
+  ada: string[]
+  /** Nama bukti wajib yang BELUM terunggah — inilah yang harus dituntaskan. */
+  kurang: string[]
+  /** Baris wajib yang namanya cocok tetapi linknya masih kosong (perlu dilengkapi). */
+  tanpaLink: string[]
+  total: number
+  terunggah: number
+  lengkap: boolean
+}
+
+/**
+ * Status kelengkapan bukti wajib satu butir LED.
+ * Item dianggap TERUNGGAH bila ada baris bukti bernama sama (normalisasi normBuktiNama)
+ * DAN berlink tidak kosong — baris nama saja (tanpa link) dihitung "tanpaLink".
+ */
+export function buktiStatus(
+  kriteria: string,
+  kode: string,
+  bukti: { nama?: string; url?: string }[] | undefined,
+): BuktiStatus {
+  const wajib: string[] = []
+  const tambah = (nm: string) => {
+    const k = normBuktiNama(nm)
+    if (k && !wajib.some(w => normBuktiNama(w) === k)) wajib.push(nm)
+  }
+  for (const nm of buktiUntukButir(kriteria, kode)) tambah(nm)
+  const b = INS.find(x => x.kode === kode)
+  for (const nm of b?.bukti_saran || []) tambah(nm)
+
+  const baris = (bukti || []).filter(r => (r?.nama || '').trim())
+  const dgnLink = new Set(baris.filter(r => (r.url || '').trim()).map(r => normBuktiNama(r.nama || '')))
+  const namaSaja = new Set(baris.map(r => normBuktiNama(r.nama || '')))
+  const ada = wajib.filter(nm => dgnLink.has(normBuktiNama(nm)))
+  const tanpaLink = wajib.filter(nm => !dgnLink.has(normBuktiNama(nm)) && namaSaja.has(normBuktiNama(nm)))
+  const kurang = wajib.filter(nm => !namaSaja.has(normBuktiNama(nm)))
+  return { wajib, ada, kurang, tanpaLink, total: wajib.length, terunggah: ada.length, lengkap: wajib.length > 0 && kurang.length === 0 && tanpaLink.length === 0 }
+}
+
 /** Warna kriteria K.1–K.6 (urutan sama dengan KR) */
 export const krColor = (kriteria: string) => KR.findIndex(x => x[0] === kriteria)
 export const KR_HEX = ['#1f3c94', '#0f6f8f', '#6a3fb5', '#b8572c', '#9a7410', '#2f7a3a']

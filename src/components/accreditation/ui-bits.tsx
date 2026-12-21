@@ -5,10 +5,10 @@
  * SaveBar (savebar), LinkEditor (links/lnk/chip), pill status, Shield larangan.
  */
 import React from 'react'
-import { Check, Eye, FilePlus2, FolderUp, Loader2, Plus, RefreshCw, X } from 'lucide-react'
+import { Check, CheckCircle2, Eye, FilePlus2, FolderUp, Loader2, Plus, RefreshCw, X } from 'lucide-react'
 import { useStore } from './store'
 import { createDriveFolder, driveFolderId, ringkasHasil, trashDriveItem, uploadBukti } from '@/lib/drive-upload'
-import type { DenyCtx } from '@/lib/accreditation'
+import { normBuktiNama, type DenyCtx } from '@/lib/accreditation'
 
 export const ST_OPTIONS = ['Belum mulai', 'Draf', 'Review', 'Final']
 export const ST_LKPT_OPTIONS = ['Belum mulai', 'Pengisian', 'Verifikasi', 'Lengkap', 'Tidak berlaku']
@@ -159,9 +159,20 @@ export function LinkEditor({
   onRemove?: (next: { nama: string; url: string }[]) => Promise<boolean>
 }) {
   const { showToast } = useStore()
-  const have = new Set(links.map(l => (l.nama || '').trim()))
+  // Status per item wajib: 'ada' (terunggah: nama cocok + link ada), 'pranala' (baris ada, link kosong), 'kurang'.
+  const wajibSemua = [...saran, ...saranKriteria]
+  const barisNama = new Map(links.map(l => [normBuktiNama(l.nama), l]))
+  const cekItem = (nm: string): 'ada' | 'pranala' | 'kurang' => {
+    const r = barisNama.get(normBuktiNama(nm))
+    if (!r) return 'kurang'
+    return (r.url || '').trim() ? 'ada' : 'pranala'
+  }
+  const stSaran = saran.map(cekItem)
+  const stKriteria = saranKriteria.map(cekItem)
+  const terunggahSemua = [...stSaran, ...stKriteria].filter(x => x === 'ada').length
+  const lengkapSemua = wajibSemua.length > 0 && terunggahSemua === wajibSemua.length
+  const [tampilDaftar, setTampilDaftar] = React.useState(false)
   const patch = (i: number, p: Partial<{ nama: string; url: string }>) => setLinks(links.map((x, ix) => (ix === i ? { ...x, ...p } : x)))
-  const tercantum = saran.filter(nm => have.has(nm)).length
 
   // ==== Ganti file sekali klik (baris berlink Google Drive) ====
   const [replIx, setReplIx] = React.useState<number | null>(null)
@@ -266,25 +277,28 @@ export function LinkEditor({
     }
   }
 
-  /** Chip checklist: belum ada → pilih file/folder untuk diunggah; sudah ada (✓) → tambah file ke bukti itu. */
+  /** Chip checklist: hijau=terunggah ✓, kuning=baris ada tapi link kosong ◌, merah=belum ada ✗ (klik untuk unggah). */
   const renderChip = (nm: string) => {
-    const ada = have.has(nm)
-    const ixAda = ada ? links.findIndex(l => (l.nama || '').trim() === nm) : -1
-    const bisaTambah = ada && ixAda >= 0 && !!onReplace && !!target && !!(driveFolderId(links[ixAda]?.url) || driveFileId(links[ixAda]?.url))
+    const st = cekItem(nm)
+    const ada = st !== 'kurang'
+    const ixAda = ada ? links.findIndex(l => normBuktiNama(l.nama) === normBuktiNama(nm)) : -1
+    const bisaTambah = st === 'ada' && ixAda >= 0 && !!onReplace && !!target && !!(driveFolderId(links[ixAda]?.url) || driveFileId(links[ixAda]?.url))
     return (
       <React.Fragment key={nm}>
         <button
           type="button"
-          className="chip"
+          className={`chip${st === 'ada' ? ' ok' : st === 'pranala' ? ' mid' : ' no'}`}
           disabled={disabled || chipBusy === nm || addBusy || (ada && !bisaTambah)}
           title={
-            ada
+            st === 'ada'
               ? bisaTambah
-                ? 'Sudah ada — klik untuk menambah file lain ke bukti ini (masuk ke folder buktinya)'
-                : 'Sudah ada di daftar link di atas'
-              : disabled
-                ? ''
-                : 'Unggah bukti ini ke Google Drive — boleh banyak file atau satu folder; nama otomatis sesuai daftar'
+                ? 'Sudah terunggah — klik untuk menambah file lain ke bukti ini (masuk ke folder buktinya)'
+                : 'Sudah terunggah'
+              : st === 'pranala'
+                ? 'Baris sudah dibuat tetapi linknya masih kosong — lengkapi link di daftar atas agar dihitung terunggah'
+                : disabled
+                  ? 'Belum terunggah'
+                  : 'BELUM terunggah — klik untuk mengunggah ke Google Drive (boleh banyak file atau satu folder; nama otomatis sesuai daftar)'
           }
           onClick={() => {
             if (ada) {
@@ -301,10 +315,12 @@ export function LinkEditor({
         >
           {chipBusy === nm || (addBusy && addIx === ixAda) ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : ada ? (
+          ) : st === 'ada' ? (
             '✓ '
+          ) : st === 'pranala' ? (
+            '◌ '
           ) : disabled ? (
-            '• '
+            '✗ '
           ) : (
             '+ '
           )}
@@ -501,21 +517,37 @@ export function LinkEditor({
           <Plus className="h-3.5 w-3.5" /> Tambah link bukti
         </button>
       )}
-      {/* CHECKLIST WAJIB TINGKAT BUTIR — selalu tampil (termasuk mode lihat) agar PIC tahu bukti apa saja yang harus lengkap */}
-      {saran.length > 0 && (
+      {/* BANNER HIJAU — semua bukti wajib terunggah: pilihan upload disembunyikan (bisa dilihat lagi lewat "Lihat daftar") */}
+      {wajibSemua.length > 0 && lengkapSemua && !tampilDaftar && (
+        <div className="chips bkt-lengkap" role="status">
+          <CheckCircle2 className="h-4 w-4" />
+          <b>Semua bukti wajib terunggah ({terunggahSemua}/{wajibSemua.length}) ✓</b>
+          <button type="button" className="btn ghost" onClick={() => setTampilDaftar(true)}>
+            Lihat daftar
+          </button>
+        </div>
+      )}
+      {/* CHECKLIST WAJIB TINGKAT BUTIR — tampil saat belum lengkap (atau saat daftar dibuka);
+          hijau = terunggah, kuning = link kosong, merah = belum ada */}
+      {(!lengkapSemua || tampilDaftar) && saran.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            Bukti wajib butir ini ({tercantum}/{saran.length} tercantum){disabled ? ' —' : ' — klik item untuk mengunggah (boleh banyak file atau satu folder — disimpan sebagai folder bukti; klik item ✓ untuk menambah file):'}
+            {`Bukti wajib butir ini (${stSaran.filter(x => x === 'ada').length}/${saran.length} terunggah)${disabled ? ':' : ' — item merah = BELUM terunggah: klik untuk mengunggah ke Drive (boleh banyak file atau satu folder):'}`}
+            {lengkapSemua && tampilDaftar && (
+              <button type="button" className="btn ghost" style={{ marginLeft: 8 }} onClick={() => setTampilDaftar(false)}>
+                Sembunyikan
+              </button>
+            )}
           </span>
           {saran.map(renderChip)}
         </div>
       )}
       {/* CHECKLIST WAJIB TINGKAT KRITERIA — hanya item kriteria yang DIPETAKAN ke butir ini
           (BUKTI_PETA), sehingga tidak mengulang seluruh daftar kriteria di setiap butir */}
-      {saranKriteria.length > 0 && (
+      {(!lengkapSemua || tampilDaftar) && saranKriteria.length > 0 && (
         <div className="chips">
           <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>
-            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini${disabled ? ':' : ' — klik item untuk mengunggah (boleh banyak file atau satu folder — disimpan sebagai folder bukti; klik item ✓ untuk menambah file):'}`}
+            {`Bukti wajib Kriteria ${namaKriteria} yang dipetakan ke butir ini (${stKriteria.filter(x => x === 'ada').length}/${saranKriteria.length} terunggah)${disabled ? ':' : ' — klik item merah untuk mengunggah:'}`}
           </span>
           {saranKriteria.map(renderChip)}
         </div>

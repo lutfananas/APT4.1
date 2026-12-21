@@ -6,7 +6,7 @@
  */
 import React, { useMemo } from 'react'
 import { useStore } from './store'
-import { INS, KR, LKPT, LKPT_PIC, LKPT_UNITS, krKode, krColor, KR_HEX } from '@/lib/accreditation'
+import { INS, KR, LKPT, LKPT_PIC, LKPT_UNITS, krKode, krColor, KR_HEX, buktiStatus } from '@/lib/accreditation'
 
 const SASARAN = ['Masukan', 'Proses', 'Luaran', 'Dampak']
 const krHex = (k: string) => KR_HEX[Math.max(0, krColor(k))] || 'var(--accent)'
@@ -52,12 +52,22 @@ export function SummaryTab({ onGo }: { onGo: (t: 'indikator' | 'lkpt' | 'naskah'
       const d = items.filter(i => data.isian[i.kode]?.status === 'Draf').length
       return { nama, total: items.length, f, r, d, b: items.length - f - r - d }
     })
+    // kelengkapan bukti wajib per butir (bukti_saran + bukti kriteria terpeta; terunggah = baris bernama sama + link ada)
+    const bkt = INS.map(i => buktiStatus(i.kriteria, i.kode, data.isian[i.kode]?.bukti))
+    const bktTotal = bkt.filter(x => x.total > 0).length
+    const bktLengkap = bkt.filter(x => x.lengkap).length
+    const bktBelum = INS.map((i, ix) => ({ i, st: bkt[ix] })).filter(({ st }) => st.total > 0 && !st.lengkap)
+    const bktPerKr = KR.map(([nama], ix) => {
+      const items = INS.filter(x => x.kriteria === nama)
+      const lg = items.filter(x => buktiStatus(x.kriteria, x.kode, data.isian[x.kode]?.bukti).lengkap).length
+      return { kode: KR[ix][1], nama, n: items.length, lg, ada: items.filter(x => bkt[INS.indexOf(x)].total > 0).length }
+    })
     // jadwal berikutnya
     const jAll = Object.values(data.jadwal)
     const nextJ = jAll
       .filter(j => j.mulai && j.status !== 'Selesai')
       .sort((a, b) => a.mulai.localeCompare(b.mulai))[0]
-    return { simYa, simTidak, simNa, skor, final: final.length, bukti: bukti.length, lkLengkap: lkLengkap.length, lkAvg, sp, spOk, finalPerKr, mx, stKr, nextJ, perUnit }
+    return { simYa, simTidak, simNa, skor, final: final.length, bukti: bukti.length, lkLengkap: lkLengkap.length, lkAvg, sp, spOk, finalPerKr, mx, stKr, nextJ, perUnit, bktTotal, bktLengkap, bktBelum, bktPerKr }
   }, [data])
 
   const tileIcon = (d: string) => (
@@ -158,6 +168,73 @@ export function SummaryTab({ onGo }: { onGo: (t: 'indikator' | 'lkpt' | 'naskah'
         <div style={{ marginTop: 10 }}>
           <button type="button" className="btn" onClick={() => onGo('lkpt')}>
             Buka Tabel LKPT
+          </button>
+        </div>
+      </div>
+
+      {/* ===== KELENGKAPAN BUKTI DUKUNG ===== */}
+      <div className="dcard">
+        <h2>Kelengkapan bukti dukung per butir</h2>
+        <p className="hint">
+          Bukti wajib = daftar bukti butir + bukti kriteria yang dipetakan ke butir itu. Hijau berarti semua bukti wajib
+          sudah ada barisnya dengan link tidak kosong (terunggah ke Drive atau link sah).
+        </p>
+        <div className="bkt-sum">
+          <div className="bkt-big">
+            {s.bktLengkap}
+            <small>/{s.bktTotal} butir lengkap</small>
+          </div>
+          <div className="bkt-summain">
+            <div className="meter">
+              <i className="grow ok" style={{ width: `${s.bktTotal ? Math.round((s.bktLengkap / s.bktTotal) * 100) : 0}%` }} />
+            </div>
+            <div className="bkt-kr">
+              {s.bktPerKr.map(x => (
+                <span key={x.kode} className="bkt-krchip" style={{ ['--kc' as string]: krHex(x.nama) }} title={`${x.nama}: ${x.lg} dari ${x.ada || x.n} butir berbukti wajib lengkap`}>
+                  {x.kode} · {x.lg}/{x.n}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        {s.bktBelum.length > 0 ? (
+          <div className="bkt-blm">
+            <h3>Butir yang buktinya belum lengkap ({s.bktBelum.length}) — tuntaskan satu per satu:</h3>
+            <ul>
+              {s.bktBelum.map(({ i, st }) => (
+                <li key={i.kode} style={{ ['--kc' as string]: krHex(i.kriteria) }}>
+                  <div className="row">
+                    <b>
+                      {String(i.kode).padStart(2, '0')} · {i.nama}
+                    </b>
+                    <span className={`pill ${st.terunggah ? 'na' : 'bad'}`}>
+                      {st.terunggah}/{st.total} terunggah
+                    </span>
+                  </div>
+                  <div className="miss">
+                    {st.kurang.map(nm => (
+                      <span key={nm} className="chip no">
+                        ✗ {nm}
+                      </span>
+                    ))}
+                    {st.tanpaLink.map(nm => (
+                      <span key={nm} className="chip mid" title="Baris sudah ada, link masih kosong">
+                        ◌ {nm}
+                      </span>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="hint" style={{ color: 'var(--ok)', fontWeight: 600 }}>
+            ✓ Semua butir yang punya bukti wajib sudah lengkap — kerja bagus!
+          </p>
+        )}
+        <div style={{ marginTop: 10 }}>
+          <button type="button" className="btn" onClick={() => onGo('indikator')}>
+            Buka Indikator LED
           </button>
         </div>
       </div>

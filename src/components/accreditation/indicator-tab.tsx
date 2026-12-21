@@ -6,8 +6,9 @@
  * fhead/fbody/ask/fill/savebar, dan SHIELD larangan pada bagian milik akun lain.
  */
 import React, { useMemo, useState } from 'react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useStore } from './store'
-import { INS, KR, ST, krKode, krColor, KR_HEX, buktiUntukButir } from '@/lib/accreditation'
+import { INS, KR, ST, krKode, krColor, KR_HEX, buktiUntukButir, buktiStatus } from '@/lib/accreditation'
 import type { IsianData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 import { RichPreview } from './rich-editor'
@@ -95,6 +96,7 @@ export function IndicatorTab() {
               {g.items.map(i => {
                 const st = data.isian[i.kode]?.status || 'Belum mulai'
                 const sim = data.isian[i.kode]?.sim_u
+                const bs = buktiStatus(i.kriteria, i.kode, data.isian[i.kode]?.bukti)
                 const on = i.kode === sel
                 return (
                   <li key={i.kode} aria-current={on || undefined} onClick={() => setSel(i.kode)} style={{ ['--kc' as string]: krHex(g.kr) }}>
@@ -105,6 +107,16 @@ export function IndicatorTab() {
                       <span className={`pill ${st === 'Final' ? 'ok' : 'na'}`}>{st === 'Belum mulai' ? '–' : st === 'Final' ? 'Final' : st.slice(0, 4)}</span>
                       {sim === 'ya' && <span className="dot" style={{ background: 'var(--ok)' }} title="Simulasi: memenuhi Unggul" />}
                       {sim === 'tidak' && <span className="dot" style={{ background: 'var(--bad)' }} title="Simulasi: belum memenuhi" />}
+                      {bs.total > 0 && (
+                        <span
+                          className={`bdot ${bs.lengkap ? 'ok' : bs.terunggah > 0 ? 'mid' : 'no'}`}
+                          title={
+                            bs.lengkap
+                              ? `Bukti dukung LENGKAP (${bs.terunggah}/${bs.total})`
+                              : `Bukti wajib ${bs.terunggah}/${bs.total} terunggah — belum: ${[...bs.kurang, ...bs.tanpaLink].slice(0, 3).join(', ')}${[...bs.kurang, ...bs.tanpaLink].length > 3 ? '…' : ''}`
+                          }
+                        />
+                      )}
                     </span>
                   </li>
                 )
@@ -293,6 +305,7 @@ function IndicatorDetail({ kode }: { kode: string }) {
               nama otomatis sesuai daftar. Dokumen di luar checklist: pakai tombol Upload dan beri nama sendiri. Pakai
               tautan yang bisa dibuka asesor tanpa login; dokumen formal sebaiknya bertanda tangan/SK, bukan draf.
             </FieldHint>
+            <BuktiBar kriteria={i.kriteria} kode={i.kode} bukti={d.bukti} />
             <BuktiUpload
               target={`B${i.kode}`}
               hint={rw ? 'File langsung masuk ke folder "Bukti Dukung" butir ini di Google Drive APT UNITA 2027' : ''}
@@ -339,5 +352,43 @@ function IndicatorDetail({ kode }: { kode: string }) {
         {!rw && <Shield ctx={denyCtx} />}
       </div>
     </article>
+  )
+}
+
+/** Panel status kelengkapan bukti wajib butir: badge hijau saat lengkap, bilah progres, dan daftar yang belum. */
+function BuktiBar({ kriteria, kode, bukti }: { kriteria: string; kode: string; bukti: { nama: string; url: string }[] }) {
+  const s = buktiStatus(kriteria, kode, bukti)
+  if (!s.total) return null
+  const pct = Math.round((s.terunggah / s.total) * 100)
+  const belum = [...s.kurang, ...s.tanpaLink]
+  return (
+    <div className={`bkt-bar${s.lengkap ? ' ok' : ''}`} role="status" style={{ marginBottom: 8 }}>
+      <div className="bkt-head">
+        {s.lengkap ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+        <b>{s.lengkap ? 'Bukti dukung LENGKAP' : 'Bukti dukung belum lengkap'}</b>
+        <span className="bkt-count">
+          {s.terunggah}/{s.total} terunggah
+        </span>
+        {s.tanpaLink.length > 0 && <span className="bkt-warn">· {s.tanpaLink.length} baris link kosong</span>}
+      </div>
+      <div className="bkt-prog" aria-hidden>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      {!s.lengkap && belum.length > 0 && (
+        <div className="bkt-miss">
+          <span className="bkt-ket">Belum terunggah ({belum.length}):</span>
+          {s.kurang.map(nm => (
+            <span key={nm} className="chip no" title="Belum ada baris bukti dengan nama ini — unggah lewat checklist di bawah">
+              ✗ {nm}
+            </span>
+          ))}
+          {s.tanpaLink.map(nm => (
+            <span key={nm} className="chip mid" title="Baris sudah ada tetapi linknya masih kosong — lengkapi linknya">
+              ◌ {nm}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
