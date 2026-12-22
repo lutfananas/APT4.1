@@ -283,17 +283,22 @@ export function LinkEditor({
     const ada = st !== 'kurang'
     const ixAda = ada ? links.findIndex(l => normBuktiNama(l.nama) === normBuktiNama(nm)) : -1
     const bisaTambah = st === 'ada' && ixAda >= 0 && !!onReplace && !!target && !!(driveFolderId(links[ixAda]?.url) || driveFileId(links[ixAda]?.url))
+    // Mode lihat (disabled): chip ✓ yang sudah berlink tetap bisa diklik untuk MEMBUKA buktinya,
+    // agar unggahan tim kriteria lain dapat dilihat lintas kriteria tanpa izin edit.
+    const bisaBuka = disabled && ada && ixAda >= 0 && isUrl(links[ixAda]?.url)
     return (
       <React.Fragment key={nm}>
         <button
           type="button"
           className={`chip${st === 'ada' ? ' ok' : st === 'pranala' ? ' mid' : ' no'}`}
-          disabled={disabled || chipBusy === nm || addBusy || (ada && !bisaTambah)}
+          disabled={(!bisaBuka && disabled) || chipBusy === nm || addBusy || (ada && !bisaTambah && !disabled)}
           title={
             st === 'ada'
-              ? bisaTambah
-                ? 'Sudah terunggah — klik untuk menambah file lain ke bukti ini (masuk ke folder buktinya)'
-                : 'Sudah terunggah'
+              ? bisaBuka
+                ? 'Sudah terunggah — klik untuk membuka buktinya di tab baru'
+                : bisaTambah
+                  ? 'Sudah terunggah — klik untuk menambah file lain ke bukti ini (masuk ke folder buktinya)'
+                  : 'Sudah terunggah'
               : st === 'pranala'
                 ? 'Baris sudah dibuat tetapi linknya masih kosong — lengkapi link di daftar atas agar dihitung terunggah'
                 : disabled
@@ -301,6 +306,10 @@ export function LinkEditor({
                   : 'BELUM terunggah — klik untuk mengunggah ke Google Drive (boleh banyak file atau satu folder; nama otomatis sesuai daftar)'
           }
           onClick={() => {
+            if (disabled) {
+              if (bisaBuka && ixAda >= 0) window.open(links[ixAda].url, '_blank', 'noopener,noreferrer')
+              return
+            }
             if (ada) {
               if (bisaTambah) mulaiTambah(ixAda)
               return
@@ -325,7 +334,7 @@ export function LinkEditor({
             '+ '
           )}
           {nm}
-          {bisaTambah && !disabled ? ' · + file' : ''}
+          {bisaTambah && !disabled ? ' · + file' : bisaBuka ? ' · buka' : ''}
         </button>
         {chipPilih === nm && !disabled && (
           <span className="chip" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', background: 'transparent' }}>
@@ -422,7 +431,7 @@ export function LinkEditor({
               <Eye className="h-4 w-4" />
             </a>
           )}
-          {isUrl(l.url) && onReplace && target && (driveFolderId(l.url) || driveFileId(l.url)) && (
+          {!disabled && isUrl(l.url) && onReplace && target && (driveFolderId(l.url) || driveFileId(l.url)) && (
             <button
               type="button"
               className="icon"
@@ -442,7 +451,7 @@ export function LinkEditor({
               )}
             </button>
           )}
-          {isUrl(l.url) && onReplace && target && driveFileId(l.url) && (
+          {!disabled && isUrl(l.url) && onReplace && target && driveFileId(l.url) && (
             <button
               type="button"
               className="icon"
@@ -457,20 +466,22 @@ export function LinkEditor({
               {replBusy && replIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             </button>
           )}
-          <button
-            type="button"
-            className="icon"
-            aria-label="Hapus baris bukti"
-            disabled={disabled || hapusIx !== null}
-            title={
-              onRemove && (driveFileId(l.url) || driveFolderId(l.url))
-                ? 'Hapus bukti — langsung tersimpan; file/folder di Google Drive dipindah ke Sampah Drive'
-                : 'Hapus baris'
-            }
-            onClick={() => void hapusBaris(i)}
-          >
-            {hapusIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
-          </button>
+          {!disabled && (
+            <button
+              type="button"
+              className="icon"
+              aria-label="Hapus baris bukti"
+              disabled={disabled || hapusIx !== null}
+              title={
+                onRemove && (driveFileId(l.url) || driveFolderId(l.url))
+                  ? 'Hapus bukti — langsung tersimpan; file/folder di Google Drive dipindah ke Sampah Drive'
+                  : 'Hapus baris'
+              }
+              onClick={() => void hapusBaris(i)}
+            >
+              {hapusIx === i ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+            </button>
+          )}
         </div>
       ))}
       {onReplace && target && (

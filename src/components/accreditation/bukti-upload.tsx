@@ -82,27 +82,32 @@ export function BuktiUpload({
 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-      <button
-        type="button"
-        className="btn ghost"
-        disabled={disabled || busy}
-        onClick={() => ref.current?.click()}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-      >
-        <CloudUpload className="h-4 w-4" />
-        Upload file bukti lain (boleh banyak file)
-      </button>
-      <button
-        type="button"
-        className="btn ghost"
-        disabled={disabled || busy}
-        onClick={() => dirRef.current?.click()}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-        title="Pilih satu folder — seluruh isinya (termasuk subfolder) diunggah sebagai satu bukti"
-      >
-        <FolderUp className="h-4 w-4" />
-        Upload folder
-      </button>
+      {/* Mode lihat: tombol unggah disembunyikan — pemirsa hanya melihat keterangan. */}
+      {!disabled && (
+        <>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => ref.current?.click()}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <CloudUpload className="h-4 w-4" />
+            Upload file bukti lain (boleh banyak file)
+          </button>
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => dirRef.current?.click()}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            title="Pilih satu folder — seluruh isinya (termasuk subfolder) diunggah sebagai satu bukti"
+          >
+            <FolderUp className="h-4 w-4" />
+            Upload folder
+          </button>
+        </>
+      )}
       <input
         ref={ref}
         type="file"

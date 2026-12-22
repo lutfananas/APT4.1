@@ -10,7 +10,7 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { useStore } from './store'
 import { INS, KR, ST, krKode, krColor, KR_HEX, buktiUntukButir, buktiStatus } from '@/lib/accreditation'
 import type { IsianData } from './store'
-import { FieldHint, FieldLabel, LinkEditor, SaveBar, Shield, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
+import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_OPTIONS, KERANGKA_DEFAULT, cleanLinks, isUrl } from './ui-bits'
 import { RichPreview } from './rich-editor'
 import { BuktiUpload } from './bukti-upload'
 
@@ -197,8 +197,6 @@ function IndicatorDetail({ kode }: { kode: string }) {
     return doSave(next)
   }
 
-  const denyCtx = { kind: 'isian', kode: i.kode, kr: i.kriteria } as const
-
   return (
     <article className="formcard" style={{ ['--kc' as string]: kc }}>
       {/* FHEAD */}
@@ -342,14 +340,14 @@ function IndicatorDetail({ kode }: { kode: string }) {
             />
           </label>
 
-          {/* PERISAI LARANGAN — isian tetap terlihat, klik memunculkan popup */}
-          {!rw && <Shield ctx={denyCtx} />}
+          {/* MODE LIHAT — tanpa perisai: isian milik kriteria lain tetap bisa dijelajahi
+              (mata 👁 membuka bukti Drive, chip ✓ membuka bukti terunggah); semua kontrol
+              edit tetap disabled, dan server menolak tulisan lintas kriteria (canWrite). */}
         </div>
       </div>
 
       <div style={{ position: 'relative' }}>
         <SaveBar path={`isian/${kode}`} dirty={dirty} onDirtyChange={setDirty} onSave={doSave} storedAt={stored.diubah_pada} storedBy={stored.diubah_oleh} canEdit={rw} />
-        {!rw && <Shield ctx={denyCtx} />}
       </div>
     </article>
   )

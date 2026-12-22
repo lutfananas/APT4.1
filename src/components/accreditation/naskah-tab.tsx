@@ -1,14 +1,16 @@
 'use client'
 
 /**
- * Tab Naskah LED — anggaran halaman (hb) + accordion (.acc) per bagian
- * dengan SHIELD larangan: naskah tiap kriteria hanya diubah akun kriteria tsb.
+ * Tab Naskah LED — anggaran halaman (hb) + accordion (.acc) per bagian.
+ * Naskah tiap kriteria hanya diubah akun kriteria tsb (server menolak via canWrite),
+ * tetapi bagian kriteria lain tetap bisa DILIHAT — termasuk membuka link drafnya.
  */
 import React, { useState } from 'react'
+import { Eye } from 'lucide-react'
 import { useStore } from './store'
 import { NASKAH, UNCOUNTED, NK_KR, krKode, krColor, KR_HEX } from '@/lib/accreditation'
 import type { NaskahData } from './store'
-import { FieldHint, FieldLabel, SaveBar, Shield, StatusPill, ST_OPTIONS } from './ui-bits'
+import { FieldHint, FieldLabel, SaveBar, StatusPill, ST_OPTIONS, isUrl } from './ui-bits'
 
 export function NaskahTab() {
   const { data } = useStore()
@@ -96,8 +98,6 @@ function NaskahRow({ id, nm, bt, ket, open, onToggle }: { id: string; nm: string
       draf_url: d.draf_url.trim(),
     })
 
-  const denyCtx = { kind: 'naskah', id, nama: nm } as const
-
   return (
     <details className="acc" open={open} onToggle={e => { const t = e.currentTarget.open; if (t !== open) onToggle() }}>
       <summary>
@@ -148,20 +148,34 @@ function NaskahRow({ id, nm, bt, ket, open, onToggle }: { id: string; nm: string
           <label className="field">
             <FieldLabel>Link draf</FieldLabel>
             <FieldHint>Tautan dokumen draf (Google Docs/Word daring) yang bisa dibuka asesor.</FieldHint>
-            <input type="url" value={d.draf_url} disabled={!rw} placeholder="https://docs.google.com/…" onChange={e => mut({ draf_url: e.target.value.trim() })} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="url" value={d.draf_url} disabled={!rw} placeholder="https://docs.google.com/…" onChange={e => mut({ draf_url: e.target.value.trim() })} />
+              {isUrl(d.draf_url) && (
+                <a
+                  className="openlink"
+                  style={{ width: 32, textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}
+                  href={d.draf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Buka draf di tab baru"
+                  title="Buka draf naskah di tab baru"
+                >
+                  <Eye className="h-4 w-4" />
+                </a>
+              )}
+            </div>
           </label>
           <label className="field">
             <FieldLabel>Catatan</FieldLabel>
             <textarea value={d.catatan} disabled={!rw} onChange={e => mut({ catatan: e.target.value })} rows={2} />
           </label>
 
-          {/* PERISAI LARANGAN untuk naskah milik kriteria lain */}
-          {!rw && <Shield ctx={denyCtx} />}
+          {/* MODE LIHAT — tanpa perisai: naskah kriteria lain tetap bisa dibaca dan
+              link drafnya dibuka; semua kontrol edit tetap disabled (canWrite di server). */}
         </div>
       </div>
       <div style={{ position: 'relative' }}>
         <SaveBar path={`naskah/${id}`} dirty={dirty} onDirtyChange={setDirty} onSave={doSave} storedAt={stored.diubah_pada} storedBy={stored.diubah_oleh} canEdit={rw} />
-        {!rw && <Shield ctx={denyCtx} />}
       </div>
     </details>
   )
