@@ -128,7 +128,8 @@ grid.pop('L22', None)
 grid = d['LKPT_GRID'] = copy.deepcopy(grid)  # lepas dari objek LKPT_ARSIP (format lama tidak ikut berubah)
 PANDUAN = 'Panduan LKPT (Lampiran 4b PerBAN-PT 19/2026)'
 KOLOM = 'Kolom jumlah pada Panduan LKPT'
-B5 = 'Lampiran PerBAN-PT 5/2024 (perhitungan Pp)'
+B5 = 'Lampiran PerBAN-PT 18/2024, Tabel 1 no. 5 (RPL; rumus 5 tahun, di sini 3 tahun sehingga dibagi 2)'
+B1 = 'Lampiran PerBAN-PT 18/2024, Tabel 1 no. 1 (RPPM)'
 
 
 def hitung(kode, sasaran, **h):
@@ -167,7 +168,7 @@ MINUS = 'Hasil minus berarti naik. Isi 0 bila memang tidak ada; sel kosong membu
 hitung('L08', 'pct', jenis='turun', dari=['ts2', 'ts1', 'ts'])
 rumus('L08', ('Kolom (8) Persentase penurunan', '−( ((6) − (5)) / (5) + ((7) − (6)) / (6) ) / 2 × 100%, yaitu rata-rata penurunan tahunan TS-2 → TS-1 → TS', B5, MINUS))
 hitung('L15', 'pct', jenis='turun', dari=['ts4', 'ts3', 'ts2', 'ts1', 'ts'])
-rumus('L15', ('Kolom (10) Persentase penurunan', '−( ((6) − (5)) / (5) + ((7) − (6)) / (6) + ((8) − (7)) / (7) + ((9) − (8)) / (8) ) / 4 × 100%, yaitu rata-rata penurunan tahunan TS-4 → TS', B5, MINUS))
+rumus('L15', ('Kolom (10) Persentase penurunan', '−( ((6) − (5)) / (5) + ((7) − (6)) / (6) + ((8) − (7)) / (7) + ((9) − (8)) / (8) ) / 4 × 100%, yaitu rata-rata penurunan tahunan TS-4 → TS', B1, MINUS))
 rumus('L16', ('NA1, NB1, NC1', 'Banyaknya tanda √ pada kolom (4), (5), dan (6)', PANDUAN))
 hitung('L17', 'total', jenis='jumlah', dari=['a', 'b', 'c'])
 hitung('L17', 'pct', jenis='persen', atas='total', bawah='lulusan')

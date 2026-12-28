@@ -27,7 +27,7 @@ export const semuaIsian = (lkpt: Record<string, IsiTersimpan | undefined>): IsiL
   Object.fromEntries(Object.keys(GRID).filter(k => lkpt[k]).map(k => [k, muatIsian(k, GRID[k], lkpt[k]!)]))
 
 const L3C = (butir: string) => `Butir LED ${butir}`
-const PP = 'Lampiran PerBAN-PT 5/2024 (perhitungan Pp)'
+const PP = 'Lampiran PerBAN-PT 18/2024, Tabel 1 no. 1 dan 5'
 
 export function hitungIndikator(id: string, semua: IsiLain): Indikator[] {
   const isi = (k: string): IsiGrid => ({ cells: semua[k]?.cells || {}, rows: semua[k]?.rows || [], bidang: '' })
@@ -100,14 +100,14 @@ export function hitungIndikator(id: string, semua: IsiLain): Indikator[] {
     case 'L09':
     case 'L10': {
       const [b, k, h] = id === 'L09' ? ['ts3', 'a_ts3', '1'] : ['ts2', 'a_ts2', '2']
-      return [buat({ kode: 'PKMTK', nama: `Kelulusan tepat masa tempuh, ${id === 'L09' ? 'Sarjana' : 'Diploma Tiga'}`, rumus: `f${h} / d${h} × 100`, sumber: `Diturunkan dari definisi ${L3C('12A')}; panduan LKPT hanya memberi huruf d${h}, e${h}, f${h}`, ambang: '> 35%', ket: `d${h} = mahasiswa masuk angkatan ${id === 'L09' ? 'TS-3' : 'TS-2'}, f${h} = yang lulus s.d. akhir TS. Butir 12A menilai rerata tiga angkatan; tabel ini hanya memuat satu angkatan, jadi angka dua angkatan lain dihitung terpisah.` }, per(sel(id, b, 'lulus'), sel(id, b, k)), n => n > 35)]
+      return [buat({ kode: 'PKMTK', nama: `Kelulusan tepat masa tempuh, ${id === 'L09' ? 'Sarjana' : 'Diploma Tiga'}`, rumus: `f${h} / d${h} × 100`, sumber: `${L3C('12A')}; rumus f/d dari Lampiran PerBAN-PT 23/2022 (PTW) dan 18/2024 (PK1MTK)`, ambang: '> 35%', ket: `d${h} = mahasiswa masuk angkatan ${id === 'L09' ? 'TS-3' : 'TS-2'}, f${h} = yang lulus s.d. akhir TS. Butir 12A menilai rerata tiga angkatan; tabel ini hanya memuat satu angkatan, jadi angka dua angkatan lain dihitung terpisah.` }, per(sel(id, b, 'lulus'), sel(id, b, k)), n => n > 35)]
     }
     case 'L11':
     case 'L12': {
       const s1 = id === 'L11'
       const satu = (b: string, kolom: string[], angkatan: string, khusus: boolean): Indikator => {
         const awal = kolom.map(k => sel(id, b, k)).find(n => !Number.isNaN(n)) ?? NaN
-        return buat({ kode: khusus ? `PK2MTK (${angkatan})` : 'PK2MTK', nama: `Kelulusan ≤ 2× masa tempuh, ${s1 ? 'Sarjana' : 'Diploma Tiga'} angkatan ${angkatan}`, rumus: `Lulusan s.d. akhir TS / mahasiswa awal angkatan ${angkatan} × 100`, sumber: `Diturunkan dari definisi ${L3C('12A')}; panduan LKPT hanya memberi huruf penanda`, ambang: '> 60%', ket: khusus ? 'Khusus prodi yang mulai menerima mahasiswa pada tahun akademik 2023/2024.' : `Butir 12A memakai angkatan ${angkatan} dan rerata tiga angkatan; tabel ini memuat data per angkatan pada saat TS.${s1 ? ' Mahasiswa awal = sel a1, atau kolom awal TS-6 bila a1 kosong.' : ''}` }, per(sel(id, b, 'lulus'), awal), n => n > 60)
+        return buat({ kode: khusus ? `PK2MTK (${angkatan})` : 'PK2MTK', nama: `Kelulusan ≤ 2× masa tempuh, ${s1 ? 'Sarjana' : 'Diploma Tiga'} angkatan ${angkatan}`, rumus: `Lulusan s.d. akhir TS / mahasiswa awal angkatan ${angkatan} × 100`, sumber: `${L3C('12A')}; cara hitung Lampiran PerBAN-PT 18/2024 (PK2MTK)`, ambang: '> 60%', ket: khusus ? 'Khusus prodi yang mulai menerima mahasiswa pada tahun akademik 2023/2024.' : `Butir 12A memakai angkatan ${angkatan} dan rerata tiga angkatan; tabel ini memuat data per angkatan pada saat TS.${s1 ? ' Mahasiswa awal = sel a1, atau kolom awal TS-6 bila a1 kosong.' : ''}` }, per(sel(id, b, 'lulus'), awal), n => n > 60)
       }
       const utama = s1 ? satu('ts6', ['a_ts7', 'a_ts6'], 'TS-6', false) : satu('ts4', ['a_ts4'], 'TS-4', false)
       const khusus = s1 ? satu('ts7', ['a_ts7'], 'TS-7', true) : satu('ts5', ['a_ts5'], 'TS-5', true)
