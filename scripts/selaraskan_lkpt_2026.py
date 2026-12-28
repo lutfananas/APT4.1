@@ -7,6 +7,7 @@ Lampiran 4b PerBAN-PT No. 19/2026 (IAPT 4.1). Idempoten.
 - Spesifikasi lama yang susunannya berubah/dihapus disimpan di LKPT_ARSIP agar isian lama tetap terbaca.
 Jalankan: python3 -I scripts/selaraskan_lkpt_2026.py
 """
+import copy
 import glob
 import json
 import os
@@ -121,6 +122,71 @@ for x in grid['L23']['columns']:
         x['no'] = '(11)'
 grid.pop('L13', None)
 grid.pop('L22', None)
+
+# ---------- kolom hitungan otomatis + rumus yang dibaca pengisi ----------
+# Mesin hitung: src/lib/lkpt-hitung.ts; indikator turunan per tabel: src/lib/lkpt-indikator.ts.
+grid = d['LKPT_GRID'] = copy.deepcopy(grid)  # lepas dari objek LKPT_ARSIP (format lama tidak ikut berubah)
+PANDUAN = 'Panduan LKPT (Lampiran 4b PerBAN-PT 19/2026)'
+KOLOM = 'Kolom jumlah pada Panduan LKPT'
+B5 = 'Lampiran PerBAN-PT 5/2024 (perhitungan Pp)'
+
+
+def hitung(kode, sasaran, **h):
+    next(x for x in grid[kode]['columns'] if x['key'] == sasaran)['hitung'] = h
+
+
+def rumus(kode, *baris):
+    grid[kode]['rumus'] = [dict(zip(('hasil', 'rumus', 'sumber', 'ket'), b)) for b in baris]
+
+
+hitung('L01', 'jumlah', jenis='jumlah', dari=[x['key'] for x in grid['L01']['columns'] if x['key'] != 'jumlah'])
+rumus('L01', ('Kolom (15) Jumlah', '(3) + (4) + … + (14), yaitu semua jenjang pada baris itu', KOLOM),
+      ('Baris Jumlah', 'Jumlah baris 1 s.d. 8 pada setiap jenjang', KOLOM),
+      ('NPS', 'NUnggul + NA + NBaik_Sekali + NB + NBaik + NC + NM + NK', PANDUAN))
+hitung('L02', 'rasio', jenis='rasio', atas='mhs', bawah='dt')
+rumus('L02', ('Kolom (6) Rasio', '1 : ((5) / (4)), yaitu jumlah mahasiswa dibagi jumlah dosen tetap', 'Butir LED 6C: RMDT = NM / NDT',
+              'Contoh: 10 dosen dan 250 mahasiswa = 1 : 25.'))
+for kode, a, b, n in (('L03', 'Kolom (6) Jumlah', '(4) + (5)', ''), ('L04', 'Kolom (7) Jumlah', '(4) + (5)', '')):
+    hitung(kode, 'jumlah', jenis='jumlah', dari=['dok', 'mgt'])
+    rumus(kode, (a, b + ', yaitu Doktor + Magister', KOLOM))
+grid['L03']['rumus'] += [{'hasil': 'Total(4) dan Total(6)', 'rumus': 'Jumlah kolom (4) dan jumlah kolom (6) semua program studi', 'sumber': PANDUAN}]
+grid['L03']['footer'] = {'label': '', 'labelSpan': 3, 'cells': {'dok': 'Total(4):', 'jumlah': 'Total(6):'}, 'calc': {'dok': 'sum', 'jumlah': 'sum'}}
+hitung('L06', 'pct', jenis='persen', atas='gb', bawah='dpr')
+rumus('L06', ('Kolom (8) Persentase Guru Besar', '(7) / (6) × 100%', PANDUAN))
+hitung('L05', 'aktif_ts', jenis='ambil', tabel='L02', cocok='nama', kolom='mhs')
+hitung('L05', 'pct', jenis='persen', atas='penuhi', bawah='syarat')
+rumus('L05', ('Kolom (3) Mahasiswa aktif', 'Diambil dari Tabel II-1.A.1 (L02) kolom (5) bila nama prodinya sama persis', PANDUAN + ', keterangan d',
+              'Bila nama prodi tidak ditemukan atau ada dua yang sama, kolom ini diisi sendiri.'),
+      ('Kolom (6) Persentase', '(5) / (4) × 100%', PANDUAN),
+      ('Total', 'Jumlah kolom (3) dan jumlah kolom (4)', PANDUAN),
+      ('Rata-rata', 'Jumlah persentase kolom (6) dibagi banyaknya prodi yang terisi', PANDUAN))
+hitung('L07', 'jumlah', jenis='jumlah', dari=['gb', 'lk', 'lek', 'aa', 'tp'])
+rumus('L07', ('Kolom (10) Jumlah', '(5) + (6) + (7) + (8) + (9)', KOLOM),
+      ('Baris total', 'Jumlah semua prodi pada setiap jabatan', PANDUAN), ('NDT', 'Jumlah kolom (10) semua prodi', PANDUAN))
+MINUS = 'Hasil minus berarti naik. Isi 0 bila memang tidak ada; sel kosong membuat baris tidak dihitung.'
+hitung('L08', 'pct', jenis='turun', dari=['ts2', 'ts1', 'ts'])
+rumus('L08', ('Kolom (8) Persentase penurunan', '−( ((6) − (5)) / (5) + ((7) − (6)) / (6) ) / 2 × 100%, yaitu rata-rata penurunan tahunan TS-2 → TS-1 → TS', B5, MINUS))
+hitung('L15', 'pct', jenis='turun', dari=['ts4', 'ts3', 'ts2', 'ts1', 'ts'])
+rumus('L15', ('Kolom (10) Persentase penurunan', '−( ((6) − (5)) / (5) + ((7) − (6)) / (6) + ((8) − (7)) / (7) + ((9) − (8)) / (8) ) / 4 × 100%, yaitu rata-rata penurunan tahunan TS-4 → TS', B5, MINUS))
+rumus('L16', ('NA1, NB1, NC1', 'Banyaknya tanda √ pada kolom (4), (5), dan (6)', PANDUAN))
+hitung('L17', 'total', jenis='jumlah', dari=['a', 'b', 'c'])
+hitung('L17', 'pct', jenis='persen', atas='total', bawah='lulusan')
+rumus('L17', ('Kolom (6) Total', 'A + B + C', PANDUAN), ('Kolom (7) Persentase lulusan terserap', '(6) / (3) × 100%', PANDUAN),
+      ('Persentase responden', 'Jumlah kolom (4) / jumlah kolom (3) × 100%', PANDUAN))
+for kode in ('L27', 'L29', 'L19', 'L21'):
+    hitung(kode, 'jumlah', jenis='jumlah', dari=['ts2', 'ts1', 'ts'])
+    rumus(kode, ('Kolom (6) Jumlah', '(3) + (4) + (5), yaitu TS-2 + TS-1 + TS', KOLOM))
+    if kode in ('L19', 'L21'):
+        grid[kode]['rumus'].append({'hasil': 'Baris Jumlah', 'rumus': 'Jumlah semua baris pada setiap tahun', 'sumber': KOLOM})
+grid['L14']['seratus'] = grid['L23']['seratus'] = ['sb', 'b', 'c', 'kb']
+rumus('L14', ('Pemeriksaan tiap baris', '(3) + (4) + (5) + (6) harus 100%', 'Pemeriksaan aplikasi'))
+rumus('L23', ('Pemeriksaan tiap baris', 'SB + B + C + KB harus 100%', 'Pemeriksaan aplikasi'),
+      ('Kolom (8)–(10) Keterwakilan', 'Jumlah responden / jumlah seluruh anggota kelompok itu × 100%', 'Judul kolom panduan',
+       'Diisi sendiri karena jumlah seluruh anggota kelompok tidak ada di tabel ini.'))
+for kode in ('L14', 'L23'):
+    for x in grid[kode]['columns']:
+        if x['key'] in ('sb', 'b', 'c', 'kb', 'k_ts2', 'k_ts1', 'k_ts'):
+            x['persen'] = True
 
 # ---------- daftar tabel: [kode, nomor tabel, judul, butir LED, sumber, kolom, ketentuan, indikator versi panduan] ----------
 info['L25'] = ['L25', 'Tabel 2', 'Sertifikasi eksternal', '4', 'Isian PT', 'Lembaga, jenis sertifikasi, lingkup (PT/Fakultas/Unit), tingkat (nasional/internasional), masa berlaku.', 'Sertifikasi eksternal di luar sertifikat akreditasi dari BAN-PT dan LAM, dalam lingkup PT/Fakultas/Unit.']

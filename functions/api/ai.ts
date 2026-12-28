@@ -15,6 +15,9 @@
  * - Pembatasan: maks. AI_LIMIT permintaan/jam/pengguna (dicatat di AuditLog, tanpa isi narasi).
  */
 import raw from '../../src/data/accreditation.json'
+import type { LkptGridSpec } from '../../src/lib/accreditation'
+import { isiDenganHitungan } from '../../src/lib/lkpt-hitung'
+import { hitungIndikator, semuaIsian } from '../../src/lib/lkpt-indikator'
 import { audit, canWrite, getSessionUser, JERR, type FCtx } from './_lib'
 
 interface AiEnv {
@@ -165,6 +168,7 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
   const perButir = cariTabel(v => v.butir.split(/,\s*/).includes(kodeAktif))
   const relKeys = new Set(perButir.length ? perButir : cariTabel(v => tabelAktif.includes(v.tabel)))
   const lk = Object.entries(db.lkpt)
+  const semua = semuaIsian(db.lkpt)
   if (lk.length) {
     const ringkas: string[] = []
     let detail = ''
@@ -183,8 +187,14 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
         const kol = new Map((g?.columns || []).map(c => [c.key, c.label]))
         const bar = new Map((g?.rows || []).map(r => [r.key, r.label]))
         const sel: string[] = []
-        const cells = v['cells'] as Record<string, Record<string, string>> | undefined
-        const rowsDyn = v['rows'] as Record<string, string>[] | undefined
+        let cells = v['cells'] as Record<string, Record<string, string>> | undefined
+        let rowsDyn = v['rows'] as Record<string, string>[] | undefined
+        if (!formatLama) {
+          // Kolom & baris hitungan tidak disimpan — dihitung saat dibaca.
+          const penuh = isiDenganHitungan(GRID[key] as unknown as LkptGridSpec, { cells: cells || {}, rows: Array.isArray(rowsDyn) ? rowsDyn : [], bidang: '' }, semua)
+          cells = penuh.cells
+          rowsDyn = penuh.rows
+        }
         if (cells && typeof cells === 'object') {
           for (const [rk, cv] of Object.entries(cells)) {
             const isi = Object.entries(cv || {}).filter(([ck, w]) => ck !== '__label' && String(w).trim() !== '')
@@ -200,6 +210,8 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
         }
         const bid = SV(v, 'bidang')
         if (bid) sel.push(`bidang diferensiasi misi: ${bid}`)
+        const ind = info ? hitungIndikator(key, semua).filter(x => x.nilai) : []
+        if (sel.length && ind.length) sel.push(...ind.map(x => `HASIL HITUNGAN ${x.kode} (${x.nama}) = ${x.nilai}${x.ambang ? `; ambang Unggul ${x.ambang}` : ''}`))
         if (sel.length) detail += `\nISIAN TERSEDIA PADA ${key}${info ? ` (${info.tabel})` : ''} — kutip bila relevan:\n- ` + sel.map(s => potong(s, 160)).join('\n- ')
       }
     }

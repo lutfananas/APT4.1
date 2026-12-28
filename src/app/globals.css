@@ -2513,6 +2513,115 @@ footer.wrap {
   opacity: 0.35;
   cursor: not-allowed;
 }
+.lgrid td.auto {
+  background: #eef4ff;
+}
+.lgrid td.auto output {
+  display: block;
+  min-height: 34px;
+  padding: 8px 9px;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lgrid td.auto .ftag {
+  margin-right: 6px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.lgrid td.auto.lama {
+  background: #fff7e0;
+}
+.lgrid .hauto {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 10px;
+  color: var(--muted);
+}
+.lkpt-rumus dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 10px 24px;
+  margin: 8px 0 0;
+}
+.lkpt-rumus dt {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.lkpt-rumus dt span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.lkpt-rumus dd {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lkpt-rumus dd b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+.lkpt-rumus dd span,
+.lkpt-rumus dd small {
+  display: block;
+  color: var(--muted);
+}
+.lkpt-hasil {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.lkpt-hasil > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12.5px;
+}
+.lkpt-hasil b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.lkpt-hasil .ok b {
+  color: #15803d;
+}
+.lkpt-hasil .no b {
+  color: #b91c1c;
+}
+.lkpt-hasil .k {
+  font-weight: 600;
+}
+.lkpt-hasil small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.lkpt-cek {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f0d48a;
+  border-radius: 8px;
+  background: #fff9e8;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lkpt-cek ul {
+  margin: 4px 0;
+  padding-left: 18px;
+  list-style: disc;
+}
 .lkpt-arsip {
   margin-top: 10px;
   border: 1px dashed var(--line);

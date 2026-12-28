@@ -8,15 +8,13 @@
  * - sel diarsir abu untuk kolom yang tidak dipakai (pola tabel kelulusan resmi)
  * - huruf penanda resmi pada sel (d1 =, e1 =, f1 =, a1 =, a2 =) dan tag jumlah (NA =, NPT =, NDT =, NPS =)
  * - baris penutup Jumlah/Rata-rata/Total
+ * - kolom hasil hitungan (spec.columns[].hitung) baca-saja, dihitung langsung dari kolom lain
  */
 import React from 'react'
 import { Plus, X } from 'lucide-react'
 import type { LkptCol, LkptGridSpec } from '@/lib/accreditation'
-import { hitungPenutup, LABEL_KEY, nomorKolom } from '@/lib/lkpt-hitung'
+import { FOOT_KEY, hitungPenutup, hitungSel, LABEL_KEY, nomorKolom, type IsiLain } from '@/lib/lkpt-hitung'
 import { FieldLabel } from './ui-bits'
-
-/** Pseudo-row key untuk menyimpan isian manual footer (mis. Total(4): / Total(6):). */
-const FOOT_KEY = '__footer__'
 
 interface Props {
   spec: LkptGridSpec
@@ -24,12 +22,14 @@ interface Props {
   rows: Record<string, string>[]
   bidang: string
   disabled: boolean
+  /** Isian tabel lain untuk kolom yang mengambil data antartabel. */
+  lain?: IsiLain
   onCells: (c: Record<string, Record<string, string>>) => void
   onRows: (r: Record<string, string>[]) => void
   onBidang: (b: string) => void
 }
 
-export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows, onBidang }: Props) {
+export function LkptGrid({ spec, cells, rows, bidang, disabled, lain, onCells, onRows, onBidang }: Props) {
   const cols = spec.columns
 
   // Kelompokkan kolom berurutan dengan group sama → header dua tingkat
@@ -55,6 +55,31 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
   const addRow = () => onRows([...arr, {}])
   const delRow = (i: number) => onRows(arr.filter((_, ix) => ix !== i))
 
+  /**
+   * Sel hasil hitungan (baca-saja). Bila rincian belum ada tetapi dulu totalnya diketik manual, nilai lama
+   * tetap tampil bertanda. Kolom `ambil` yang tidak menemukan pasangan kembali menjadi isian biasa (null).
+   */
+  const selOtomatis = (c: LkptCol, baris: Record<string, string> | undefined, nama: string, tag = '') => {
+    if (!c.hitung) return null
+    const v = hitungSel(spec, baris, c.key, lain)
+    if (!v && c.hitung.jenis === 'ambil') return null
+    const lama = v ? '' : baris?.[c.key] || ''
+    return (
+      <td key={c.key} className={`auto${lama ? ' lama' : ''}`} title={lama ? 'Isian manual lama. Isi rinciannya agar dihitung otomatis.' : 'Dihitung otomatis'}>
+        <output aria-label={`${nama} — ${c.label} (otomatis)`}>
+          {tag && <span className="ftag">{tag}</span>}
+          {v || lama}
+        </output>
+      </td>
+    )
+  }
+  const judul = (c: LkptCol) => (
+    <>
+      {c.label}
+      {c.hitung && <em className="hauto">{c.hitung.jenis === 'ambil' ? 'otomatis bila nama prodi cocok' : 'otomatis'}</em>}
+    </>
+  )
+
   const nomor = nomorKolom(spec)
   const head = (
     <thead>
@@ -75,7 +100,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
           ) : (
             g.cols.map(c => (
               <th key={c.key} rowSpan={2} style={c.w ? { minWidth: c.w } : undefined}>
-                {c.label}
+                {judul(c)}
               </th>
             ))
           ),
@@ -87,7 +112,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
           g.name ? (
             g.cols.map(c => (
               <th key={c.key} style={c.w ? { minWidth: c.w } : undefined}>
-                {c.label}
+                {judul(c)}
               </th>
             ))
           ) : null,
@@ -139,7 +164,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
                 </td>
               )
             }
-            const v = hitungPenutup(spec, { cells, rows: arr }, c.key)
+            const v = hitungPenutup(spec, { cells, rows: arr }, c.key, lain) || (f.calc?.[c.key] && cells[FOOT_KEY]?.[c.key]) || ''
             if (t !== undefined || v) {
               return (
                 <td key={c.key} className="tagcell">
@@ -179,6 +204,8 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
             const tag =
               tagMap.get(`${rd.key}|${c.key}`) || (c.key === (spec.tagCol || 'jumlah') && rd.tag ? rd.tag : '')
             if (off) return <td key={c.key} className="nacell" aria-hidden="true" />
+            const oto = selOtomatis(c, cells[rd.key], rd.label || cells[rd.key]?.[LABEL_KEY] || `Baris ${i + 1}`, tag)
+            if (oto) return oto
             return (
               <td key={c.key} className={c.num ? 'num' : ''}>
                 <input
@@ -203,18 +230,21 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
       {arr.map((r, i) => (
         <tr key={i}>
           <td className="no">{i + 1}</td>
-          {cols.map(c => (
-            <td key={c.key} className={c.num ? 'num' : ''}>
-              <input
-                type="text"
-                inputMode={c.num ? 'decimal' : undefined}
-                value={r[c.key] || ''}
-                disabled={disabled}
-                aria-label={`Baris ${i + 1} — ${c.label}`}
-                onChange={e => setRow(i, c.key, e.target.value)}
-              />
-            </td>
-          ))}
+          {cols.map(
+            c =>
+              selOtomatis(c, r, `Baris ${i + 1}`) || (
+                <td key={c.key} className={c.num ? 'num' : ''}>
+                  <input
+                    type="text"
+                    inputMode={c.num ? 'decimal' : undefined}
+                    value={r[c.key] || ''}
+                    disabled={disabled}
+                    aria-label={`Baris ${i + 1} — ${c.label}`}
+                    onChange={e => setRow(i, c.key, e.target.value)}
+                  />
+                </td>
+              ),
+          )}
           <td className="del">
             <button
               type="button"

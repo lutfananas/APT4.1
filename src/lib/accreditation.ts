@@ -43,6 +43,26 @@ export interface LkptCol {
   w?: number
   /** Nomor kolom panduan bila tidak berurutan, mis. "(11)" atau "" (tanpa nomor). */
   no?: string
+  /** true = isian persentase: titik dibaca desimal ("33.333" = 33,333). */
+  persen?: boolean
+  /** Kolom hasil hitungan: dihitung otomatis dari kolom lain pada baris yang sama, tidak diisi manual. */
+  hitung?: LkptHitung
+}
+/**
+ * Hitungan satu sel. jumlah: penjumlahan kolom; persen: atas/bawah × 100; rasio: 1 : (atas/bawah);
+ * turun: rata-rata persentase penurunan tahunan (minus = naik); ambil: dari tabel lain bila nilai `cocok` sama.
+ */
+export type LkptHitung =
+  | { jenis: 'jumlah'; dari: string[] }
+  | { jenis: 'persen' | 'rasio'; atas: string; bawah: string }
+  | { jenis: 'turun'; dari: string[] }
+  | { jenis: 'ambil'; tabel: string; cocok: string; kolom: string }
+/** Penjelasan satu rumus pada tabel: hasil yang dihitung, rumusnya (memakai nomor kolom panduan), dan sumbernya. */
+export interface LkptRumus {
+  hasil: string
+  rumus: string
+  sumber: string
+  ket?: string
 }
 /** Definisi baris tetap (mode fixed). */
 export interface LkptRowDef {
@@ -85,6 +105,10 @@ export interface LkptGridSpec {
   }
   /** Huruf penanda resmi pada sel tertentu, mis. d1 =, e1 =, f1 =. */
   cellTags?: { row: string; col: string; tag: string }[]
+  /** Rumus kolom/baris hitungan untuk dibaca pengisi. */
+  rumus?: LkptRumus[]
+  /** Kelompok kolom persentase yang jumlahnya harus 100% pada setiap baris. */
+  seratus?: string[]
   /** Dropdown pilihan tambahan (khusus L18: pilihan bidang diferensiasi misi). */
   picker?: { key: string; label: string; options: string[] }
 }

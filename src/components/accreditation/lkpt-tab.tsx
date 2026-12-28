@@ -12,7 +12,8 @@ import { LKPT, LKPT_ARSIP, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/l
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
-import { adaIsiGrid as gridBerisi, muatIsian } from '@/lib/lkpt-hitung'
+import { adaIsiGrid as gridBerisi, muatIsian, periksaIsian, periksaManual, type IsiGrid } from '@/lib/lkpt-hitung'
+import { hitungIndikator, semuaIsian } from '@/lib/lkpt-indikator'
 import { BuktiUpload } from './bukti-upload'
 import { Eraser, FileDown, FileUp, Loader2, RotateCcw } from 'lucide-react'
 import { uploadDriveFile } from '@/lib/drive-upload'
@@ -168,7 +169,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
     setXlBusy('unduh')
     try {
       const { buatTemplateLkpt } = await import('@/lib/lkpt-excel')
-      const blob = await buatTemplateLkpt(id, jud, spec, { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' })
+      const blob = await buatTemplateLkpt(id, jud, spec, { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' }, semua)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = `Template ${id} - ${jud}.xlsx`.replace(/[\\/:*?"<>|]/g, ' ')
@@ -188,7 +189,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
     setXlBusy('unggah')
     try {
       const { bacaTemplateLkpt } = await import('@/lib/lkpt-excel')
-      const hasil = await bacaTemplateLkpt(f, id, spec)
+      const hasil = await bacaTemplateLkpt(f, id, spec, semua)
       const adaIsi =
         (d.rows || []).some(r => Object.values(r || {}).some(v => String(v ?? '').trim())) ||
         Object.values(d.cells || {}).some(r => Object.values(r || {}).some(v => String(v ?? '').trim()))
@@ -264,6 +265,13 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
     }
   }
 
+  // ==== Hitungan otomatis: kolom antartabel memakai isian tabel lain yang SUDAH TERSIMPAN ====
+  const isiGrid: IsiGrid = { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' }
+  const semua = open ? { ...semuaIsian(data.lkpt), [id]: isiGrid } : {}
+  const indikator = open ? hitungIndikator(id, semua) : []
+  const masalah = open && spec ? periksaIsian(spec, isiGrid, semua) : []
+  const manual = open && spec ? periksaManual(spec, isiGrid, semua) : null
+
   const pct = Number(d.terisi ?? 0) || 0
 
   return (
@@ -297,6 +305,36 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
             <span className="lbl">Ketentuan</span>
             <p>{cat}</p>
           </div>
+          {((spec?.rumus?.length || 0) > 0 || indikator.length > 0) && (
+            <div className="lkpt-rumus">
+              <span className="lbl">Rumus hitungan</span>
+              <p>Angka dalam kurung adalah nomor kolom tabel. Kolom bertanda “otomatis” tidak perlu diisi.</p>
+              <dl>
+                {(spec?.rumus || []).map(r => (
+                  <div key={r.hasil}>
+                    <dt>{r.hasil}</dt>
+                    <dd>
+                      <b>= {r.rumus}</b>
+                      {r.ket && <span>{r.ket}</span>}
+                      <small>Sumber: {r.sumber}</small>
+                    </dd>
+                  </div>
+                ))}
+                {indikator.map(r => (
+                  <div key={r.kode}>
+                    <dt>
+                      {r.kode} <span>{r.nama}</span>
+                    </dt>
+                    <dd>
+                      <b>= {r.rumus}</b>
+                      {r.ambang && <span>Ambang Unggul: {r.ambang}</span>}
+                      <small>Sumber: {r.sumber}</small>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
           <div className="row2">
             <div>
               <span className="lbl">Sumber</span>
@@ -387,10 +425,57 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
                 rows={d.rows || []}
                 bidang={d.bidang || ''}
                 disabled={!rw}
+                lain={semua}
                 onCells={c => mut({ cells: c })}
                 onRows={r => mut({ rows: r })}
                 onBidang={b => mut({ bidang: b })}
               />
+              {masalah.length > 0 && (
+                <div className="lkpt-cek" role="status">
+                  <b>Periksa isian ini:</b>
+                  <ul>
+                    {masalah.slice(0, 8).map(m => (
+                      <li key={m}>{m}</li>
+                    ))}
+                    {masalah.length > 8 && <li>… dan {masalah.length - 8} lainnya.</li>}
+                  </ul>
+                </div>
+              )}
+              {manual && manual.beda.length > 0 && (
+                <div className="lkpt-cek" role="status">
+                  <b>Isian manual lama berbeda dari hasil hitungan:</b>
+                  <ul>
+                    {manual.beda.map(m => (
+                      <li key={m.lokasi}>
+                        {m.lokasi}: dulu diisi {m.lama}, hasil hitungan {m.hasil}
+                      </li>
+                    ))}
+                  </ul>
+                  <p>Tabel menampilkan hasil hitungan. Periksa angka rinciannya; bila sudah benar, hapus isian lama.</p>
+                  {rw && (
+                    <button type="button" className="btn ghost" onClick={() => mut({ cells: manual.bersih.cells, rows: manual.bersih.rows })}>
+                      Rincian sudah benar, hapus isian lama
+                    </button>
+                  )}
+                </div>
+              )}
+              {indikator.length > 0 && (
+                <div className="lkpt-hasil" aria-label="Hasil hitungan indikator">
+                  {indikator.map(r => (
+                    <div key={r.kode} className={r.ok === undefined ? '' : r.ok ? 'ok' : 'no'}>
+                      <span className="k">{r.kode}</span>
+                      <b>{r.nilai || '—'}</b>
+                      {r.ambang && (
+                        <span>
+                          Ambang Unggul {r.ambang}
+                          {r.ok === undefined ? '' : r.ok ? ' · terpenuhi' : ' · belum terpenuhi'}
+                        </span>
+                      )}
+                      {r.ket && <small>{r.ket}</small>}
+                    </div>
+                  ))}
+                </div>
+              )}
               <ArsipLama id={id} arsip={d.arsip} />
             </div>
           )}

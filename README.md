@@ -43,6 +43,7 @@ bun run dev            # http://localhost:3000
 src/app/                     route & API (auth, state, save, jadwal)
 src/components/accreditation/ tab aplikasi (ringkasan, LED, LKPT, naskah, jadwal, profil)
 src/components/accreditation/lkpt-grid.tsx  grid isian LKPT sesuai format resmi
+src/lib/lkpt-hitung.ts, lkpt-indikator.ts  kolom hitungan otomatis, pemeriksaan isian, dan indikator (RPL, NDT, RLP, …); uji: bun run scripts/uji_lkpt.ts
 src/data/accreditation.json  instrumen: 65 INS, 27 LKPT (+LKPT_GRID, LKPT_ARSIP format lama), 14 NASKAH, akun, jadwal
 prisma/schema.prisma         skema database (User, Entry, AuditLog)
 landing/                     landing page statis (versi awal, tayang di aptunita.pages.dev)
