@@ -42,11 +42,13 @@ const INS_BY = new Map<string, Butir>(INS.map(x => [x.kode, x]))
 // ==== Pengetahuan aplikasi — dibaca langsung dari basis data pada SETIAP permintaan,
 // sehingga setiap pembaruan isian otomatis dikenal AI tanpa pelatihan ulang. ====
 
-/** Baris LKPT di accreditation.json: [key, nomor tabel, nama, kode butir, unit, uraian, catatan]. */
+/** Baris LKPT di accreditation.json: [key, nomor tabel, nama, kode butir LED (boleh beberapa, dipisah koma), sumber, uraian, ketentuan, indikator panduan?]. */
 const LKPT_INFO = new Map<string, { tabel: string; nama: string; butir: string }>()
 for (const r of raw.LKPT as unknown as string[][]) LKPT_INFO.set(r[0], { tabel: r[1], nama: r[2], butir: r[3] })
-const LKPT_BY_TABEL = new Map<string, string>([...LKPT_INFO].map(([k, v]) => [v.tabel, k]))
-const GRID = raw.LKPT_GRID as Record<string, { mode?: string; columns?: { key: string; label: string }[]; rows?: { key: string; label: string }[] }>
+type GridInfo = { mode?: string; versi?: string; columns?: { key: string; label: string }[]; rows?: { key: string; label: string }[] }
+const GRID = raw.LKPT_GRID as unknown as Record<string, GridInfo>
+/** Format lama (panduan 2025) — label untuk isian yang belum dipindah ke format 2026. */
+const ARSIP = raw.LKPT_ARSIP as unknown as Record<string, { ke: string; nama: string; grid: GridInfo }>
 
 /** HTML tersanitasi → teks polos (tag <img> dibuang agar dataURL base64 tidak masuk prompt). */
 export function stripHtml(html: string): string {
@@ -158,22 +160,26 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
   }
 
   // LKPT — ringkasan seluruh tabel; tabel milik butir aktif dibedah detail
-  const tabelAktif = INS_BY.get(kodeAktif)?.tabel_lkpt || ''
-  const relKey = (tabelAktif && LKPT_BY_TABEL.get(tabelAktif)) || [...LKPT_INFO].find(([, v]) => v.butir === kodeAktif)?.[0]
+  const tabelAktif = (INS_BY.get(kodeAktif)?.tabel_lkpt || '').split(/,\s*/)
+  const cariTabel = (cocok: (v: { tabel: string; butir: string }) => boolean) => [...LKPT_INFO].filter(([, v]) => cocok(v)).map(([k]) => k)
+  const perButir = cariTabel(v => v.butir.split(/,\s*/).includes(kodeAktif))
+  const relKeys = new Set(perButir.length ? perButir : cariTabel(v => tabelAktif.includes(v.tabel)))
   const lk = Object.entries(db.lkpt)
   if (lk.length) {
     const ringkas: string[] = []
     let detail = ''
     for (const [key, v] of lk) {
       const info = LKPT_INFO.get(key)
-      const label = info ? `${info.tabel} — ${info.nama} (butir ${info.butir})` : key
+      const label = info ? `${info.tabel} — ${info.nama} (butir ${info.butir})` : ARSIP[key] ? `${ARSIP[key].nama} (format lama)` : key
       const cat = SV(v, 'catatan')
       const ter = v['terisi']
       ringkas.push(
         `- ${key} ${label}: ${SV(v, 'status') || 'status kosong'}${ter !== undefined && ter !== '' ? `, terisi ${ter}` : ''}${cat ? `; catatan: ${potong(cat, 120)}` : ''}`,
       )
-      if (key === relKey) {
-        const g = GRID[key]
+      if (relKeys.has(key) || (!info && relKeys.has(ARSIP[key]?.ke))) {
+        // Isian yang belum dipindah ke format 2026 dibaca dengan label format lamanya.
+        const formatLama = !GRID[key] || (!!GRID[key].versi && v['versi'] !== GRID[key].versi)
+        const g = formatLama ? ARSIP[key]?.grid : GRID[key]
         const kol = new Map((g?.columns || []).map(c => [c.key, c.label]))
         const bar = new Map((g?.rows || []).map(r => [r.key, r.label]))
         const sel: string[] = []
@@ -181,10 +187,12 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
         const rowsDyn = v['rows'] as Record<string, string>[] | undefined
         if (cells && typeof cells === 'object') {
           for (const [rk, cv] of Object.entries(cells)) {
-            const isi = Object.entries(cv || {}).filter(([, w]) => String(w).trim() !== '')
-            if (isi.length) sel.push(`${bar.get(rk) || rk}: ` + isi.map(([ck, w]) => `${kol.get(ck) || ck}=${w}`).join(', '))
+            const isi = Object.entries(cv || {}).filter(([ck, w]) => ck !== '__label' && String(w).trim() !== '')
+            const nama = rk === '__footer__' ? 'Jumlah' : bar.get(rk) || cv?.__label || rk
+            if (isi.length) sel.push(`${nama}: ` + isi.map(([ck, w]) => `${kol.get(ck) || ck}=${w}`).join(', '))
           }
-        } else if (Array.isArray(rowsDyn)) {
+        }
+        if (Array.isArray(rowsDyn)) {
           rowsDyn.slice(0, 15).forEach((r, i) => {
             const isi = Object.entries(r || {}).filter(([, w]) => String(w).trim() !== '')
             if (isi.length) sel.push(`baris ${i + 1}: ` + isi.map(([ck, w]) => `${kol.get(ck) || ck}=${w}`).join(', '))
@@ -192,7 +200,7 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
         }
         const bid = SV(v, 'bidang')
         if (bid) sel.push(`bidang diferensiasi misi: ${bid}`)
-        if (sel.length) detail = `\nISIAN TERSEDIA PADA ${key}${info ? ` (${info.tabel})` : ''} — kutip bila relevan:\n- ` + sel.map(s => potong(s, 160)).join('\n- ')
+        if (sel.length) detail += `\nISIAN TERSEDIA PADA ${key}${info ? ` (${info.tabel})` : ''} — kutip bila relevan:\n- ` + sel.map(s => potong(s, 160)).join('\n- ')
       }
     }
     out.push('DATA LKPT (tabel kinerja):\n' + ringkas.join('\n') + detail)

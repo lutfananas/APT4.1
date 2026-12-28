@@ -2,13 +2,13 @@
 
 Aplikasi web database untuk persiapan akreditasi **Universitas Tulungagung (UNITA)** menuju status **Terakreditasi Unggul** berdasarkan:
 
-- **Instrumen IAPT 4.1** (Lampiran PerBAN-PT No. 35 Tahun 2025)
+- **Instrumen IAPT 4.1** (Lampiran PerBAN-PT No. 35 Tahun 2025 jo. No. 19 Tahun 2026)
 - **Permendiktisaintek No. 39 Tahun 2025** jo. **No. 10 Tahun 2026** tentang Penjaminan Mutu Pendidikan Tinggi
 
 ## Fitur
 
 - **Indikator LED** — 65 butir pada 6 kelompok kriteria (K.1 Budaya Mutu, K.2.1 Pendidikan, K.2.2 Penelitian, K.2.3 PkM, K.3 Akuntabilitas, K.4 Diferensiasi Misi) dengan 8 butir Syarat Perlu Unggul (SPU)
-- **Tabel LKPT** — 24 tabel dengan kolom isian **persis mengikuti Panduan Penyusunan LKPT IAPT 4.1**: header bergrup dua tingkat, baris tetap/dinamis, sel abu pola tabel resmi, penanda huruf (d1 =, e1 =, f1 =) dan tag jumlah (NPS =, NDT =, NA1 =, NPT =)
+- **Tabel LKPT** — 27 tabel dengan kolom isian mengikuti **Panduan Penyusunan LKPT Lampiran 4b PerBAN-PT 19/2026** (tabel khusus vokasi II-1.C.5–C.6 dan II-1.C.3 D2/D1 tidak disertakan): header bergrup dua tingkat, baris tetap/dinamis, sel abu pola tabel resmi, penanda huruf (d1 =, e1 =, f1 =) dan tag jumlah (NPS =, NDT =, NA1 =, NPT =)
 - **Naskah LED** — 14 naskah per bab dengan pembatasan per kriteria
 - **Izin per akun** — tiap kriteria dijaga akun pemiliknya; isian kriteria lain tertutup perisai transparan dengan popup larangan (data tetap terlihat, tidak bisa diubah); server menegakkan izin yang sama
 - **Persistensi database** — seluruh isian tersimpan di SQLite via Prisma (`/api/state`, `/api/save`) disertai audit log (login/simpan/penolakan)
@@ -43,7 +43,7 @@ bun run dev            # http://localhost:3000
 src/app/                     route & API (auth, state, save, jadwal)
 src/components/accreditation/ tab aplikasi (ringkasan, LED, LKPT, naskah, jadwal, profil)
 src/components/accreditation/lkpt-grid.tsx  grid isian LKPT sesuai format resmi
-src/data/accreditation.json  instrumen: 65 INS, 24 LKPT (+LKPT_GRID), 14 NASKAH, akun, jadwal
+src/data/accreditation.json  instrumen: 65 INS, 27 LKPT (+LKPT_GRID, LKPT_ARSIP format lama), 14 NASKAH, akun, jadwal
 prisma/schema.prisma         skema database (User, Entry, AuditLog)
 landing/                     landing page statis (versi awal, tayang di aptunita.pages.dev)
 ```

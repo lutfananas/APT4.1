@@ -1,6 +1,6 @@
 /**
  * POST /api/upload — unggah file bukti dukung ke Google Drive (folder sesuai target).
- *     multipart/form-data: file=<File>, target=L01|B<kode>|K1|K21|K22|K23|K3|K4|UMUM
+ *     multipart/form-data: file=<File>, target=L01..L29|B<kode>|K1|K21|K22|K23|K3|K4|UMUM
  *     Respons: { ok, file: { id, nama, url, size, folder } } — metadata ditambahkan
  *     ke array bukti entri terkait oleh frontend, lalu disimpan via /api/save seperti biasa.
  *     Opsional: folderId=<id> — unggah ke subfolder bukti (wajib berada di dalam folder target).
@@ -18,15 +18,18 @@
 import rawAcc from '../../src/data/accreditation.json'
 import { audit, getSessionUser, JERR, json, type FCtx } from './_lib'
 import { GDRIVE } from './gdrive_folders'
-import { type GCred, driveFolderUrl, driveViewUrl, ensureFolder, folderFor, isUnderFolder, moveFileToFolder, trashFile, uploadToFolder } from './_gdrive'
+import { type GCred, driveFolderUrl, driveViewUrl, ensureFolder, pastikanFolderTarget, isUnderFolder, moveFileToFolder, trashFile, uploadToFolder } from './_gdrive'
 
 const INS = (rawAcc as { INS: { kode: string; kriteria: string }[] }).INS
 
 const ID_RE = /^[A-Za-z0-9_-]{10,}$/
-const TARGET_RE = /^(L(?:0[1-9]|1[0-9]|2[0-4])|B[A-Za-z0-9]{1,6}|K1|K21|K22|K23|K3|K4|UMUM)$/
+const TARGET_RE = /^(L(?:0[1-9]|1[0-9]|2[0-9])|B[A-Za-z0-9]{1,6}|K1|K21|K22|K23|K3|K4|UMUM)$/
 const MAX_MB = 25
 
-const KIND = Object.fromEntries(Object.entries(GDRIVE.targets).map(([k, v]) => [k, v.kind]))
+const KIND: Record<string, string> = {
+  ...Object.fromEntries(Object.keys(GDRIVE.lkptBaru).map(k => [k, 'lkpt'])),
+  ...Object.fromEntries(Object.entries(GDRIVE.targets).map(([k, v]) => [k, v.kind])),
+}
 
 /** Izin upload per target (admin selalu boleh). */
 function canUpload(target: string, user: { role: string; kriteria: string }): boolean {
@@ -40,6 +43,15 @@ function canUpload(target: string, user: { role: string; kriteria: string }): bo
   }
   if (kind === 'kriteria') return GDRIVE.kriteriaNama[target] === user.kriteria
   return true // umum: akun apa pun yang sudah masuk
+}
+
+/** Folder tujuan target (dibuat bila tabel LKPT baru) — atau respons galat siap kirim. */
+async function cariFolder(env: GCred, target: string): Promise<{ id: string; name: string } | Response> {
+  try {
+    return (await pastikanFolderTarget(env, target)) || JERR('Folder Drive tidak ditemukan', 500)
+  } catch (e) {
+    return json({ ok: false, error: e instanceof Error ? e.message : 'Gagal menyiapkan folder di Google Drive' }, 502)
+  }
 }
 
 /** Bersihkan nama folder/file dari klien. */
@@ -68,10 +80,11 @@ async function buatFolder(ctx: FCtx, user: { username: string; role: string; kri
     await audit(ctx, user.username, 'denied', `upload/${target}`, 'Tanpa izin buat folder')
     return JERR('Anda tidak memiliki izin upload untuk folder ini', 403)
   }
-  const dest = folderFor(target)
-  if (!dest) return JERR('Folder Drive tidak ditemukan', 500)
+  const env = ctx.env as unknown as GCred
+  const tujuan = await cariFolder(env, target)
+  if (tujuan instanceof Response) return tujuan
+  const dest = tujuan
   try {
-    const env = ctx.env as unknown as GCred
     if (parentId && !(await isUnderFolder(env, parentId, dest.id)))
       return JERR('Folder induk bukan bagian dari folder bukti ini', 400)
     if (fileId && !(await isUnderFolder(env, fileId, dest.id)))
@@ -104,13 +117,14 @@ export async function onRequestPost(ctx: FCtx): Promise<Response> {
   if (file.size > MAX_MB * 1024 * 1024) return JERR(`File terlalu besar (maks ${MAX_MB} MB)`, 413)
   if (file.size === 0) return JERR('File kosong', 400)
 
-  const dest = folderFor(target)
-  if (!dest) return JERR('Folder Drive tidak ditemukan', 500)
+  const env = ctx.env as unknown as GCred
+  const tujuan = await cariFolder(env, target)
+  if (tujuan instanceof Response) return tujuan
+  const dest = tujuan
   const folderId = String(form.get('folderId') || '')
   if (folderId && !ID_RE.test(folderId)) return JERR('Folder tujuan tidak valid', 400)
 
   try {
-    const env = ctx.env as unknown as GCred
     if (folderId && !(await isUnderFolder(env, folderId, dest.id)))
       return JERR('Folder tujuan bukan bagian dari folder bukti ini', 400)
     const bytes = await file.arrayBuffer()
@@ -149,12 +163,13 @@ export async function onRequestDelete(ctx: FCtx): Promise<Response> {
     await audit(ctx, user.username, 'denied', `upload/${target}`, `Tanpa izin hapus ${fileId}`)
     return JERR('Anda tidak memiliki izin menghapus di folder ini', 403)
   }
-  const dest = folderFor(target)
-  if (!dest) return JERR('Folder Drive tidak ditemukan', 500)
-  // Folder struktur aplikasi (root, folder tabel/butir/kriteria) tidak boleh dibuang.
-  const STRUKTUR = new Set([GDRIVE.rootId, ...Object.values(GDRIVE.targets).map(t => t.id)])
-  if (STRUKTUR.has(fileId)) return JERR('Folder struktur aplikasi tidak dapat dihapus', 400)
   const env = ctx.env as unknown as GCred
+  const tujuan = await cariFolder(env, target)
+  if (tujuan instanceof Response) return tujuan
+  const dest = tujuan
+  // Folder struktur aplikasi (root, folder tabel/butir/kriteria) tidak boleh dibuang.
+  const STRUKTUR = new Set([GDRIVE.rootId, GDRIVE.lkptId, dest.id, ...Object.values(GDRIVE.targets).map(t => t.id)])
+  if (STRUKTUR.has(fileId)) return JERR('Folder struktur aplikasi tidak dapat dihapus', 400)
   try {
     if (!(await isUnderFolder(env, fileId, dest.id))) {
       await audit(ctx, user.username, 'denied', `upload/${target}`, `Hapus di luar folder ${fileId}`)

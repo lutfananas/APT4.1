@@ -27,10 +27,11 @@ export const BUKTI = raw.BUKTI as Record<string, string[]>
 /** Pemetaan bukti wajib tingkat kriteria ke butir paling relevan (tanpa pengulangan antarbutir). */
 export const BUKTI_PETA = raw.BUKTI_PETA as { kriteria: string; bukti: string; butir: string[] }[]
 export const INS = raw.INS as InsIndicator[]
-export const LKPT = raw.LKPT as [string, string, string, string, string, string, string][]
+/** [kode, nomor tabel, judul, butir LED, sumber, kolom, ketentuan, indikator versi panduan (bila berbeda dari butir LED)] */
+export const LKPT = raw.LKPT as [string, string, string, string, string, string, string, string?][]
 export const NASKAH = raw.NASKAH as [string, string, number | null, string][]
 
-/** Definisi satu kolom isian tabel LKPT (mengikuti format resmi Panduan LKPT IAPT 4.1). */
+/** Definisi satu kolom isian tabel LKPT (mengikuti Panduan LKPT Lampiran 4b PerBAN-PT 19/2026). */
 export interface LkptCol {
   key: string
   label: string
@@ -40,6 +41,8 @@ export interface LkptCol {
   num?: boolean
   /** Lebar minimum kolom (px). */
   w?: number
+  /** Nomor kolom panduan bila tidak berurutan, mis. "(11)" atau "" (tanpa nomor). */
+  no?: string
 }
 /** Definisi baris tetap (mode fixed). */
 export interface LkptRowDef {
@@ -49,10 +52,20 @@ export interface LkptRowDef {
   tag?: string
   /** Kunci kolom yang tidak boleh diisi (sel diarsir abu seperti tabel resmi). */
   disable?: string[]
+  /** true = baris "…" panduan: nama baris ditulis sendiri oleh pengisi. */
+  isian?: boolean
 }
+/** Hitungan otomatis baris penutup: jumlah, rata-rata, banyaknya tanda √, atau rasio dua kolom (%). */
+export type LkptCalc = 'sum' | 'avg' | 'centang' | { rasio: string[] }
 /** Spesifikasi grid isian per tabel LKPT. */
 export interface LkptGridSpec {
   mode: 'fixed' | 'dynamic'
+  /** Versi panduan bila susunan kolom/baris berubah — isian tanpa versi ini berarti format lama. */
+  versi?: string
+  /** false = tabel panduan tidak punya kolom "No." (penomoran mulai dari kolom label). */
+  noKolom?: boolean
+  /** true = tabel panduan tanpa baris nomor kolom. */
+  tanpaNomor?: boolean
   /** Judul kolom label baris (mode fixed), mis. "Status dan Peringkat Akreditasi". */
   firstCol?: string
   /** Kolom tempat penanda tag baris ditempel (default: kolom "jumlah"). */
@@ -67,7 +80,7 @@ export interface LkptGridSpec {
     label?: string
     labelSpan?: number
     cells?: Record<string, string>
-    calc?: Record<string, 'sum' | 'avg'>
+    calc?: Record<string, LkptCalc>
     editable?: string[]
   }
   /** Huruf penanda resmi pada sel tertentu, mis. d1 =, e1 =, f1 =. */
@@ -75,7 +88,9 @@ export interface LkptGridSpec {
   /** Dropdown pilihan tambahan (khusus L18: pilihan bidang diferensiasi misi). */
   picker?: { key: string; label: string; options: string[] }
 }
-export const LKPT_GRID = raw.LKPT_GRID as Record<string, LkptGridSpec>
+export const LKPT_GRID = raw.LKPT_GRID as unknown as Record<string, LkptGridSpec>
+/** Format tabel lama (PerBAN-PT 35/2025) yang berubah/dihapus; `ke` = tabel tempat isian lamanya ditampilkan. */
+export const LKPT_ARSIP = raw.LKPT_ARSIP as unknown as Record<string, { ke: string; nama: string; grid: LkptGridSpec }>
 export const IDN = raw.IDN as [string, string][]
 export const UNCOUNTED = raw.UNCOUNTED as string[]
 export const NK_KR = raw.NK_KR as Record<string, string>
@@ -177,7 +192,7 @@ export const LKPT_UNITS: LkptUnit[] = [
     singkat: 'BAAK',
     nama: 'Biro Administrasi Akademik',
     hex: '#1f3c94',
-    uraian: 'Data akademik & kemahasiswaan: akreditasi prodi, jumlah mahasiswa/lulusan, kelulusan, tracer study, maba',
+    uraian: 'Data akademik & kemahasiswaan: akreditasi prodi (nasional & internasional), jumlah mahasiswa/lulusan, kelulusan, tracer study, maba',
   },
   {
     key: 'SDM',
@@ -191,14 +206,14 @@ export const LKPT_UNITS: LkptUnit[] = [
     singkat: 'LPPM',
     nama: 'Lembaga Penelitian & Pengabdian kepada Masyarakat',
     hex: '#6a3fb5',
-    uraian: 'Luaran penelitian dosen, rekognisi dosen, karya dosen diterapkan masyarakat (penelitian & PkM)',
+    uraian: 'Produktivitas & luaran penelitian/PkM dosen, sitasi artikel, rekognisi dosen, karya dosen diterapkan masyarakat (penelitian & PkM)',
   },
   {
     key: 'WKMS',
     singkat: 'Kemahasiswaan',
     nama: 'Bagian Kemahasiswaan (Wakil Rektor II)',
     hex: '#b8572c',
-    uraian: 'Prestasi mahasiswa pada kompetisi/kegiatan tingkat nasional & internasional',
+    uraian: 'Prestasi mahasiswa pada kompetisi/kegiatan tingkat provinsi/wilayah, nasional & internasional',
   },
   {
     key: 'REKT',
@@ -212,7 +227,7 @@ export const LKPT_UNITS: LkptUnit[] = [
     singkat: 'Pusat Penjaminan Mutu',
     nama: 'Pusat Penjaminan Mutu (PPM)',
     hex: '#2f7a3a',
-    uraian: 'Pengukuran kepuasan stakeholder (survei SPMI) dan pengelolaan hasilnya',
+    uraian: 'Pengukuran kepuasan stakeholder (survei SPMI) dan sertifikasi eksternal lembaga',
   },
   {
     key: 'KEU',
@@ -226,7 +241,7 @@ export const LKPT_UNITS: LkptUnit[] = [
 export const lkptUnit = (key: string) => LKPT_UNITS.find(u => u.key === key)
 
 /**
- * Pemetaan 24 tabel LKPT → unit penanggung jawab (+ unit pendukung data).
+ * Pemetaan 27 tabel LKPT → unit penanggung jawab (+ unit pendukung data).
  * LKPT tetap kolaboratif (semua akun bisa mengisi), pemetaan ini menunjukkan
  * unit sumber data yang harus menyiapkan angka.
  */
@@ -235,25 +250,28 @@ export const LKPT_PIC: Record<string, { unit: string; pendukung?: string; ket: s
   L02: { unit: 'BAAK', pendukung: 'Kepegawaian/SDM', ket: 'Jumlah mahasiswa per jenjang dari BAAK; jumlah dosen tetap & tidak tetap dari kepegawaian.' },
   L03: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Rasio kecukupan dosen tetap per prodi; data mahasiswa pembanding dari BAAK.' },
   L04: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Dosen tidak tetap per kewenangan (nasional, lokal, dosen praktisi); proporsi maksimal sesuai ambang.' },
-  L05: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Nilai mata kuliah yang diambil mahasiswa di luar kurikulum inti prodi (mis. MKWU bersama).' },
-  L06: { unit: 'SDM', pendukung: 'LPPM', ket: 'Jumlah guru besar & dosen berpendidikan doktor; rencana pemenuhan GB ke depan.' },
+  L05: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Jumlah mahasiswa aktif TS (sama dengan Tabel II-1.A.1), yang memenuhi syarat, dan yang sudah memenuhi beban belajar di luar prodi sesuai transkrip.' },
+  L06: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Daftar dosen prodi doktor beserta jabatan akademik dan bidang keahlian; hanya bila ada program doktor.' },
   L07: { unit: 'SDM', pendukung: 'Kaprodi', ket: 'Distribusi jabatan akademik dosen tetap (Lektor Kepala, Lektor, Asisten Ahli) per tahun.' },
   L08: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Jumlah lulusan per prodi 3 tahun terakhir; tren harus tidak turun.' },
   L09: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus tepat masa tempuh jenjang Sarjana (4 tahun) per angkatan.' },
   L10: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus tepat masa tempuh jenjang Diploma Tiga (3 tahun) per angkatan.' },
   L11: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus ≤ 2× masa tempuh jenjang Sarjana (8 tahun) per angkatan.' },
   L12: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Mahasiswa lulus ≤ 2× masa tempuh jenjang Diploma (6 tahun) per angkatan.' },
-  L13: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Hasil tracer study: tempat kerja & kesesuaian bidang; sinkron dengan PD Dikti.' },
   L14: { unit: 'BAAK', pendukung: 'PPM', ket: 'Kepuasan pengguna lulusan (tracer study) per aspek etika, keahlian, bahasa Inggris, dsb.' },
   L15: { unit: 'BAAK', pendukung: 'Rektorat', ket: 'Jumlah mahasiswa baru per prodi 3 tahun terakhir (data admisi/PPMB); tren harus tidak turun.' },
-  L16: { unit: 'WKMS', pendukung: 'Kaprodi', ket: 'Prestasi mahasiswa tingkat nasional & internasional 3 tahun terakhir (jumlah dan tingkat).' },
-  L17: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Waktu tunggu lulusan dari tracer study per prodi (bulan sebelum mendapat pekerjaan).' },
+  L16: { unit: 'WKMS', pendukung: 'Kaprodi', ket: 'Prestasi mahasiswa tingkat provinsi/wilayah, nasional & internasional 3 tahun terakhir (peringkat 1, 2, 3).' },
+  L17: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Lulusan TS-3 s.d. TS-1 yang bekerja, studi lanjut, atau berwirausaha ≤ 1 tahun — dari tracer study.' },
   L18: { unit: 'REKT', pendukung: 'Kaprodi', ket: 'Daya saing lulusan per bidang diferensiasi misi; pilihan bidang (picker) ditetapkan rektorat.' },
-  L19: { unit: 'LPPM', pendukung: 'Kepegawaian/SDM', ket: 'Luaran penelitian dosen tetap (jurnal, HKI, buku) 3 tahun terakhir per kategori.' },
+  L19: { unit: 'LPPM', pendukung: 'Kepegawaian/SDM', ket: 'Luaran publikasi dosen tetap (jurnal, seminar, media massa) 3 tahun terakhir per kategori.' },
   L20: { unit: 'LPPM', pendukung: 'Kepegawaian/SDM', ket: 'Rekognisi dosen tetap pada kegiatan ilmiah nasional/internasional 3 tahun terakhir.' },
-  L21: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Karya dosen tetap hasil penelitian yang terekognisi/diterapkan masyarakat 3 tahun terakhir.' },
-  L22: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Karya dosen tetap hasil PkM yang terekognisi/diterapkan masyarakat 3 tahun terakhir.' },
+  L21: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Karya dosen tetap (HKI & produk/jasa) hasil penelitian maupun PkM yang terekognisi/diterapkan masyarakat 3 tahun terakhir.' },
   L23: { unit: 'PPM', pendukung: 'BAAK', ket: 'Hasil pengukuran kepuasan stakeholder (aspek penilaian) dan tindak lanjutnya.' },
+  L25: { unit: 'PPM', pendukung: 'Rektorat', ket: 'Sertifikasi eksternal lingkup PT/Fakultas/Unit di luar akreditasi BAN-PT dan LAM (mis. ISO).' },
+  L26: { unit: 'BAAK', pendukung: 'Kaprodi', ket: 'Prodi terakreditasi/tersertifikasi internasional yang sudah divalidasi kementerian.' },
+  L27: { unit: 'LPPM', pendukung: 'Biro Keuangan', ket: 'Jumlah judul penelitian dosen tetap per sumber pembiayaan, TS-2 s.d. TS.' },
+  L28: { unit: 'LPPM', pendukung: 'Kaprodi', ket: 'Artikel dosen tetap yang disitasi 3 tahun terakhir (SINTA, Google Scholar, Scopus).' },
+  L29: { unit: 'LPPM', pendukung: 'Biro Keuangan', ket: 'Jumlah judul PkM dosen tetap per sumber pembiayaan, TS-2 s.d. TS.' },
   L24: { unit: 'KEU', pendukung: 'Rektorat', ket: 'Opini audit eksternal keuangan, saran auditor, dan tindak lanjutnya.' },
 }
 

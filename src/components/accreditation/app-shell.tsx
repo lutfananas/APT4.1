@@ -101,7 +101,7 @@ export function AppShell() {
               ))}
             </h1>
             <p className="sub">
-              IAPT 4.1 · PerBAN-PT No. 35/2025 · PTS Akademik · target <b>Terakreditasi Unggul</b> · database terpusat
+              IAPT 4.1 · PerBAN-PT No. 35/2025 jo. 19/2026 · PTS Akademik · target <b>Terakreditasi Unggul</b> · database terpusat
             </p>
             <div className="hero-row">
               <SimRing skor={skor} />
@@ -165,7 +165,7 @@ export function AppShell() {
 
       <footer className="wrap">
         <p>
-          Pusat Penjaminan Mutu Universitas Tulungagung · IAPT 4.1 (Peraturan BAN-PT No. 35/2025) · Target{' '}
+          Pusat Penjaminan Mutu Universitas Tulungagung · IAPT 4.1 (Peraturan BAN-PT No. 35/2025 jo. No. 19/2026) · Target{' '}
           <b>Terakreditasi Unggul</b> · Isian tersimpan aman di database server dan tercatat nama penyimpannya ·
           Rujukan: Lampiran 1, 2, 3c, 4a, 4b
         </p>

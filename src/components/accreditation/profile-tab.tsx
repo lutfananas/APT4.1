@@ -181,12 +181,12 @@ function TimCard({ rw, stored }: { rw: boolean; stored?: Partial<TimData> & { di
       </div>
       <div className="fill" style={{ gap: 14 }}>
         <div className="field">
-          <FieldLabel>Nama, NIDN, jabatan, peran, dan tanggal SK tim</FieldLabel>
+          <FieldLabel>Nama, NIDN, jabatan, peran, tanggal SK tim, dan tanggal pengisian LKPT</FieldLabel>
           <div className="tw" style={{ border: '1px solid var(--line)', borderRadius: 10 }}>
-            <table style={{ minWidth: 720 }}>
+            <table style={{ minWidth: 840 }}>
               <thead>
                 <tr>
-                  {['Nama', 'NIDN', 'Jabatan', 'Peran dalam tim', 'Tgl SK', ''].map(t => (
+                  {['Nama', 'NIDN', 'Jabatan', 'Peran dalam tim', 'Tgl SK', 'Tgl pengisian', ''].map(t => (
                     <th key={t}>{t}</th>
                   ))}
                 </tr>
@@ -209,19 +209,21 @@ function TimCard({ rw, stored }: { rw: boolean; stored?: Partial<TimData> & { di
                         />
                       </td>
                     ))}
-                    <td>
-                      <input
-                        type="date"
-                        value={a.tanggal}
-                        disabled={!rw}
-                        aria-label="Tanggal"
-                        onChange={e => {
-                          const list = d.anggota.map(x => ({ ...x }))
-                          list[i].tanggal = e.target.value
-                          mut({ anggota: list })
-                        }}
-                      />
-                    </td>
+                    {(['tanggal', 'tgl_isi'] as const).map(f => (
+                      <td key={f}>
+                        <input
+                          type="date"
+                          value={a[f] || ''}
+                          disabled={!rw}
+                          aria-label={f === 'tanggal' ? 'Tanggal SK' : 'Tanggal pengisian'}
+                          onChange={e => {
+                            const list = d.anggota.map(x => ({ ...x }))
+                            list[i][f] = e.target.value
+                            mut({ anggota: list })
+                          }}
+                        />
+                      </td>
+                    ))}
                     <td>
                       {rw && (
                         <button type="button" className="icon" aria-label="Hapus anggota" onClick={() => mut({ anggota: d.anggota.filter((_, ix) => ix !== i) })}>
@@ -233,7 +235,7 @@ function TimCard({ rw, stored }: { rw: boolean; stored?: Partial<TimData> & { di
                 ))}
                 {d.anggota.length === 0 && (
                   <tr>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <div className="empty">Belum ada anggota tim.</div>
                     </td>
                   </tr>
@@ -242,7 +244,7 @@ function TimCard({ rw, stored }: { rw: boolean; stored?: Partial<TimData> & { di
             </table>
           </div>
           {rw && (
-            <button type="button" className="btn ghost" onClick={() => mut({ anggota: [...d.anggota, { nama: '', nidn: '', jabatan: '', peran: '', tanggal: '' }] })}>
+            <button type="button" className="btn ghost" onClick={() => mut({ anggota: [...d.anggota, { nama: '', nidn: '', jabatan: '', peran: '', tanggal: '', tgl_isi: '' }] })}>
               <Plus className="h-3.5 w-3.5" /> Tambah anggota
             </button>
           )}

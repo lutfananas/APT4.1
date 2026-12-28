@@ -51,6 +51,22 @@ export function folderFor(target: string): { id: string; name: string } | null {
   return t ? { id: t.id, name: t.name } : null
 }
 
+/** Kode target yang foldernya dibuat otomatis (tabel LKPT baru). */
+const folderBaru = new Map<string, { id: string; name: string }>()
+
+/** Seperti folderFor, tetapi folder tabel LKPT baru dibuat di dalam folder LKPT bila belum ada. */
+export async function pastikanFolderTarget(env: GCred, target: string): Promise<{ id: string; name: string } | null> {
+  const tetap = folderFor(target)
+  if (tetap) return tetap
+  const nama = GDRIVE.lkptBaru[target]
+  if (!nama) return null
+  const ada = folderBaru.get(target)
+  if (ada) return ada
+  const f = await ensureFolder(env, GDRIVE.lkptId, nama)
+  folderBaru.set(target, f)
+  return f
+}
+
 export interface DriveFile {
   id: string
   name: string

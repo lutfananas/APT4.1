@@ -22,7 +22,7 @@ model User {
 }
 
 // Penyimpanan isian fleksibel per kategori + kunci item.
-// category: "isian" (65 indikator LED) | "lkpt" (24 tabel) | "naskah" (14 bagian)
+// category: "isian" (65 indikator LED) | "lkpt" (27 tabel) | "naskah" (14 bagian)
 //           | "profil" (identitas/tim) | "jadwal" (tahapan penyusunan)
 // itemKey: kode indikator (mis. "1"), id tabel (mis. "L01"), id naskah ("N01"),
 //          "identitas", "tim", atau id jadwal (mis. "j01")

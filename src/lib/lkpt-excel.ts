@@ -1,16 +1,18 @@
 /**
- * Template Excel per tabel LKPT (24 tabel) — unduh & unggah.
+ * Template Excel per tabel LKPT (27 tabel) — unduh & unggah.
  * Template mengikuti grid resmi di web (header bergrup dua tingkat, baris tetap/dinamis,
  * sel abu tidak dipakai, baris Jumlah). Sheet tersembunyi `_kunci` menyimpan kode tabel
  * agar file yang diunggah dipastikan cocok dengan tabelnya.
  * exceljs dimuat dinamis (hanya saat tombol dipakai) agar halaman tetap ringan.
  */
 import type { LkptGridSpec } from './accreditation'
+import { LABEL_KEY, nomorKolom } from './lkpt-hitung'
 
 export const FOOT_KEY = '__footer__'
 const META = '_kunci'
 const PENANDA = 'APTUNITA-LKPT'
 const HEAD_ROW = 5
+const OTOMATIS = '(otomatis)'
 const ABU = 'FFD9D9D9'
 const KEPALA = 'FFDCE6F1'
 
@@ -42,7 +44,7 @@ export async function buatTemplateLkpt(id: string, judul: string, spec: LkptGrid
   meta.state = 'veryHidden'
   meta.getCell('A1').value = PENANDA
   meta.getCell('B1').value = id
-  meta.getCell('C1').value = 'v1'
+  meta.getCell('C1').value = spec.versi || 'v1'
 
   const c0 = kolomAwal(spec)
   const cols = spec.columns
@@ -70,6 +72,18 @@ export async function buatTemplateLkpt(id: string, judul: string, spec: LkptGrid
       formulae: [`${META}!$D$1:$D$${spec.picker.options.length}`],
     }
     ws.mergeCells(3, 1, 3, c0 - 1)
+  }
+
+  // ---- nomor kolom panduan (baris di atas header; tidak dibaca saat unggah) ----
+  const nomor = nomorKolom(spec)
+  if (nomor) {
+    const isiNo = [nomor.no, ...(spec.mode === 'fixed' ? [nomor.label] : []), ...nomor.cols]
+    isiNo.forEach((t, i) => {
+      const cell = ws.getCell(HEAD_ROW - 1, i + 1)
+      cell.value = t
+      cell.font = { size: 8, color: { argb: 'FF777777' } }
+      cell.alignment = { horizontal: 'center' }
+    })
   }
 
   // ---- header dua tingkat ----
@@ -128,7 +142,8 @@ export async function buatTemplateLkpt(id: string, judul: string, spec: LkptGrid
   if (spec.mode === 'fixed') {
     ;(spec.rows || []).forEach((rd, i) => {
       isiSel(r, 1, String(i + 1))
-      isiSel(r, 2, rd.label)
+      isiSel(r, 2, rd.isian ? isi.cells[rd.key]?.[LABEL_KEY] || '' : rd.label)
+      if (rd.isian) ws.getCell(r, 2).note = 'Tulis sendiri nama jenis lainnya'
       ws.getCell(r, 2).font = { bold: true }
       cols.forEach((c, k) => {
         const off = (rd.disable || []).includes(c.key)
@@ -161,7 +176,7 @@ export async function buatTemplateLkpt(id: string, judul: string, spec: LkptGrid
       isiSel(r, c0 + k, manual ? isi.cells[FOOT_KEY]?.[c.key] || '' : '', !manual)
       if (!manual && f.calc?.[c.key]) {
         const cell = ws.getCell(r, c0 + k)
-        cell.value = '(otomatis)'
+        cell.value = OTOMATIS
         cell.font = { italic: true, size: 8, color: { argb: 'FF777777' } }
       }
       if (tag && manual) ws.getCell(r, c0 + k).note = `Penanda resmi: ${tag}`
@@ -208,6 +223,8 @@ export async function bacaTemplateLkpt(
   const kode = meta ? teks(meta.getCell('B1')) : ''
   if (!meta || teks(meta.getCell('A1')) !== PENANDA) throw new Error('File ini bukan template LKPT dari web — unduh template tabel ini dulu')
   if (kode !== id) throw new Error(`File ini template tabel ${kode}, bukan ${id}`)
+  if (spec.versi && teks(meta.getCell('C1')) !== spec.versi)
+    throw new Error(`Template ${id} ini format lama. Unduh template baru (Panduan LKPT ${spec.versi}), salin isinya, lalu unggah kembali`)
   const ws = wb.getWorksheet(id) || wb.worksheets.find(w => w.name !== META)
   if (!ws) throw new Error('Sheet tabel tidak ditemukan')
 
@@ -236,8 +253,14 @@ export async function bacaTemplateLkpt(
       if (lb && !peta.has(lb)) peta.set(lb, rr)
     }
     defs.forEach((rd, i) => {
-      const rr = peta.get(norm(rd.label)) ?? r + i
+      const rr = (rd.isian ? undefined : peta.get(norm(rd.label))) ?? r + i
       const o: Record<string, string> = {}
+      if (rd.isian) {
+        // Baris jenis lainnya: template lama belum memilikinya — abaikan bila baris itu bukan baris isian.
+        if (teks(ws.getCell(rr, 1)) !== String(i + 1)) return
+        const nama = teks(ws.getCell(rr, 2))
+        if (nama) o[LABEL_KEY] = nama
+      }
       cols.forEach((c, k) => {
         if ((rd.disable || []).includes(c.key)) return
         const v = teks(ws.getCell(rr, c0 + k))
@@ -257,7 +280,7 @@ export async function bacaTemplateLkpt(
       const o: Record<string, string> = {}
       cols.forEach((c, k) => {
         const v = teks(ws.getCell(r, c0 + k))
-        if (v) o[c.key] = v
+        if (v && v !== OTOMATIS) o[c.key] = v
       })
       if (Object.keys(o).length) {
         rows.push(o)

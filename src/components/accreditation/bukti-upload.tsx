@@ -21,7 +21,7 @@ export function BuktiUpload({
   disabled,
   onAdd,
 }: {
-  /** Kode target folder Drive: L01..L24 (tabel LKPT) atau B<kode> (folder Bukti Dukung butir). */
+  /** Kode target folder Drive: L01..L29 (tabel LKPT) atau B<kode> (folder Bukti Dukung butir). */
   target: string
   /** Info folder tujuan yang tampil di sebelah tombol. */
   hint: string

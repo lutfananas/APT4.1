@@ -2383,6 +2383,12 @@ footer.wrap {
   white-space: normal;
   line-height: 1.3;
 }
+.lgrid tr.hnum th {
+  font-weight: 400;
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 3px 6px;
+}
 .lgrid th.hno,
 .lgrid th.hfirst,
 .lgrid th.hdel {
@@ -2506,6 +2512,22 @@ footer.wrap {
 .lgrid td.del .icon:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+.lkpt-arsip {
+  margin-top: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--soft);
+  font-size: 12.5px;
+}
+.lkpt-arsip > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lkpt-arsip p {
+  margin: 8px 0;
+  color: var(--muted);
 }
 .lgrid-note {
   color: var(--muted);

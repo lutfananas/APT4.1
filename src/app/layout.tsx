@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Lembar Kerja Akreditasi APT UNITA 2026",
   description:
-    "Lembar kerja persiapan LED dan LKPT Universitas Tulungagung menuju Terakreditasi Unggul — IAPT 4.1 (BAN-PT No. 35/2025). Isian tim tersimpan aman di database terpusat.",
+    "Lembar kerja persiapan LED dan LKPT Universitas Tulungagung menuju Terakreditasi Unggul — IAPT 4.1 (BAN-PT No. 35/2025 jo. 19/2026). Isian tim tersimpan aman di database terpusat.",
   keywords: ["akreditasi", "BAN-PT", "IAPT", "LED", "LKPT", "Universitas Tulungagung", "SPMI"],
   authors: [{ name: "Pusat Penjaminan Mutu Universitas Tulungagung" }],
 };

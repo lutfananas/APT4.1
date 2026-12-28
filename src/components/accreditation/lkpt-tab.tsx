@@ -8,10 +8,11 @@
  */
 import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { LKPT, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/lib/accreditation'
+import { LKPT, LKPT_ARSIP, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/lib/accreditation'
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
 import { LkptGrid } from './lkpt-grid'
+import { adaIsiGrid as gridBerisi, muatIsian } from '@/lib/lkpt-hitung'
 import { BuktiUpload } from './bukti-upload'
 import { Eraser, FileDown, FileUp, Loader2, RotateCcw } from 'lucide-react'
 import { uploadDriveFile } from '@/lib/drive-upload'
@@ -27,19 +28,19 @@ export function LkptTab() {
 
   const filtered = useMemo(() => {
     const qq = q.trim().toLowerCase()
-    return LKPT.filter(([id, tab, jud, , src, kolom]) => {
+    return LKPT.filter(([id, tab, jud, ind, src, kolom, , panduan]) => {
       if (fu && unitOf(id) !== fu) return false
-      return !qq || `${id} ${tab} ${jud} ${src} ${kolom}`.toLowerCase().includes(qq)
+      return !qq || `${id} ${tab} ${jud} ${src} ${kolom} ${ind} ${panduan || ''}`.toLowerCase().includes(qq)
     })
   }, [q, fu])
 
   const lengkap = LKPT.filter(([id]) => data.lkpt[id]?.status === 'Lengkap').length
 
-  // Susun daftar berurut resmi L01–L24, sisipkan pemisah setiap ganti unit.
+  // Susun daftar berurut panduan LKPT (kode L25–L29 = tabel baru panduan 2026), sisipkan pemisah setiap ganti unit.
   const rows: React.ReactNode[] = []
   let lastUnit: string | null = null
   let sepIx = 0
-  for (const [id, tab, jud, ind, src, kolom, cat] of filtered) {
+  for (const [id, tab, jud, ind, src, kolom, cat, panduan] of filtered) {
     const u = unitOf(id)
     if (u !== lastUnit) {
       const unit = lkptUnit(u)
@@ -59,7 +60,7 @@ export function LkptTab() {
       lastUnit = u
     }
     rows.push(
-      <LkptRow key={id} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
+      <LkptRow key={id} id={id} tab={tab} jud={jud} ind={ind} src={src} kolom={kolom} cat={cat} panduan={panduan} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} />
     )
   }
 
@@ -107,23 +108,21 @@ export function LkptTab() {
   )
 }
 
-function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: string; tab: string; jud: string; ind: string; src: string; kolom: string; cat: string; open: boolean; onToggle: () => void }) {
+function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }: { id: string; tab: string; jud: string; ind: string; src: string; kolom: string; cat: string; panduan?: string; open: boolean; onToggle: () => void }) {
   const { data, save, canWrite, showToast } = useStore()
   const stored = data.lkpt[id] || {}
   const spec = LKPT_GRID[id]
   const rw = canWrite('lkpt', id)
   const pic = LKPT_PIC[id]
   const unit = pic ? lkptUnit(pic.unit) : undefined
-  const [d, setD] = useState<LkptData>({
+  const [d, setD] = useState<LkptData>(() => ({
     status: stored.status || 'Belum mulai',
     terisi: (stored.terisi ?? '') as number | '',
     file_url: stored.file_url || '',
     catatan: stored.catatan || '',
     bukti: cleanLinks(stored.bukti),
-    cells: stored.cells || {},
-    rows: stored.rows || [],
-    bidang: stored.bidang || '',
-  })
+    ...muatIsian(id, spec, stored),
+  }))
   const [dirty, setDirty] = useState(false)
   const mut = (p: Partial<LkptData>) => {
     if (!rw) return
@@ -274,7 +273,8 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
         <span className="n">
           {jud}
           <small>
-            Indikator {ind} · {src}
+            Butir LED {ind}
+            {panduan ? ` (indikator ${panduan} di panduan LKPT)` : ''} · {src}
           </small>
         </span>
         {unit && (
@@ -318,7 +318,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
         <div className="fill">
           {spec && (
             <div className="field">
-              <FieldLabel>Isian kolom tabel · format resmi Panduan Penyusunan LKPT (IAPT 4.1)</FieldLabel>
+              <FieldLabel>Isian kolom tabel · format Panduan Penyusunan LKPT (PerBAN-PT 19/2026)</FieldLabel>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '4px 0 8px' }}>
                 <button
                   type="button"
@@ -391,6 +391,7 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
                 onRows={r => mut({ rows: r })}
                 onBidang={b => mut({ bidang: b })}
               />
+              <ArsipLama id={id} arsip={d.arsip} />
             </div>
           )}
           <div className="row2" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
@@ -448,5 +449,47 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, open, onToggle }: { id: s
       </div>
       <SaveBar path={`lkpt/${id}`} dirty={dirty} onDirtyChange={setDirty} onSave={doSave} storedAt={stored.diubah_pada} storedBy={stored.diubah_oleh} canEdit={rw} />
     </details>
+  )
+}
+
+/**
+ * Isian format lama (panduan 2025) yang tidak bisa dipindah otomatis: tampil baca-saja sebagai
+ * rujukan pengisian tabel baru. Mencakup tabel yang susunannya berubah dan tabel yang dihapus panduan.
+ */
+function ArsipLama({ id, arsip }: { id: string; arsip?: LkptData['arsip'] }) {
+  const { data } = useStore()
+  const daftar = Object.entries(LKPT_ARSIP)
+    .filter(([, a]) => a.ke === id)
+    .map(([kode, a]) => {
+      const lama = kode === id ? undefined : data.lkpt[kode]
+      const isi = kode === id ? arsip : lama
+      return { kode, a, isi, catatan: lama?.catatan || '', links: [...(lama?.file_url ? [{ nama: 'File tabel terisi', url: lama.file_url }] : []), ...cleanLinks(lama?.bukti)] }
+    })
+    .filter(x => gridBerisi(x.isi) || x.isi?.bidang || x.catatan || x.links.length)
+  if (!daftar.length) return null
+  return (
+    <>
+      {daftar.map(({ kode, a, isi, catatan, links }) => (
+        <details key={kode} className="lkpt-arsip">
+          <summary>
+            Isian format lama tersimpan: {kode} · {a.nama}
+          </summary>
+          <p>Susunan tabel berubah pada panduan 2026. Isian lama di bawah hanya untuk dibaca — salin yang masih relevan ke tabel di atas, lalu periksa lagi status tabel ini.</p>
+          <LkptGrid spec={a.grid} cells={isi?.cells || {}} rows={isi?.rows || []} bidang={isi?.bidang || ''} disabled onCells={() => {}} onRows={() => {}} onBidang={() => {}} />
+          {catatan && <p>Catatan: {catatan}</p>}
+          {links.length > 0 && (
+            <ul>
+              {links.map((l, i) => (
+                <li key={i}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer">
+                    {l.nama || l.url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      ))}
+    </>
   )
 }

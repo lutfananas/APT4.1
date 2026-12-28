@@ -2,7 +2,7 @@
 
 /**
  * Grid isian LKPT — kolom PERSIS mengikuti format tabel resmi
- * Panduan Penyusunan LKPT (Lampiran 4b PerBAN-PT 35/2025, IAPT 4.1):
+ * Panduan Penyusunan LKPT (Lampiran 4b PerBAN-PT 19/2026, IAPT 4.1):
  * - header dua tingkat bergrup (mis. Akademik/Profesi/Vokasi, Pendidikan Tertinggi, Tingkat)
  * - baris tetap (fixed) atau dinamis (dynamic, bisa tambah/hapus)
  * - sel diarsir abu untuk kolom yang tidak dipakai (pola tabel kelulusan resmi)
@@ -12,6 +12,7 @@
 import React from 'react'
 import { Plus, X } from 'lucide-react'
 import type { LkptCol, LkptGridSpec } from '@/lib/accreditation'
+import { hitungPenutup, LABEL_KEY, nomorKolom } from '@/lib/lkpt-hitung'
 import { FieldLabel } from './ui-bits'
 
 /** Pseudo-row key untuk menyimpan isian manual footer (mis. Total(4): / Total(6):). */
@@ -54,6 +55,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
   const addRow = () => onRows([...arr, {}])
   const delRow = (i: number) => onRows(arr.filter((_, ix) => ix !== i))
 
+  const nomor = nomorKolom(spec)
   const head = (
     <thead>
       <tr>
@@ -91,11 +93,21 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
           ) : null,
         )}
       </tr>
+      {nomor && (
+        <tr className="hnum">
+          <th>{nomor.no}</th>
+          {spec.mode === 'fixed' && <th>{nomor.label}</th>}
+          {cols.map((c, i) => (
+            <th key={c.key}>{nomor.cols[i]}</th>
+          ))}
+          {spec.mode === 'dynamic' && <th aria-hidden="true" />}
+        </tr>
+      )}
     </thead>
   )
 
   // Baris footer: label menutupi labelSpan kolom pertama (No. + kolom label/awal);
-  // sisanya dirender hanya untuk kolom yang TIDAK tertutup label. Sel calc (sum/avg)
+  // sisanya dirender hanya untuk kolom yang TIDAK tertutup label. Sel calc
   // dihitung otomatis dari isi kolom di atasnya (mis. NPS = total kolom Jumlah).
   // Kolom pada footer.editable dirender sebagai ISIAN MANUAL — nilai disimpan pada
   // pseudo-row FOOT_KEY di cells sehingga ikut jalur simpan (persist) normal.
@@ -104,21 +116,6 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
     if (!f) return null
     const leadCols = spec.mode === 'fixed' ? 2 : 1 // No. (+ kolom label pada mode fixed)
     const skip = Math.max(0, (f.labelSpan || 2) - leadCols)
-    const parseNum = (v: unknown): number => {
-      const m = String(v ?? '').match(/-?\d+(?:[.,]\d+)?/g)
-      if (!m) return NaN
-      return parseFloat(m[m.length - 1].replace(',', '.'))
-    }
-    const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ','))
-    const calcVal = (ck: string): string => {
-      const calc = f.calc?.[ck]
-      if (!calc) return ''
-      const src = spec.mode === 'fixed' ? (spec.rows || []).map(r => cells[r.key]?.[ck]) : arr.map(r => r[ck])
-      const nums = src.map(parseNum).filter(n => !Number.isNaN(n))
-      if (!nums.length) return ''
-      const n = calc === 'avg' ? nums.reduce((a, b) => a + b, 0) / nums.length : nums.reduce((a, b) => a + b, 0)
-      return fmt(n)
-    }
     return (
       <tfoot>
         <tr>
@@ -142,7 +139,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
                 </td>
               )
             }
-            const v = calcVal(c.key)
+            const v = hitungPenutup(spec, { cells, rows: arr }, c.key)
             if (t !== undefined || v) {
               return (
                 <td key={c.key} className="tagcell">
@@ -163,7 +160,20 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
       {(spec.rows || []).map((rd, i) => (
         <tr key={rd.key}>
           <td className="no">{i + 1}</td>
-          <td className="rowlabel">{rd.label}</td>
+          <td className={rd.isian ? '' : 'rowlabel'}>
+            {rd.isian ? (
+              <input
+                type="text"
+                value={cells[rd.key]?.[LABEL_KEY] || ''}
+                placeholder="… jenis lainnya"
+                disabled={disabled}
+                aria-label={`Nama baris ${i + 1} — ${spec.firstCol || ''}`}
+                onChange={e => setCell(rd.key, LABEL_KEY, e.target.value)}
+              />
+            ) : (
+              rd.label
+            )}
+          </td>
           {cols.map(c => {
             const off = (rd.disable || []).includes(c.key)
             const tag =
@@ -177,7 +187,7 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, onCells, onRows,
                   value={cells[rd.key]?.[c.key] || ''}
                   placeholder={tag || undefined}
                   disabled={disabled}
-                  aria-label={`${rd.label} — ${c.label}`}
+                  aria-label={`${rd.label || cells[rd.key]?.[LABEL_KEY] || `Baris ${i + 1}`} — ${c.label}`}
                   onChange={e => setCell(rd.key, c.key, e.target.value)}
                 />
               </td>

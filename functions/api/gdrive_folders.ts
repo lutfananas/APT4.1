@@ -8,10 +8,22 @@ export interface GFolderMap {
   /** kode folder kriteria (K1, K21, ...) -> nama kriteria aplikasi */
   kriteriaNama: Record<string, string>
   rootId: string
+  /** Folder induk LKPT. */
+  lkptId: string
+  /** Tabel LKPT tanpa folder tetap: kode -> nama folder (dibuat di lkptId saat unggahan pertama). */
+  lkptBaru: Record<string, string>
 }
 
 export const GDRIVE: GFolderMap = {
   rootId: "1fXBk-x1XiwuFSGGW5oXvurYdOhI3Ukli",
+  lkptId: "1E_kY33p69LQYhVD9yUfzgHpVzCwjn6AX",
+  lkptBaru: {
+    "L25": "L25 Sertifikasi eksternal (butir 4)",
+    "L26": "L26 Akreditasi internasional program studi (butir 4)",
+    "L27": "L27 Produktivitas penelitian dosen tetap (butir 18A)",
+    "L28": "L28 Artikel karya ilmiah dosen tetap yang disitasi (butir 19)",
+    "L29": "L29 Produktivitas PkM dosen tetap (butir 22A)",
+  },
   targets: {
     "L01": { id: "1GwL0IsVpD5AVWI-X6AShFYH4-ugm1RDB", name: "L01 Akreditasi program studi (butir 4)", kind: 'lkpt' },
     "L02": { id: "1YHvmLNVM0qn5N9bcfptLfuP0mcpQ9jJ3", name: "L02 Rasio dosen terhadap mahasiswa (butir 6C)", kind: 'lkpt' },

@@ -35,6 +35,10 @@ export interface LkptData {
   rows?: Record<string, string>[]
   /** Pilihan bidang diferensiasi misi (khusus L18). */
   bidang?: string
+  /** Versi panduan isian grid (hanya tabel yang susunannya berubah). */
+  versi?: string
+  /** Isian format lama yang utuh, disimpan saat tabel dipindah ke format panduan 2026. */
+  arsip?: { cells: Record<string, Record<string, string>>; rows: Record<string, string>[]; bidang: string }
 }
 export interface NaskahData {
   status: string
@@ -60,7 +64,10 @@ export interface AnggotaTim {
   nidn: string
   jabatan: string
   peran: string
+  /** Tanggal SK tim. */
   tanggal: string
+  /** Tanggal pengisian (diminta halaman Identitas Tim Penyusun LKPT). */
+  tgl_isi?: string
 }
 export interface TimData {
   anggota: AnggotaTim[]

@@ -193,7 +193,7 @@
    "sumber_data": "PD Dikti",
    "ambang_u": "1. PT dengan jumlah Prodi >= 40, atau <= 10, persentase PS Terakreditasi Unggul, dan/atau peringkat A minimal 20%. 2. PT dengan jumlah Prodi antara 10 s.d. 40, persentase PS Terakreditasi Unggul, dan/atau peringkat A minimal 15%. PS dengan status Terakrediatsi Pertama dan Sementara tidak menjadi Pembagi Syarat perlu status terakreditasi Unggul",
    "sp_u": true,
-   "tabel_lkpt": "Tabel 1",
+   "tabel_lkpt": "Tabel 1, Tabel 2, Tabel 3",
    "tanya": [
     "Berapa jumlah prodi UNITA dan berapa yang Unggul atau A?",
     "Prodi mana yang sedang menyiapkan Unggul dan kapan targetnya?",
@@ -511,7 +511,7 @@
     "Laporan tracer study serapan lulusan",
     "Dokumen tindak lanjut (kebijakan baru, program pendampingan)"
    ],
-   "kerangka": "Perbaikan proses pembelajaran merupakan inti aspek proses kriteria Relevansi Pendidikan, dan UNITA memilih strategi memenuhi kelima aspek perbaikan secara lengkap, bukan sekadar minimal dua aspek. Strategi ini diatur dalam pedoman monitoring dan evaluasi pembelajaran melalui SK Nomor [ISI: nomor] tahun [ISI: tahun] yang menetapkan pemantauan setiap semester oleh [ISI: unit/aktor] dan sosialisasi kepada dosen melalui [ISI: waktu]. Dengan cara ini, setiap perbaikan berbasis hasil evaluasi dan terdokumentasi.\nSelama tiga tahun terakhir kelima aspek terevaluasi dan diperbaiki berkelanjutan. Aktivitas pembelajaran tiap angkatan dipantau melalui monev semester yang menunjukkan [ISI: kehadiran dan kesesuaian RPS]. Mahasiswa aktif tiap angkatan dianalisis dengan kohort PD Dikti [ISI: angka per tahun], masa tempuh kurikulum tercatat [ISI: durasi per angkatan], dan masa penyelesaian studi rata-rata mencapai [ISI: TS-2] tahun pada TS-2, [ISI: TS-1] tahun pada TS-1, serta [ISI: TS] tahun pada TS. Serapan lulusan di dunia kerja, studi lanjut, dan wirausaha juga terukur [ISI: per tahun]. Variasi antar fakultas dianalisis [ISI: contoh] dan seluruh data terverifikasi melalui Website Perguruan Tinggi.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti sahih praktik baik kelima aspek yang dilaksanakan, diperbaiki, dan ditingkatkan berkelanjutan berdasarkan hasil evaluasi. Posisi UNITA: kelima aspek [ISI: seluruhnya terevaluasi], dengan praktik baik terdokumentasi dalam laporan monev dan tindak lanjut yang sahih. Analisis ini memanfaatkan data butir 6C, 12A (Tabel II-1.C.2 sampai C.6), 12C, 14B, dan 15A, berlandaskan kurikulum butir 5.\nEvaluasi dilaksanakan melalui [ISI: monev semester, RTM, AMI] yang menemukan aspek berkinerja rendah [ISI: temuan]. Temuan ditindaklanjuti dengan [ISI: kebijakan atau program baru] sehingga tiap aspek membaik [ISI: tren perbaikan antar tahun]. Kendala [ISI: kendala] diatasi dengan target terukur per aspek dan per tahun [ISI: rincian]. Dengan demikian, proses pembelajaran UNITA dievaluasi dan diperbaiki berkelanjutan pada seluruh kelima aspek dengan bukti sahih, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Perbaikan proses pembelajaran merupakan inti aspek proses kriteria Relevansi Pendidikan, dan UNITA memilih strategi memenuhi kelima aspek perbaikan secara lengkap, bukan sekadar minimal dua aspek. Strategi ini diatur dalam pedoman monitoring dan evaluasi pembelajaran melalui SK Nomor [ISI: nomor] tahun [ISI: tahun] yang menetapkan pemantauan setiap semester oleh [ISI: unit/aktor] dan sosialisasi kepada dosen melalui [ISI: waktu]. Dengan cara ini, setiap perbaikan berbasis hasil evaluasi dan terdokumentasi.\nSelama tiga tahun terakhir kelima aspek terevaluasi dan diperbaiki berkelanjutan. Aktivitas pembelajaran tiap angkatan dipantau melalui monev semester yang menunjukkan [ISI: kehadiran dan kesesuaian RPS]. Mahasiswa aktif tiap angkatan dianalisis dengan kohort PD Dikti [ISI: angka per tahun], masa tempuh kurikulum tercatat [ISI: durasi per angkatan], dan masa penyelesaian studi rata-rata mencapai [ISI: TS-2] tahun pada TS-2, [ISI: TS-1] tahun pada TS-1, serta [ISI: TS] tahun pada TS. Serapan lulusan di dunia kerja, studi lanjut, dan wirausaha juga terukur [ISI: per tahun]. Variasi antar fakultas dianalisis [ISI: contoh] dan seluruh data terverifikasi melalui Website Perguruan Tinggi.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti sahih praktik baik kelima aspek yang dilaksanakan, diperbaiki, dan ditingkatkan berkelanjutan berdasarkan hasil evaluasi. Posisi UNITA: kelima aspek [ISI: seluruhnya terevaluasi], dengan praktik baik terdokumentasi dalam laporan monev dan tindak lanjut yang sahih. Analisis ini memanfaatkan data butir 6C, 12A (Tabel II-1.C.2 sampai C.4), 12C, 14B, dan 15A, berlandaskan kurikulum butir 5.\nEvaluasi dilaksanakan melalui [ISI: monev semester, RTM, AMI] yang menemukan aspek berkinerja rendah [ISI: temuan]. Temuan ditindaklanjuti dengan [ISI: kebijakan atau program baru] sehingga tiap aspek membaik [ISI: tren perbaikan antar tahun]. Kendala [ISI: kendala] diatasi dengan target terukur per aspek dan per tahun [ISI: rincian]. Dengan demikian, proses pembelajaran UNITA dievaluasi dan diperbaiki berkelanjutan pada seluruh kelima aspek dengan bukti sahih, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "10B",
@@ -601,7 +601,7 @@
    "sumber_data": "PD Dikti",
    "ambang_u": "A. Penyelesaian studi Lulusan Perguruan Tinggi termonitor dari PD Dikti sebagai berikut; 1) RPL < 20%, Sekolah Tinggi RPL < 30% 2) PKMTK > 35%, Sekolah Tinggi, PKMTK > 30% 3) PK2MTK > 60%",
    "sp_u": false,
-   "tabel_lkpt": "II-1.C.2 – C.6",
+   "tabel_lkpt": "II-1.C.2, II-1.C.3, II-1.C.4",
    "tanya": [
     "Berapa rerata penurunan lulusan 3 tahun (RPL)?",
     "Berapa persen lulus tepat waktu (PKMTK)?",
@@ -618,7 +618,7 @@
     "Unduhan data kelulusan PD Dikti",
     "Lembar perhitungan RPL, PKMTK, PK2MTK"
    ],
-   "kerangka": "Penyelesaian studi lulusan menjadi ukuran luaran utama kriteria Relevansi Pendidikan yang termonitor PD Dikti. UNITA mengendalikan penyelesaian studi melalui pedoman akademik dan kebijakan percepatan kelulusan Nomor [ISI: nomor] tahun [ISI: tahun] yang memuat pemantauan IPS/IPK, batas masa studi, dan pendampingan akademik [ISI: rincian]. Tiga indikator dihitung dari data PD Dikti dan disosialisasikan kepada kaprodi melalui [ISI: waktu] agar setiap program studi memiliki target kelulusan yang jelas.\nSelama tiga tahun terakhir ketiga indikator terpantau: RPL (rerata persentase penurunan lulusan Sarjana tiga tahun terakhir) sebesar [ISI] persen terhadap ambang Unggul di bawah 20 persen, dengan lulusan TS-4 [ISI], TS-3 [ISI], TS-2 [ISI], TS-1 [ISI], dan TS [ISI]. PKMTK (lulus sesuai masa tempuh kurikulum) sebesar [ISI] persen terhadap ambang di atas 35 persen, dari angkatan masuk [ISI] orang dengan [ISI] lulus tepat waktu. PK2MTK (lulus tidak melebihi dua kali masa tempuh) sebesar [ISI] persen terhadap ambang di atas 60 persen. Seluruh data disajikan pada Tabel LKPT II-1.C.2 sampai C.6, dengan program studi capaian terendah [ISI] dan variasi antar fakultas [ISI].\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menetapkan RPL di bawah 20%, PKMTK di atas 35%, dan PK2MTK di atas 60%. Posisi UNITA: RPL [ISI] persen, PKMTK [ISI] persen, dan PK2MTK [ISI] persen, sehingga [ISI: seluruhnya memenuhi/ada yang belum], dengan data sahih karena termonitor PD Dikti. Analisisnya menjadi rujukan butir 12B, dan berkaitan dengan butir 10A, 6C, serta 15A (PLLK).\nPenyelesaian studi dievaluasi melalui [ISI: monev akademik per semester dan RTM] yang menandai angkatan atau program studi bermasalah [ISI: rincian]. Tindak lanjutnya berupa [ISI: bimbingan intensif, pemetaan mata kuliah, pendampingan skripsi] sehingga PKMTK dan PK2MTK bergerak [ISI: tren]. Kendala [ISI: kendala] diatasi dengan target kenaikan PKMTK per tahun [ISI: target]. Dengan demikian, ketiga indikator penyelesaian studi UNITA berada pada posisi [ISI: ringkasan posisi] terhadap ambang Unggul dengan data sahih, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Penyelesaian studi lulusan menjadi ukuran luaran utama kriteria Relevansi Pendidikan yang termonitor PD Dikti. UNITA mengendalikan penyelesaian studi melalui pedoman akademik dan kebijakan percepatan kelulusan Nomor [ISI: nomor] tahun [ISI: tahun] yang memuat pemantauan IPS/IPK, batas masa studi, dan pendampingan akademik [ISI: rincian]. Tiga indikator dihitung dari data PD Dikti dan disosialisasikan kepada kaprodi melalui [ISI: waktu] agar setiap program studi memiliki target kelulusan yang jelas.\nSelama tiga tahun terakhir ketiga indikator terpantau: RPL (rerata persentase penurunan lulusan Sarjana tiga tahun terakhir) sebesar [ISI] persen terhadap ambang Unggul di bawah 20 persen, dengan lulusan TS-4 [ISI], TS-3 [ISI], TS-2 [ISI], TS-1 [ISI], dan TS [ISI]. PKMTK (lulus sesuai masa tempuh kurikulum) sebesar [ISI] persen terhadap ambang di atas 35 persen, dari angkatan masuk [ISI] orang dengan [ISI] lulus tepat waktu. PK2MTK (lulus tidak melebihi dua kali masa tempuh) sebesar [ISI] persen terhadap ambang di atas 60 persen. Seluruh data disajikan pada Tabel LKPT II-1.C.2 sampai C.4, dengan program studi capaian terendah [ISI] dan variasi antar fakultas [ISI].\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menetapkan RPL di bawah 20%, PKMTK di atas 35%, dan PK2MTK di atas 60%. Posisi UNITA: RPL [ISI] persen, PKMTK [ISI] persen, dan PK2MTK [ISI] persen, sehingga [ISI: seluruhnya memenuhi/ada yang belum], dengan data sahih karena termonitor PD Dikti. Analisisnya menjadi rujukan butir 12B, dan berkaitan dengan butir 10A, 6C, serta 15A (PLLK).\nPenyelesaian studi dievaluasi melalui [ISI: monev akademik per semester dan RTM] yang menandai angkatan atau program studi bermasalah [ISI: rincian]. Tindak lanjutnya berupa [ISI: bimbingan intensif, pemetaan mata kuliah, pendampingan skripsi] sehingga PKMTK dan PK2MTK bergerak [ISI: tren]. Kendala [ISI: kendala] diatasi dengan target kenaikan PKMTK per tahun [ISI: target]. Dengan demikian, ketiga indikator penyelesaian studi UNITA berada pada posisi [ISI: ringkasan posisi] terhadap ambang Unggul dengan data sahih, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "12B",
@@ -888,7 +888,7 @@
     "Berita acara monev",
     "Bukti konversi sks mahasiswa peneliti"
    ],
-   "kerangka": "Proses penelitian berintegritas merupakan inti aspek proses kriteria Relevansi Penelitian. UNITA mengatur penilaian dan review proposal melalui [ISI: dokumen, nomor dan tahun SK], menetapkan reviewer melalui SK [ISI: nomor dan tahun], dan menjadikan hasil penilaian sebagai dasar kontrak atau SK penugasan peneliti, seluruhnya disosialisasikan melalui [ISI: forum]. Integritas diperkuat dengan legalitas pengambilan sampel dan data, perizinan, keamanan dan kepemilikan data, hak cipta dan kekayaan intelektual, serta etika penelitian yang diawasi komisi etik.\nSelama tiga tahun terakhir proses ini berjalan tertib: [ISI: jumlah] usulan dinilai dan [ISI: jumlah] didanai setiap tahun pada TS-2, TS-1, dan TS. Mahasiswa terlibat [ISI: jumlah] orang dengan pengakuan [ISI: jumlah] sks terbimbing yang dibuktikan konversi sks, dan berita acara monev diterbitkan [ISI: tanggal]. Luaran didokumentasikan di laman LPPM, realisasi dana mencapai Rp [ISI: per tahun], dan kerja sama terlaksana [ISI: uraian] sesuai target, dengan variasi antar unit [ISI: perbedaan].\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut pengelolaan yang jelas atas pelibatan dosen, mahasiswa, peneliti, dan kolaborasi, pengakuan sks mahasiswa terbimbing, enam aspek proses berintegritas, evaluasi peta jalan dan pengembangan peneliti, serta realisasi dana dan kerja sama sesuai target. Posisi UNITA: [ISI: unsur terpenuhi], dengan tahapan terdokumentasi dan sahih. Penugasan merujuk Renstra butir 16A dan bobot BKD butir 16B, sementara dokumentasi luaran mengisi Tabel LKPT 22 (butir 18A-18B) dan Tabel II-2.C.2 (butir 18C).\nProses dievaluasi melalui berita acara monev serta [ISI: mekanisme lain] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, proses penelitian UNITA berintegritas pada enam aspek dengan pengelolaan yang jelas, mahasiswa bersks terbimbing, serta realisasi dana dan kerja sama sesuai target, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Proses penelitian berintegritas merupakan inti aspek proses kriteria Relevansi Penelitian. UNITA mengatur penilaian dan review proposal melalui [ISI: dokumen, nomor dan tahun SK], menetapkan reviewer melalui SK [ISI: nomor dan tahun], dan menjadikan hasil penilaian sebagai dasar kontrak atau SK penugasan peneliti, seluruhnya disosialisasikan melalui [ISI: forum]. Integritas diperkuat dengan legalitas pengambilan sampel dan data, perizinan, keamanan dan kepemilikan data, hak cipta dan kekayaan intelektual, serta etika penelitian yang diawasi komisi etik.\nSelama tiga tahun terakhir proses ini berjalan tertib: [ISI: jumlah] usulan dinilai dan [ISI: jumlah] didanai setiap tahun pada TS-2, TS-1, dan TS. Mahasiswa terlibat [ISI: jumlah] orang dengan pengakuan [ISI: jumlah] sks terbimbing yang dibuktikan konversi sks, dan berita acara monev diterbitkan [ISI: tanggal]. Luaran didokumentasikan di laman LPPM, realisasi dana mencapai Rp [ISI: per tahun], dan kerja sama terlaksana [ISI: uraian] sesuai target, dengan variasi antar unit [ISI: perbedaan].\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut pengelolaan yang jelas atas pelibatan dosen, mahasiswa, peneliti, dan kolaborasi, pengakuan sks mahasiswa terbimbing, enam aspek proses berintegritas, evaluasi peta jalan dan pengembangan peneliti, serta realisasi dana dan kerja sama sesuai target. Posisi UNITA: [ISI: unsur terpenuhi], dengan tahapan terdokumentasi dan sahih. Penugasan merujuk Renstra butir 16A dan bobot BKD butir 16B, sementara dokumentasi luaran mengisi Tabel LKPT II-2.C.1 (butir 18A) dan Tabel II-2.C.2 (butir 18B-18C).\nProses dievaluasi melalui berita acara monev serta [ISI: mekanisme lain] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, proses penelitian UNITA berintegritas pada enam aspek dengan pengelolaan yang jelas, mahasiswa bersks terbimbing, serta realisasi dana dan kerja sama sesuai target, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "17B",
@@ -926,7 +926,7 @@
    "sumber_data": "Website LPPM Perguruan Tinggi.",
    "ambang_u": "Perguruan tinggi menunjukkan hasil analisis terhadap luaran penelitian yang mengadopsi lisensi terbuka, menunjukkan keberlanjutan dan kemanfaatan hasi penelitian sesuai peta jalan, kerjasama yang dilaksanakan, realisasi sumber dana riset dan pengembangan sesuai dengan target berdampak yang ditetapkan.",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 22",
+   "tabel_lkpt": "II-2.C.1",
    "tanya": [
     "Bagaimana luaran penelitian dianalisis: lisensi terbuka, keberlanjutan, kemanfaatan, kerja sama, dana?",
     "Apa hasilnya dibanding target berdampak?"
@@ -941,7 +941,7 @@
     "Rekap realisasi dana penelitian",
     "Tabel LKPT 22"
    ],
-   "kerangka": "Analisis luaran penelitian membuka sasaran luaran kriteria Relevansi Penelitian. UNITA mengatur analisis luaran melalui [ISI: dokumen atau SOP, nomor dan tahun SK] yang mewajibkan deposit ke repositori institusi dengan lisensi terbuka dan publikasi pada jurnal terindeks. Mekanismenya berjalan berlapis: LPPM merekap luaran, memverifikasi tautan repositori terbuka, dan menyusun laporan analisis luaran penelitian, lalu disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir luaran terbuka mencapai [ISI: persen] pada TS-2, [ISI: persen] pada TS-1, dan [ISI: persen] pada TS, tersebar di repositori institusi dan jurnal terindeks. Keberlanjutan dan kemanfaatan sesuai peta jalan terlihat pada [ISI: contoh riset]. Kerja sama terlaksana [ISI: jumlah] bersama [ISI: mitra], dan realisasi dana mencapai Rp [ISI: TS-2], Rp [ISI: TS-1], dan Rp [ISI: TS] terhadap target Rp [ISI: target], dengan variasi antar unit [ISI: perbedaan]. Seluruh analisis dipaparkan pada Tabel LKPT 22.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut hasil analisis luaran yang mengadopsi lisensi terbuka, berkelanjutan dan bermanfaat sesuai peta jalan, kerja sama yang terlaksana, serta realisasi dana riset dan pengembangan sesuai target berdampak. Posisi UNITA: [ISI: posisi terhadap target], dengan seluruh unsur dianalisis lengkap, terdokumentasi, dan sahih pada Tabel LKPT 22. Data ini menjadi dasar butir 18B dan 18C, menopang butir 19, dengan kerja sama bersumber dari MoU/PKS butir 17B dan peta jalan butir 16A.\nAnalisis dilaksanakan melalui [ISI: monev dan AMI] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, analisis luaran penelitian UNITA menyeluruh dalam siklus PPEPP dan mengadopsi lisensi terbuka, berkelanjutan, serta didukung kerja sama dan realisasi dana sesuai target, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Analisis luaran penelitian membuka sasaran luaran kriteria Relevansi Penelitian. UNITA mengatur analisis luaran melalui [ISI: dokumen atau SOP, nomor dan tahun SK] yang mewajibkan deposit ke repositori institusi dengan lisensi terbuka dan publikasi pada jurnal terindeks. Mekanismenya berjalan berlapis: LPPM merekap luaran, memverifikasi tautan repositori terbuka, dan menyusun laporan analisis luaran penelitian, lalu disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir luaran terbuka mencapai [ISI: persen] pada TS-2, [ISI: persen] pada TS-1, dan [ISI: persen] pada TS, tersebar di repositori institusi dan jurnal terindeks. Keberlanjutan dan kemanfaatan sesuai peta jalan terlihat pada [ISI: contoh riset]. Kerja sama terlaksana [ISI: jumlah] bersama [ISI: mitra], dan realisasi dana mencapai Rp [ISI: TS-2], Rp [ISI: TS-1], dan Rp [ISI: TS] terhadap target Rp [ISI: target], dengan variasi antar unit [ISI: perbedaan]. Seluruh analisis dipaparkan pada Tabel LKPT II-2.C.1.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut hasil analisis luaran yang mengadopsi lisensi terbuka, berkelanjutan dan bermanfaat sesuai peta jalan, kerja sama yang terlaksana, serta realisasi dana riset dan pengembangan sesuai target berdampak. Posisi UNITA: [ISI: posisi terhadap target], dengan seluruh unsur dianalisis lengkap, terdokumentasi, dan sahih pada Tabel LKPT II-2.C.1. Data ini menjadi dasar butir 18B dan 18C, menopang butir 19, dengan kerja sama bersumber dari MoU/PKS butir 17B dan peta jalan butir 16A.\nAnalisis dilaksanakan melalui [ISI: monev dan AMI] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, analisis luaran penelitian UNITA menyeluruh dalam siklus PPEPP dan mengadopsi lisensi terbuka, berkelanjutan, serta didukung kerja sama dan realisasi dana sesuai target, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "18B",
@@ -952,7 +952,7 @@
    "sumber_data": "PD Dikti, Website LPPM Perguruan Tinggi.",
    "ambang_u": "Perguruan tinggi menunjukkan hasil analisis terhadap ketercapaian luaran penelitian sesuai pilihan diferensiasi misi perguruan tingginya yang fokus dalam bidang pendidikan atau penelitian atau pengabdian kepada masyarakat sesuai dengan indikator kinerja dan target berdampak yang ditetapkan, diantaranya: a) publikasi, b) HKI, c) produk/jasa.",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 22",
+   "tabel_lkpt": "II-2.C.2",
    "tanya": [
     "Berapa capaian publikasi, HKI, dan produk/jasa dibanding target Renstra?",
     "Apa yang belum tercapai dan mengapa?"
@@ -966,7 +966,7 @@
     "Data SINTA/PD Dikti",
     "Tabel LKPT 22"
    ],
-   "kerangka": "Ketercapaian target luaran penelitian dinilai pada tiga kelompok: publikasi, HKI, dan produk atau jasa. UNITA menetapkan target luaran dalam [ISI: dokumen, misalnya Renstra Penelitian, nomor dan tahun SK] dengan indikator ketiga kelompok sesuai diferensiasi misi [ISI: pilihan misi]. Pemantaunya terstruktur: LPPM menyusun tabel capaian dibanding target, memverifikasi data SINTA dan PD Dikti, serta mempublikasikan hasilnya, dan target disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir capaian per kelompok terukur: publikasi memiliki target [ISI: angka] dan capaian [ISI: angka] pada TS-2, target [ISI] dan capaian [ISI] pada TS-1, serta target [ISI] dan capaian [ISI] pada TS. HKI mencatat target [ISI] dan capaian [ISI] per tahun, sedangkan produk atau jasa mencatat target [ISI] dan capaian [ISI] per tahun, dengan variasi antar unit [ISI: perbedaan]. Seluruhnya dipaparkan pada Tabel LKPT 22 dengan verifikasi SINTA dan PD Dikti.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut hasil analisis ketercapaian luaran sesuai indikator kinerja dan target berdampak yang mencakup publikasi, HKI, dan produk atau jasa. Posisi UNITA: [ISI: rasio ketercapaian per kelompok], dengan analisis menyeluruh, terdokumentasi, dan sahih. Target bersumber dari butir 16A, data publikasi dari butir 18A, HKI menjadi bukti rekognisi butir 19, dan RLP dihitung pada butir 18C.\nKetercapaian dievaluasi melalui [ISI: monev dan RTM] yang menandai indikator yang belum tercapai beserta sebabnya [ISI: rincian]. Temuan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren perbaikan]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, UNITA menunjukkan hasil analisis ketercapaian luaran publikasi, HKI, dan produk atau jasa yang lengkap, terdokumentasi, dan sahih, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Ketercapaian target luaran penelitian dinilai pada tiga kelompok: publikasi, HKI, dan produk atau jasa. UNITA menetapkan target luaran dalam [ISI: dokumen, misalnya Renstra Penelitian, nomor dan tahun SK] dengan indikator ketiga kelompok sesuai diferensiasi misi [ISI: pilihan misi]. Pemantaunya terstruktur: LPPM menyusun tabel capaian dibanding target, memverifikasi data SINTA dan PD Dikti, serta mempublikasikan hasilnya, dan target disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir capaian per kelompok terukur: publikasi memiliki target [ISI: angka] dan capaian [ISI: angka] pada TS-2, target [ISI] dan capaian [ISI] pada TS-1, serta target [ISI] dan capaian [ISI] pada TS. HKI mencatat target [ISI] dan capaian [ISI] per tahun, sedangkan produk atau jasa mencatat target [ISI] dan capaian [ISI] per tahun, dengan variasi antar unit [ISI: perbedaan]. Seluruhnya dipaparkan pada Tabel LKPT II-2.C.2 dengan verifikasi SINTA dan PD Dikti.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut hasil analisis ketercapaian luaran sesuai indikator kinerja dan target berdampak yang mencakup publikasi, HKI, dan produk atau jasa. Posisi UNITA: [ISI: rasio ketercapaian per kelompok], dengan analisis menyeluruh, terdokumentasi, dan sahih. Target bersumber dari butir 16A, data publikasi dari butir 18A, HKI menjadi bukti rekognisi butir 19, dan RLP dihitung pada butir 18C.\nKetercapaian dievaluasi melalui [ISI: monev dan RTM] yang menandai indikator yang belum tercapai beserta sebabnya [ISI: rincian]. Temuan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren perbaikan]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, UNITA menunjukkan hasil analisis ketercapaian luaran publikasi, HKI, dan produk atau jasa yang lengkap, terdokumentasi, dan sahih, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "18C",
@@ -991,7 +991,7 @@
     "Rekap SINTA/Google Scholar per dosen",
     "Daftar artikel beserta tautannya"
    ],
-   "kerangka": "Rasio Luaran Publikasi (RLP) mengukur luaran publikasi dosen tetap tiga tahun terakhir dengan ambang Unggul minimal 100 persen. UNITA mengatur perhitungan melalui [ISI: dokumen, nomor dan tahun SK] dengan rumus RLP sama dengan (NA2 + NA3 + NA4 + NB2 + NB3 + NC2 + NC3) dibagi NDT dikali 100, merujuk PD Dikti dan PMPT Indikator 13. LPPM merekap data dari SINTA dan Google Scholar per dosen beserta daftar artikel beserta tautannya, lalu menyusun Tabel LKPT II-2.C.2.\nSelama tiga tahun terakhir komponen perhitungan terdokumentasi utuh: NA2 (jurnal nasional terakreditasi Sinta 1-2) [ISI: jumlah], NA3 (jurnal internasional) [ISI], NA4 (internasional kategori lanjutan) [ISI], NB2 (prosiding nasional) [ISI], NB3 (prosiding internasional) [ISI], NC2 (media massa nasional) [ISI], dan NC3 (media massa internasional) [ISI], dengan NDT [ISI: jumlah] dosen tetap. Komponen di luar pembilang juga tercatat: NA1 [ISI] dan NB1 [ISI], sehingga perhitungan transparan dan tertelusur.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut RLP minimal 100 persen, bermakna rata-rata minimal satu luaran per dosen tetap dalam tiga tahun terakhir. Posisi UNITA: total pembilang [ISI: jumlah] dibagi NDT [ISI: jumlah] menghasilkan RLP [ISI: persen] sehingga [ISI: memenuhi/melebihi] ambang, dengan perhitungan terdokumentasi dan sahih. Tabel II-2.C.2 bersumber dari dokumentasi luaran butir 17A dan Tabel LKPT 22 butir 18A-18B, dengan NDT selaras BKD butir 16B.\nTren RLP dipantau antar tahun: TS-2 [ISI], TS-1 [ISI], dan TS [ISI], dievaluasi melalui [ISI: mekanisme]. Dosen yang belum berpublikasi ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, RLP UNITA mencapai [ISI: persen] minimal 100 persen sesuai target dampak yang ditetapkan, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Rasio Luaran Publikasi (RLP) mengukur luaran publikasi dosen tetap tiga tahun terakhir dengan ambang Unggul minimal 100 persen. UNITA mengatur perhitungan melalui [ISI: dokumen, nomor dan tahun SK] dengan rumus RLP sama dengan (NA2 + NA3 + NA4 + NB2 + NB3 + NC2 + NC3) dibagi NDT dikali 100, merujuk PD Dikti dan PMPT Indikator 13. LPPM merekap data dari SINTA dan Google Scholar per dosen beserta daftar artikel beserta tautannya, lalu menyusun Tabel LKPT II-2.C.2.\nSelama tiga tahun terakhir komponen perhitungan terdokumentasi utuh: NA2 (jurnal nasional terakreditasi Sinta 1-2) [ISI: jumlah], NA3 (jurnal internasional) [ISI], NA4 (internasional kategori lanjutan) [ISI], NB2 (prosiding nasional) [ISI], NB3 (prosiding internasional) [ISI], NC2 (media massa nasional) [ISI], dan NC3 (media massa internasional) [ISI], dengan NDT [ISI: jumlah] dosen tetap. Komponen di luar pembilang juga tercatat: NA1 [ISI] dan NB1 [ISI], sehingga perhitungan transparan dan tertelusur.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut RLP minimal 100 persen, bermakna rata-rata minimal satu luaran per dosen tetap dalam tiga tahun terakhir. Posisi UNITA: total pembilang [ISI: jumlah] dibagi NDT [ISI: jumlah] menghasilkan RLP [ISI: persen] sehingga [ISI: memenuhi/melebihi] ambang, dengan perhitungan terdokumentasi dan sahih. Tabel II-2.C.2 bersumber dari dokumentasi luaran butir 17A dan Tabel LKPT II-2.C.1 butir 18A-18B, dengan NDT selaras BKD butir 16B.\nTren RLP dipantau antar tahun: TS-2 [ISI], TS-1 [ISI], dan TS [ISI], dievaluasi melalui [ISI: mekanisme]. Dosen yang belum berpublikasi ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, RLP UNITA mencapai [ISI: persen] minimal 100 persen sesuai target dampak yang ditetapkan, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "19",
@@ -1002,7 +1002,7 @@
    "sumber_data": "PD Dikti, Kemhum DJ HKI, Website LPPM Perguruan Tinggi.",
    "ambang_u": "Perguruan tinggi memiliki bukti pengakuan dan kemanfaatan pada bidang penelitian berupa publikasi, HKI yang menunjukkan rekognisi bidang keilmuan sesuai dengan target berdampak yang ditetapkan.",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 22",
+   "tabel_lkpt": "II-2.D.1, Tabel 22",
    "tanya": [
     "Pengakuan apa yang diperoleh penelitian dosen (publikasi bereputasi, sitasi, HKI, kolaborasi)?",
     "Bagaimana capaiannya dibanding target berdampak?"
@@ -1016,7 +1016,7 @@
     "Data sitasi/h-index (SINTA, Scopus)",
     "Tabel LKPT 22"
    ],
-   "kerangka": "Pengakuan dan kemanfaatan bidang penelitian menutup kriteria Relevansi Penelitian pada aspek dampak, berupa publikasi dan HKI yang menunjukkan rekognisi keilmuan. UNITA mengatur pengelolaan pengakuan melalui [ISI: dokumen dan nomor/tahun SK], dengan LPPM memfasilitasi pendaftaran sertifikat HKI (paten, hak cipta, dan lainnya), pencatatan sitasi, serta administrasi penugasan dan penghargaan yang sah. Verifikasi sitasi melalui SINTA dan Scopus, tata kelola HKI mengacu sentra HKI butir 17B, dan ketentuan disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir bukti pengakuan terkumpul: diperoleh [ISI: jumlah] artikel Scopus/WoS dengan total sitasi [ISI: jumlah] dan h-index tertinggi [ISI: angka], serta HKI berupa paten atau paten sederhana [ISI: jumlah], hak cipta [ISI: jumlah], desain industri [ISI: jumlah], varietas tanaman [ISI: jumlah], dan lainnya [ISI: jumlah]. Kolaborasi penghasil pengakuan mencakup [ISI: uraian], ditambah penugasan dan penghargaan yang sah berupa [ISI: uraian], dengan variasi antar unit [ISI: perbedaan]. Seluruhnya dipaparkan pada Tabel LKPT 22.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti pengakuan dan kemanfaatan berupa publikasi dan HKI yang menunjukkan rekognisi bidang keilmuan sesuai target berdampak. Posisi UNITA: [ISI: posisi terhadap target], dengan bukti sertifikat dan sitasi terdokumentasi sahih pada Tabel LKPT 22. Publikasi dan HKI bersumber dari luaran butir 18A-18B dan terhitung dalam RLP butir 18C, dengan tata kelola HKI dijamin butir 17B.\nRekognisi dievaluasi melalui [ISI: mekanisme reviu sitasi] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, UNITA memiliki bukti pengakuan dan kemanfaatan berupa publikasi dan HKI yang menunjukkan rekognisi keilmuan sesuai target berdampak, lengkap, terdokumentasi, dan sahih, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Pengakuan dan kemanfaatan bidang penelitian menutup kriteria Relevansi Penelitian pada aspek dampak, berupa publikasi dan HKI yang menunjukkan rekognisi keilmuan. UNITA mengatur pengelolaan pengakuan melalui [ISI: dokumen dan nomor/tahun SK], dengan LPPM memfasilitasi pendaftaran sertifikat HKI (paten, hak cipta, dan lainnya), pencatatan sitasi, serta administrasi penugasan dan penghargaan yang sah. Verifikasi sitasi melalui SINTA dan Scopus, tata kelola HKI mengacu sentra HKI butir 17B, dan ketentuan disosialisasikan melalui [ISI: forum].\nSelama tiga tahun terakhir bukti pengakuan terkumpul: diperoleh [ISI: jumlah] artikel Scopus/WoS dengan total sitasi [ISI: jumlah] dan h-index tertinggi [ISI: angka], serta HKI berupa paten atau paten sederhana [ISI: jumlah], hak cipta [ISI: jumlah], desain industri [ISI: jumlah], varietas tanaman [ISI: jumlah], dan lainnya [ISI: jumlah]. Kolaborasi penghasil pengakuan mencakup [ISI: uraian], ditambah penugasan dan penghargaan yang sah berupa [ISI: uraian], dengan variasi antar unit [ISI: perbedaan]. Seluruhnya dipaparkan pada Tabel LKPT II-2.D.1 dan Tabel 22.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti pengakuan dan kemanfaatan berupa publikasi dan HKI yang menunjukkan rekognisi bidang keilmuan sesuai target berdampak. Posisi UNITA: [ISI: posisi terhadap target], dengan bukti sertifikat dan sitasi terdokumentasi sahih pada Tabel LKPT II-2.D.1 dan Tabel 22. Publikasi dan HKI bersumber dari luaran butir 18A-18B dan terhitung dalam RLP butir 18C, dengan tata kelola HKI dijamin butir 17B.\nRekognisi dievaluasi melalui [ISI: mekanisme reviu sitasi] yang menemukan [ISI: temuan] dan ditindaklanjuti dengan [ISI: tindak lanjut] sehingga menghasilkan [ISI: tren]. Kendala [ISI: kendala utama] dan [ISI: kendala kedua] diatasi dengan [ISI: langkah terukur]. Dengan demikian, UNITA memiliki bukti pengakuan dan kemanfaatan berupa publikasi dan HKI yang menunjukkan rekognisi keilmuan sesuai target berdampak, lengkap, terdokumentasi, dan sahih, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "20A",
@@ -1129,7 +1129,7 @@
    "sumber_data": "PD Dikti, Website LPPM Perguruan Tinggi.",
    "ambang_u": "Perguruan tinggi menunjukkan hasil Pengabdian kepada Masyarakat yang memiliki mutu, relevansi, kemanfaatan serta mendukung pencapaian visi perguruan tingginya. Melakukan analisis terhadap luaran pengabdian kepada masyarakat sesuai dengan terget berdampak yang ditetapkan yang menganut lisensi terbuka, pengembangan kapasitas termasuk sumberdaya manusia, ragam layanan terlembaga, kerjasama yang dilaksanakan, serta realisasi sumber dana pengabdian dan pengembangan.",
    "sp_u": false,
-   "tabel_lkpt": "",
+   "tabel_lkpt": "II-3.C.1",
    "tanya": [
     "Apa mutu, relevansi, dan kemanfaatan PkM bagi masyarakat?",
     "Bagaimana analisis luaran terhadap target berdampak (lisensi terbuka, kapasitas SDM, layanan, kerja sama, dana)?"
@@ -1154,7 +1154,7 @@
    "sumber_data": "PD Dikti, Website LPPM Perguruan Tinggi.",
    "ambang_u": "Perguruan tinggi menunjukkan hasil analisis terhadap luaran Pengabdian kepada Masyarakat berupa Karya Dosen Tetap yang terekognisi/diterapkan masyarakat sesuai pilihan diferensiasi misi perguruan tingginya yang fokus dalam bidang pendidikan atau penelitian atau Pengabdian kepada Masyarakat sesuai dengan target berdampak yang ditetapkan.",
    "sp_u": false,
-   "tabel_lkpt": "",
+   "tabel_lkpt": "Tabel 22",
    "tanya": [
     "Karya dosen tetap hasil PkM apa yang terekognisi atau diterapkan masyarakat?",
     "Bagaimana capaian dibanding target?"
@@ -1178,7 +1178,7 @@
    "sumber_data": "PD Dikti, PMPT Indikator 15 berlaku untuk semua jenis PT akademik",
    "ambang_u": "Perguruan tinggi mendapatkan pengakuan kepakaran profesional baik secara individu maupun lembaga dari masyarakat, pemerintah dan industri berupa karya dan jasa Dosen Tetap yang terekognisi/diterapkan sesuai dengan target berdampak yang ditetapkan.",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 21, 22",
+   "tabel_lkpt": "Tabel 21, Tabel 22",
    "tanya": [
     "Pengakuan kepakaran apa yang diterima dosen dan lembaga dari masyarakat, pemerintah, industri?"
    ],
@@ -1201,7 +1201,7 @@
    "sumber_data": "PD Dikti, PMPT Indikator 15 berlaku untuk semua jenis PT akademik",
    "ambang_u": "Perguruan Tinggi memiliki diantara karya dosen tetap atau bersama mahasiswa yang terekognisi/diterapkan masyarakat sesuai dengan target dampak yang ditetapkan mencapai (RRD + RHKI) ≥ 100%",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 22",
+   "tabel_lkpt": "Tabel 21, Tabel 22",
    "tanya": [
     "Berapa dosen yang mendapat rekognisi (RRD) dan berapa luaran HKI/produk PkM (RHKI) dibanding dosen tetap?"
    ],
@@ -1580,7 +1580,7 @@
    "sumber_data": "Website perguruan tinggi direktori layanan mahasiswa.",
    "ambang_u": "B. Perguruan tinggi memiliki bukti sahih praktek baik layanan kemahasiswaan yang mencakup setidaknya empat aspek diantara poin a sampai dengan e dan dilakukan survey kepuasan.",
    "sp_u": false,
-   "tabel_lkpt": "Tabel 23",
+   "tabel_lkpt": "Tabel 24",
    "tanya": [
     "Layanan mahasiswa apa yang tersedia (akademik, konseling, kesehatan, disabilitas, belajar di luar prodi)?",
     "Bagaimana kepuasannya diukur?"
@@ -1594,7 +1594,7 @@
     "Rekap layanan konseling/kesehatan",
     "Laporan survei kepuasan layanan kemahasiswaan"
    ],
-   "kerangka": "Layanan mahasiswa UNITA diselenggarakan oleh [ISI: nama unit, nomor/tahun SK] atau terintegrasi dalam pengelolaan, mencakup minimal empat dari lima aspek: administrasi akademik [ISI: ruang lingkup], bimbingan konseling [ISI: mekanisme], kesehatan [ISI: fasilitas], keperluan dasar berkebutuhan khusus [ISI: layanan], dan layanan MBKM [ISI: mekanisme]. SOP dan standar waktu layanan ditetapkan dalam [ISI: nomor dokumen] dan disosialisasikan melalui [ISI: bentuk dan waktu] agar mahasiswa mengetahui hak dan alur layanannya.\nSelama tiga tahun terakhir kinerja layanan terukur: administrasi akademik menangani [ISI: volume] pada TS-2, [ISI] pada TS-1, dan [ISI] pada TS; konseling menyajikan [ISI: sesi dan pengguna]; layanan kesehatan mencakup [ISI: rincian]; layanan berkebutuhan khusus melayani [ISI: mahasiswa dan penyesuaian]; dan MBKM memfasilitasi [ISI: mahasiswa per program]. Variasi antarunit tercatat [ISI: contoh], dan data dilaporkan pada LKPT Tabel 23.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti sahih praktik baik layanan kemahasiswaan mencakup setidaknya empat dari lima aspek disertai survei kepuasan. Posisi UNITA: [ISI: aspek terbukti dan hasil survei], dengan layanan lengkap, terdokumentasi, berkelanjutan, dan sahih pada direktori layanan mahasiswa website serta Tabel 23. Layanan ini melaksanakan aspek kemahasiswaan butir 29B, berpasangan dengan butir 28C, menyambung butir 32A dan 31B, serta menjadi masukan survei butir 34 (Tabel 24).\nKualitas layanan dievaluasi melalui survei kepuasan layanan [ISI: tahun dan persen] serta monev unit yang menemukan [ISI: waktu layanan tertentu] dan ditindaklanjuti dengan [ISI: digitalisasi antrean, penambahan staf] sehingga menghasilkan [ISI: tren kepuasan dan indikator layanan]. Kendala SDM konseling terbatas dan pemanfaatan yang belum merata diatasi melalui [ISI: penambahan konselor, kanal layanan daring, target kepuasan]. Dengan demikian, praktik baik layanan kemahasiswaan UNITA terbukti pada minimal empat aspek dengan survei kepuasan dan bukti sahih, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Layanan mahasiswa UNITA diselenggarakan oleh [ISI: nama unit, nomor/tahun SK] atau terintegrasi dalam pengelolaan, mencakup minimal empat dari lima aspek: administrasi akademik [ISI: ruang lingkup], bimbingan konseling [ISI: mekanisme], kesehatan [ISI: fasilitas], keperluan dasar berkebutuhan khusus [ISI: layanan], dan layanan MBKM [ISI: mekanisme]. SOP dan standar waktu layanan ditetapkan dalam [ISI: nomor dokumen] dan disosialisasikan melalui [ISI: bentuk dan waktu] agar mahasiswa mengetahui hak dan alur layanannya.\nSelama tiga tahun terakhir kinerja layanan terukur: administrasi akademik menangani [ISI: volume] pada TS-2, [ISI] pada TS-1, dan [ISI] pada TS; konseling menyajikan [ISI: sesi dan pengguna]; layanan kesehatan mencakup [ISI: rincian]; layanan berkebutuhan khusus melayani [ISI: mahasiswa dan penyesuaian]; dan MBKM memfasilitasi [ISI: mahasiswa per program]. Variasi antarunit tercatat [ISI: contoh], dan data dilaporkan pada LKPT Tabel 24.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut bukti sahih praktik baik layanan kemahasiswaan mencakup setidaknya empat dari lima aspek disertai survei kepuasan. Posisi UNITA: [ISI: aspek terbukti dan hasil survei], dengan layanan lengkap, terdokumentasi, berkelanjutan, dan sahih pada direktori layanan mahasiswa website serta Tabel 24. Layanan ini melaksanakan aspek kemahasiswaan butir 29B, berpasangan dengan butir 28C, menyambung butir 32A dan 31B, serta menjadi masukan survei butir 34 (Tabel 24).\nKualitas layanan dievaluasi melalui survei kepuasan layanan [ISI: tahun dan persen] serta monev unit yang menemukan [ISI: waktu layanan tertentu] dan ditindaklanjuti dengan [ISI: digitalisasi antrean, penambahan staf] sehingga menghasilkan [ISI: tren kepuasan dan indikator layanan]. Kendala SDM konseling terbatas dan pemanfaatan yang belum merata diatasi melalui [ISI: penambahan konselor, kanal layanan daring, target kepuasan]. Dengan demikian, praktik baik layanan kemahasiswaan UNITA terbukti pada minimal empat aspek dengan survei kepuasan dan bukti sahih, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "33",
@@ -1646,7 +1646,7 @@
     "Laporan survei 3 tahun",
     "Dokumen tindak lanjut"
    ],
-   "kerangka": "Kepuasan pemangku kepentingan internal dan eksternal atas tata pamong menjadi sasaran luaran kriteria Akuntabilitas. Pengukurannya diatur melalui [ISI: nomor dan tahun SK/SOP] dengan instrumen yang dikembangkan [ISI: unit/proses] dan diuji agar sahih, andal, dan mudah digunakan: validitas [ISI: metode/hasil], reliabilitas Cronbach Alpha [ISI: nilai], serta skala dan definisi kepuasan [ISI: ringkas]. Survei dan umpan baliknya disosialisasikan melalui [ISI: bentuk dan waktu].\nSelama tiga tahun terakhir survei dilaksanakan berkala: pada TS-2, TS-1, dan TS pada [ISI: waktu per tahun] terhadap mahasiswa, dosen, tendik, lulusan, pengguna lulusan, dan mitra dengan responden per kelompok [ISI: rincian]. Data terekam komprehensif pada [ISI: basis data] dan disajikan pada LKPT Tabel 24, lalu dianalisis dengan metode tepat [ISI: misalnya deskriptif, kesenjangan, importance-performance] sebagai dasar keputusan.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut pengukuran kepuasan mencakup empat aspek (instrumen sahih-andal-mudah, berkala dengan data terekam komprehensif, analisis metode tepat untuk keputusan, hasil dan umpan balik ditindaklanjuti berkala dan tersistem) dengan minimal 80% menjawab puas. Posisi UNITA: [ISI: persen per tahun] sehingga [ISI: memenuhi/belum], dengan praktik lengkap, terdokumentasi, berkelanjutan, dan sahih pada laporan hasil survei. Survei ini memakai rekaman butir 26, menghimpun kepuasan layanan butir 32B (Tabel 23) dan kanal aduan butir 25, serta menjadi bukti WBBM dan GUG butir 28A.\nHasil dianalisis per kelompok dan dibahas RTM pada [ISI: tahun], umpan balik ditindaklanjuti [ISI: contoh per aspek], dan tren kepuasan bergerak dari [ISI: TS-2] menjadi [ISI: TS]. Kendala response rate kelompok tertentu dan jeda survei-tindak lanjut diatasi melalui [ISI: strategi respons, matriks tindak lanjut berwaktu, target kepuasan]. Dengan demikian, pengukuran kepuasan pemangku kepentingan UNITA memenuhi empat aspek secara konsisten dengan hasil minimal 80% puas dan ditindaklanjuti tersistem, sehingga butir ini memenuhi deskriptor Unggul."
+   "kerangka": "Kepuasan pemangku kepentingan internal dan eksternal atas tata pamong menjadi sasaran luaran kriteria Akuntabilitas. Pengukurannya diatur melalui [ISI: nomor dan tahun SK/SOP] dengan instrumen yang dikembangkan [ISI: unit/proses] dan diuji agar sahih, andal, dan mudah digunakan: validitas [ISI: metode/hasil], reliabilitas Cronbach Alpha [ISI: nilai], serta skala dan definisi kepuasan [ISI: ringkas]. Survei dan umpan baliknya disosialisasikan melalui [ISI: bentuk dan waktu].\nSelama tiga tahun terakhir survei dilaksanakan berkala: pada TS-2, TS-1, dan TS pada [ISI: waktu per tahun] terhadap mahasiswa, dosen, tendik, lulusan, pengguna lulusan, dan mitra dengan responden per kelompok [ISI: rincian]. Data terekam komprehensif pada [ISI: basis data] dan disajikan pada LKPT Tabel 24, lalu dianalisis dengan metode tepat [ISI: misalnya deskriptif, kesenjangan, importance-performance] sebagai dasar keputusan.\nCapaian tersebut memenuhi deskriptor Unggul butir ini yang menuntut pengukuran kepuasan mencakup empat aspek (instrumen sahih-andal-mudah, berkala dengan data terekam komprehensif, analisis metode tepat untuk keputusan, hasil dan umpan balik ditindaklanjuti berkala dan tersistem) dengan minimal 80% menjawab puas. Posisi UNITA: [ISI: persen per tahun] sehingga [ISI: memenuhi/belum], dengan praktik lengkap, terdokumentasi, berkelanjutan, dan sahih pada laporan hasil survei. Survei ini memakai rekaman butir 26, menghimpun kepuasan layanan butir 32B dan kanal aduan butir 25, serta menjadi bukti WBBM dan GUG butir 28A.\nHasil dianalisis per kelompok dan dibahas RTM pada [ISI: tahun], umpan balik ditindaklanjuti [ISI: contoh per aspek], dan tren kepuasan bergerak dari [ISI: TS-2] menjadi [ISI: TS]. Kendala response rate kelompok tertentu dan jeda survei-tindak lanjut diatasi melalui [ISI: strategi respons, matriks tindak lanjut berwaktu, target kepuasan]. Dengan demikian, pengukuran kepuasan pemangku kepentingan UNITA memenuhi empat aspek secara konsisten dengan hasil minimal 80% puas dan ditindaklanjuti tersistem, sehingga butir ini memenuhi deskriptor Unggul."
   },
   {
    "kode": "35",
@@ -1823,13 +1823,31 @@
    "Prodi baru yang beroperasi lebih dari 2 tahun tanpa status akreditasi dicatat tidak terakreditasi. Akreditasi/sertifikasi internasional dihitung bila sudah divalidasi kementerian."
   ],
   [
+   "L25",
+   "Tabel 2",
+   "Sertifikasi eksternal",
+   "4",
+   "Isian PT",
+   "Lembaga, jenis sertifikasi, lingkup (PT/Fakultas/Unit), tingkat (nasional/internasional), masa berlaku.",
+   "Sertifikasi eksternal di luar sertifikat akreditasi dari BAN-PT dan LAM, dalam lingkup PT/Fakultas/Unit."
+  ],
+  [
+   "L26",
+   "Tabel 3",
+   "Akreditasi internasional program studi",
+   "4",
+   "Isian PT",
+   "Lembaga akreditasi internasional, program studi, status/peringkat, masa berlaku, keterangan.",
+   "Program studi terakreditasi/tersertifikasi internasional dicatat jika telah divalidasi kementerian."
+  ],
+  [
    "L02",
    "II-1.A.1",
    "Rasio dosen terhadap mahasiswa",
    "6C",
    "PD Dikti",
    "Kode dan nama prodi, jumlah dosen tetap, jumlah mahasiswa (reguler dan transfer) pada TS, rasio dosen terhadap mahasiswa.",
-   "Dosen tetap: penuh waktu, beban kerja ≥ 12 sks, memiliki jabatan akademik. Rasio dihitung pada program utama (Sarjana). Ambang Unggul: rasio mahasiswa/dosen tetap di antara 15 dan 40."
+   "Dosen tetap: penuh waktu, beban kerja ≥ 12 sks, memiliki jabatan akademik. Mahasiswa (reguler dan transfer) terdaftar di PD Dikti selama masa tempuh kurikulum. Rasio dihitung pada program utama (Sarjana), di luar prodi PJJ. Ambang Unggul: rasio mahasiswa/dosen tetap di antara 15 dan 40."
   ],
   [
    "L03",
@@ -1850,22 +1868,22 @@
    "Dosen tidak tetap: beban kerja kurang dari 12 sks. Ambang Unggul: PDTT di bawah 40%."
   ],
   [
+   "L06",
+   "II-1.A.3",
+   "Jabatan akademik guru besar prodi doktor",
+   "7C",
+   "PD Dikti",
+   "Nama dosen, jabatan akademik, program studi doktor, bidang keahlian, jumlah DPR tiap prodi, jumlah Guru Besar setiap prodi, persentase Guru Besar = (7)/(6) × 100%.",
+   "Satu baris per dosen. Diisi bila perguruan tinggi menyelenggarakan program doktor."
+  ],
+  [
    "L05",
    "Tabel 23",
    "Beban belajar di luar program studi",
    "10B",
    "Isian PT",
-   "Nama prodi, jumlah lulusan TS, jumlah mahasiswa yang memenuhi beban belajar di luar prodi minimal 10 sks, persentase, rata-rata.",
-   "Berdasarkan transkrip. Ambang Unggul: lebih dari 10% mahasiswa."
-  ],
-  [
-   "L06",
-   "II-1.A.3",
-   "Guru besar program studi doktor",
-   "7C",
-   "PD Dikti",
-   "Kode dan nama prodi jenjang doktor, jumlah dosen dengan jabatan Guru Besar, jabatan selain Guru Besar, jumlah, persentase Guru Besar.",
-   "Diisi bila perguruan tinggi menyelenggarakan program doktor."
+   "Nama prodi, jumlah mahasiswa aktif saat TS, jumlah mahasiswa memenuhi syarat, jumlah mahasiswa aktif yang telah memenuhi beban belajar di luar prodi, persentase = (5)/(4) × 100%; total dan rata-rata.",
+   "Sarjana/Sarjana Terapan dan Diploma Tiga minimal 10 sks; Diploma Dua dan Diploma Satu minimal 5 sks. Syarat mahasiswa ditetapkan perguruan tinggi. Jumlah mahasiswa aktif diambil dari Tabel II-1.A.1. Lampirkan bukti konversi sks, buku pedoman konversi, dan kurikulum prodi. Ambang Unggul: lebih dari 10%."
   ],
   [
    "L07",
@@ -1896,7 +1914,7 @@
   ],
   [
    "L10",
-   "II-1.C.5",
+   "II-1.C.2",
    "Kelulusan tepat masa tempuh · Diploma Tiga",
    "12A",
    "PD Dikti",
@@ -1910,25 +1928,25 @@
    "12A",
    "PD Dikti",
    "Jumlah mahasiswa per angkatan masuk TS-7 s.d. TS pada awal TS-7 s.d. akhir TS, jumlah lulusan s.d. akhir TS.",
-   "Huruf a1, b1, c1 harus tetap tercantum. Prodi yang menerima mahasiswa sebelum 2023/2024 memakai masa tempuh sampai TS-6. Ambang Unggul: PK2MTK lebih dari 60%."
+   "Tidak termasuk mahasiswa transfer. Baris TS-7 khusus prodi yang mulai menerima mahasiswa pada 2023/2024; prodi yang menerima mahasiswa sebelumnya memakai masa tempuh sampai TS-6. Huruf penanda harus tetap tercantum — pada tabel panduan tertulis a1, b2, c2 (baris TS-6), sedangkan catatannya menyebut a1, b1, c1. Ambang Unggul: PK2MTK lebih dari 60%."
   ],
   [
    "L12",
-   "II-1.C.6",
-   "Kelulusan ≤ 2× masa tempuh · Diploma",
+   "II-1.C.3",
+   "Kelulusan ≤ 2× masa tempuh · Diploma Tiga",
    "12A",
    "PD Dikti",
-   "D3: angkatan TS-5 s.d. TS; D2: TS-3 s.d. TS; D1: TS-1 s.d. TS; jumlah lulusan s.d. akhir TS.",
-   "Diisi bila ada program diploma."
+   "Jumlah mahasiswa per angkatan masuk TS-5 s.d. TS pada awal TS-5 s.d. akhir TS, jumlah lulusan s.d. akhir TS.",
+   "Diisi bila ada program D3. Baris TS-5 khusus prodi yang mulai menerima mahasiswa pada 2023/2024; prodi yang menerima mahasiswa sebelumnya memakai masa tempuh sampai TS-4."
   ],
   [
-   "L13",
-   "II-1.D.4",
-   "Pengakuan kompetensi lulusan",
+   "L18",
+   "II-1.D.4 a–c",
+   "Daya saing lulusan sesuai diferensiasi misi",
    "14A",
    "Isian PT",
-   "Bukti pengakuan kompetensi lulusan oleh pemerintah, masyarakat, DUDIK pada bidang pendidikan, penelitian, atau PkM sesuai fokus diferensiasi misi.",
-   "Ambang Unggul: minimal tiga dari empat aspek sesuai fokus misi."
+   "Pilih salah satu: bidang pendidikan, penelitian, atau PkM. Bentuk pengakuan kompetensi lulusan sesuai Renstra (lokal/nasional/internasional), target, capaian TS-2, TS-1, TS, bukti capaian.",
+   "Tiga tahun terakhir. Sertakan bukti sahih pengakuan oleh pemerintah, masyarakat, dan DUDIK. Ambang Unggul: minimal tiga dari empat aspek sesuai fokus misi."
   ],
   [
    "L14",
@@ -1952,43 +1970,63 @@
    "L16",
    "II-1.D.2",
    "Prestasi mahasiswa",
-   "15B",
+   "15A",
    "Isian PT",
    "Nama kegiatan, waktu penyelenggaraan, tingkat (provinsi/wilayah, nasional, internasional), prestasi yang dicapai (peringkat 1, 2, 3); NA1, NB1, NC1.",
-   "Lima tahun terakhir. Beri tanda pada kolom tingkat yang sesuai."
+   "Tiga tahun terakhir. Beri tanda √ pada kolom tingkat yang sesuai — NA1, NB1, NC1 dihitung otomatis dari jumlah tanda.",
+   "15B"
   ],
   [
    "L17",
    "II-1.D.3",
-   "Waktu tunggu lulusan",
+   "Keterserapan lulusan",
    "15A",
    "Isian PT",
-   "Rata-rata masa tunggu lulusan (bulan) TS-3, TS-2, TS-1 untuk tiap program pendidikan.",
-   "Lulusan yang terserap kerja, melanjutkan studi, atau berwirausaha ≤ 1 tahun, program utama."
+   "Per program pendidikan: jumlah lulusan TS-3 s.d. TS-1, jumlah responden, jumlah lulusan terserap (A, B, C), total, persentase = (6)/(3) × 100%; persentase responden = (4)/(3) × 100%.",
+   "A = mendapat pekerjaan, B = melanjutkan studi, C = berwirausaha; ≤ 1 tahun setelah lulus, pada program utama. Responden minimal 50% dari total lulusan 3 tahun terakhir. Sumber: tracer study tahunan dengan data sahih terperinci. Ambang Unggul: PLLK lebih dari 20%.",
+   "15C"
   ],
   [
-   "L18",
-   "II-1.D.4 a–c",
-   "Daya saing lulusan sesuai diferensiasi misi",
-   "14A",
-   "Isian PT",
-   "Pilih salah satu: bidang pendidikan, penelitian, atau PkM. Bentuk pengakuan kompetensi lulusan sesuai Renstra (lokal/nasional/internasional), target, capaian, bukti capaian.",
-   "Tiga tahun terakhir."
+   "L27",
+   "II-2.C.1",
+   "Produktivitas penelitian dosen tetap",
+   "18A",
+   "PD Dikti",
+   "Jumlah judul penelitian TS-2, TS-1, TS menurut sumber pembiayaan: lembaga dalam negeri (di luar PT), lembaga luar negeri, perguruan tinggi atau mandiri; jumlah.",
+   "Penelitian dosen tetap dalam 3 tahun saat TS."
   ],
   [
    "L19",
    "II-2.C.2",
    "Luaran penelitian dosen tetap",
-   "18C",
+   "18B, 18C",
    "PD Dikti",
-   "Jumlah judul TS-2, TS-1, TS untuk jurnal nasional tidak terakreditasi, nasional terakreditasi, internasional, internasional bereputasi, seminar wilayah/nasional/internasional, media massa nasional/internasional.",
-   "RLP = jumlah luaran / NDT × 100. Ambang Unggul: RLP ≥ 100%."
+   "Jumlah judul TS-2, TS-1, TS untuk jurnal nasional tidak terakreditasi, nasional terakreditasi, internasional, internasional bereputasi, seminar wilayah/nasional/internasional, media massa wilayah/nasional/internasional.",
+   "RLP = (NA2 + NA3 + NA4 + NB2 + NB3 + NC2 + NC3 + ND) / NDT × 100. ND (buku ber-ISBN) tidak ada di tabel panduan — catat di kolom Catatan. Ambang Unggul: RLP ≥ 100%."
+  ],
+  [
+   "L28",
+   "II-2.D.1",
+   "Artikel karya ilmiah dosen tetap yang disitasi",
+   "19",
+   "PD Dikti",
+   "Nama dosen tetap, judul artikel yang disitasi (jurnal, volume, tahun, nomor, halaman), jumlah artikel yang mensitasi.",
+   "Artikel yang disitasi dalam 3 (tiga) tahun terakhir."
+  ],
+  [
+   "L29",
+   "II-3.C.1",
+   "Produktivitas PkM dosen tetap",
+   "22A",
+   "PD Dikti",
+   "Jumlah judul PkM TS-2, TS-1, TS menurut sumber pembiayaan: lembaga dalam negeri (di luar PT), lembaga luar negeri, perguruan tinggi atau mandiri; jumlah.",
+   "PkM dosen tetap dalam 3 tahun saat TS."
   ],
   [
    "L20",
    "Tabel 21",
    "Rekognisi dosen tetap",
-   "23B",
+   "23A, 23B",
    "Isian PT",
    "Nama dosen, bidang keahlian, rekognisi dan bukti pendukung, tingkat (wilayah, nasional, internasional), tahun.",
    "Bentuk: staf ahli/narasumber, visiting lecturer/scholar, invited speaker, editor atau mitra bestari. TS-2 s.d. TS."
@@ -1996,20 +2034,12 @@
   [
    "L21",
    "Tabel 22",
-   "Karya dosen tetap terekognisi/diterapkan masyarakat (hasil penelitian)",
-   "23B",
+   "Karya dosen tetap yang terekognisi/diterapkan masyarakat",
+   "19, 22B, 23A, 23B",
    "Isian PT",
-   "Jumlah TS-2, TS-1, TS untuk paten, paten sederhana, merek, indikasi geografis, desain industri, desain tata letak sirkuit, rahasia dagang, perlindungan varietas tanaman, hak cipta.",
-   "Karya yang terekognisi atau diterapkan masyarakat dalam 3 tahun terakhir."
-  ],
-  [
-   "L22",
-   "Tabel 22",
-   "Karya dosen tetap terekognisi/diterapkan masyarakat (hasil PkM)",
-   "23B",
-   "Isian PT",
-   "Jumlah TS-2, TS-1, TS untuk jenis HKI yang sama dengan Tabel 22, dari luaran PkM.",
-   "Ambang Unggul: gabungan RRD + RHKI ≥ 100%."
+   "Jumlah TS-2, TS-1, TS untuk paten, paten sederhana, merek, indikasi geografis, desain industri, desain tata letak sirkuit, rahasia dagang, perlindungan varietas tanaman, hak cipta, dan jenis lainnya.",
+   "Satu tabel gabungan untuk hasil penelitian dan PkM, 3 tahun terakhir. Baris kosong dipakai untuk jenis lain (mis. teknologi tepat guna, produk, karya seni, rekayasa sosial) — tulis sendiri namanya. Ambang Unggul: gabungan RRD + RHKI ≥ 100%.",
+   "19, 22B, 23B"
   ],
   [
    "L23",
@@ -2018,7 +2048,8 @@
    "34",
    "Isian PT",
    "Per stakeholder (mahasiswa, dosen, tendik, mitra, lulusan, pengguna lulusan, lainnya): instrumen ada/tidak, jumlah responden TS-2 s.d. TS, persentase keterwakilan, persentase SB/B/C/KB, tindak lanjut.",
-   "Survei memakai instrumen sahih, berkala, dianalisis, dan ditindaklanjuti. Ambang Unggul: minimal 80% pemangku kepentingan puas."
+   "Survei memakai instrumen sahih, berkala, dianalisis, dan ditindaklanjuti. Ambang Unggul: minimal 80% pemangku kepentingan puas.",
+   "38"
   ],
   [
    "L24",
@@ -2171,11 +2202,23 @@
    ],
    "footer": {
     "label": "Jumlah",
-    "labelSpan": 14,
+    "labelSpan": 2,
     "cells": {
      "jumlah": "NPS ="
     },
     "calc": {
+     "s3": "sum",
+     "s2": "sum",
+     "s1": "sum",
+     "sp2": "sum",
+     "sp1": "sum",
+     "prof": "sum",
+     "s3t": "sum",
+     "s2t": "sum",
+     "d4": "sum",
+     "d3": "sum",
+     "d2": "sum",
+     "d1": "sum",
      "jumlah": "sum"
     }
    }
@@ -2304,6 +2347,7 @@
   },
   "L05": {
    "mode": "dynamic",
+   "versi": "19/2026",
    "minRows": 3,
    "columns": [
     {
@@ -2312,70 +2356,87 @@
      "w": 170
     },
     {
-     "key": "lulusan",
-     "label": "Jumlah Lulusan",
+     "key": "aktif_ts",
+     "label": "Jumlah Mahasiswa Aktif saat TS",
      "num": true,
-     "w": 100
+     "w": 120
     },
     {
-     "key": "aktif",
-     "label": "Jumlah Mahasiswa Aktif yang memenuhi beban belajar diluar Prodi minimal 10 sks",
+     "key": "syarat",
+     "label": "Jumlah Mahasiswa memenuhi syarat",
      "num": true,
-     "w": 190
+     "w": 120
+    },
+    {
+     "key": "penuhi",
+     "label": "Jumlah Mahasiswa Aktif yang telah memenuhi beban belajar diluar Prodi",
+     "num": true,
+     "w": 170
     },
     {
      "key": "pct",
-     "label": "Persentase",
+     "label": "Persentase beban belajar luar Prodi (6) = (5)/(4)*100%",
      "num": true,
-     "w": 108
+     "w": 140
     }
    ],
    "footer": {
-    "label": "Rata-rata",
-    "labelSpan": 4,
-    "cells": {},
+    "label": "",
+    "labelSpan": 2,
+    "cells": {
+     "aktif_ts": "Total",
+     "syarat": "Total",
+     "penuhi": "Rata-rata"
+    },
     "calc": {
+     "aktif_ts": "sum",
+     "syarat": "sum",
      "pct": "avg"
     }
    }
   },
   "L06": {
    "mode": "dynamic",
+   "versi": "19/2026",
    "minRows": 3,
    "columns": [
     {
-     "key": "kode",
-     "label": "Kode Program Studi",
-     "w": 105
+     "key": "nama",
+     "label": "Nama Dosen",
+     "w": 170
     },
     {
-     "key": "nama",
-     "label": "Nama Program Studi jenjang Doktor",
-     "w": 175
+     "key": "jabatan",
+     "label": "Jabatan Akademik",
+     "w": 120
+    },
+    {
+     "key": "prodi",
+     "label": "Program Studi Doktor",
+     "w": 150
+    },
+    {
+     "key": "bidang",
+     "label": "Bidang Keahlian",
+     "w": 140
+    },
+    {
+     "key": "dpr",
+     "label": "Jumlah DPR Tiap Prodi",
+     "num": true,
+     "w": 90
     },
     {
      "key": "gb",
-     "label": "Jabatan Akademik Guru Besar",
+     "label": "Jumlah Guru Besar setiap Prodi",
      "num": true,
-     "w": 118
-    },
-    {
-     "key": "lgb",
-     "label": "Jabatan Akademik Selain Guru Besar",
-     "num": true,
-     "w": 128
-    },
-    {
-     "key": "jumlah",
-     "label": "Jumlah",
-     "num": true,
-     "w": 82
+     "w": 100
     },
     {
      "key": "pct",
-     "label": "Persentase Guru Besar",
+     "label": "Persentase Guru Besar = (7)/(6) x 100%",
      "num": true,
-     "w": 112
+     "w": 120
     }
    ]
   },
@@ -2401,28 +2462,28 @@
     {
      "key": "gb",
      "label": "Guru Besar",
-     "group": "Jabatan Akademik",
+     "group": "Jumlah Jabatan Akademik",
      "num": true,
      "w": 76
     },
     {
      "key": "lk",
      "label": "Lektor Kepala",
-     "group": "Jabatan Akademik",
+     "group": "Jumlah Jabatan Akademik",
      "num": true,
      "w": 84
     },
     {
      "key": "lek",
      "label": "Lektor",
-     "group": "Jabatan Akademik",
+     "group": "Jumlah Jabatan Akademik",
      "num": true,
      "w": 68
     },
     {
      "key": "aa",
      "label": "Asisten Ahli",
-     "group": "Jabatan Akademik",
+     "group": "Jumlah Jabatan Akademik",
      "num": true,
      "w": 82
     },
@@ -2440,12 +2501,17 @@
     }
    ],
    "footer": {
-    "label": "Jumlah",
+    "label": "Total Dosen Tetap dengan Jabatan Akademik",
     "labelSpan": 4,
     "cells": {
      "jumlah": "NDT ="
     },
     "calc": {
+     "gb": "sum",
+     "lk": "sum",
+     "lek": "sum",
+     "aa": "sum",
+     "tp": "sum",
      "jumlah": "sum"
     }
    }
@@ -2592,7 +2658,8 @@
      "key": "akhir",
      "label": "Akhir TS",
      "num": true,
-     "w": 76
+     "w": 76,
+     "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)"
     },
     {
      "key": "lulus",
@@ -2617,7 +2684,8 @@
      "col": "lulus",
      "tag": "f1 ="
     }
-   ]
+   ],
+   "noKolom": false
   },
   "L10": {
    "mode": "fixed",
@@ -2637,8 +2705,7 @@
      "disable": [
       "a_ts4",
       "a_ts3",
-      "a_ts2",
-      "lulus"
+      "a_ts2"
      ]
     },
     {
@@ -2648,8 +2715,7 @@
       "a_ts4",
       "a_ts3",
       "a_ts2",
-      "a_ts1",
-      "lulus"
+      "a_ts1"
      ]
     }
    ],
@@ -2686,7 +2752,8 @@
      "key": "akhir",
      "label": "Akhir TS",
      "num": true,
-     "w": 76
+     "w": 76,
+     "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)"
     },
     {
      "key": "lulus",
@@ -2711,7 +2778,8 @@
      "col": "lulus",
      "tag": "f2 ="
     }
-   ]
+   ],
+   "noKolom": false
   },
   "L11": {
    "mode": "fixed",
@@ -2723,10 +2791,7 @@
     },
     {
      "key": "ts6",
-     "label": "TS-6",
-     "disable": [
-      "a_ts7"
-     ]
+     "label": "TS-6"
     },
     {
      "key": "ts5",
@@ -2849,7 +2914,8 @@
      "key": "akhir",
      "label": "Akhir TS",
      "num": true,
-     "w": 76
+     "w": 76,
+     "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)"
     },
     {
      "key": "lulus",
@@ -2860,21 +2926,22 @@
    ],
    "cellTags": [
     {
-     "row": "ts7",
+     "row": "ts6",
      "col": "a_ts7",
      "tag": "a1 ="
     },
     {
-     "row": "ts7",
+     "row": "ts6",
      "col": "akhir",
-     "tag": "b1 ="
+     "tag": "b2 ="
     },
     {
-     "row": "ts7",
+     "row": "ts6",
      "col": "lulus",
-     "tag": "c1 ="
+     "tag": "c2 ="
     }
-   ]
+   ],
+   "noKolom": false
   },
   "L12": {
    "mode": "fixed",
@@ -2972,7 +3039,8 @@
      "key": "akhir",
      "label": "Akhir TS",
      "num": true,
-     "w": 76
+     "w": 76,
+     "group": "Jumlah Mahasiswa per Angkatan pada Tahun*)"
     },
     {
      "key": "lulus",
@@ -2997,31 +3065,8 @@
      "col": "lulus",
      "tag": "a2 ="
     }
-   ]
-  },
-  "L13": {
-   "mode": "dynamic",
-   "minRows": 2,
-   "columns": [
-    {
-     "key": "pendidikan",
-     "label": "Pendidikan",
-     "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
-     "w": 200
-    },
-    {
-     "key": "penelitian",
-     "label": "Penelitian",
-     "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
-     "w": 200
-    },
-    {
-     "key": "pkm",
-     "label": "Pengabdian kepada Masyarakat",
-     "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
-     "w": 200
-    }
-   ]
+   ],
+   "noKolom": false
   },
   "L14": {
    "mode": "fixed",
@@ -3196,28 +3241,17 @@
      "intl": "NC1 ="
     },
     "calc": {
-     "prov": "sum",
-     "nas": "sum",
-     "intl": "sum"
+     "prov": "centang",
+     "nas": "centang",
+     "intl": "centang"
     }
    }
   },
   "L17": {
    "mode": "fixed",
+   "versi": "19/2026",
    "firstCol": "Program Pendidikan",
    "rows": [
-    {
-     "key": "dok",
-     "label": "Doktor/ Doktor Terapan/ Subspesialis"
-    },
-    {
-     "key": "mgt",
-     "label": "Magister/ Magister Terapan/ Spesialis"
-    },
-    {
-     "key": "prof",
-     "label": "Profesi"
-    },
     {
      "key": "sarjana",
      "label": "Sarjana/ Sarjana Terapan"
@@ -3225,43 +3259,79 @@
     {
      "key": "d3",
      "label": "Diploma Tiga"
-    },
-    {
-     "key": "d2",
-     "label": "Diploma Dua"
-    },
-    {
-     "key": "d1",
-     "label": "Diploma Satu"
     }
    ],
    "columns": [
     {
-     "key": "ts3",
-     "label": "TS-3",
-     "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+     "key": "lulusan",
+     "label": "Jumlah Lulusan TS-3 sd TS-1",
      "num": true,
-     "w": 76
+     "w": 110
     },
     {
-     "key": "ts2",
-     "label": "TS-2",
-     "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+     "key": "resp",
+     "label": "Jumlah Responden",
      "num": true,
-     "w": 76
+     "w": 100
     },
     {
-     "key": "ts1",
-     "label": "TS-1",
-     "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+     "key": "a",
+     "label": "A",
+     "group": "Jumlah Lulusan Terserap TS-3 sd TS-1",
      "num": true,
-     "w": 76
+     "w": 60,
+     "no": "(5)"
+    },
+    {
+     "key": "b",
+     "label": "B",
+     "group": "Jumlah Lulusan Terserap TS-3 sd TS-1",
+     "num": true,
+     "w": 60,
+     "no": ""
+    },
+    {
+     "key": "c",
+     "label": "C",
+     "group": "Jumlah Lulusan Terserap TS-3 sd TS-1",
+     "num": true,
+     "w": 60,
+     "no": ""
+    },
+    {
+     "key": "total",
+     "label": "Total (A+B+C)",
+     "num": true,
+     "w": 84,
+     "no": "(6)"
+    },
+    {
+     "key": "pct",
+     "label": "Persentase Lulusan Terserap (%) (7) = (6)/(3)*100%",
+     "num": true,
+     "w": 140,
+     "no": "(7)"
     }
-   ]
+   ],
+   "footer": {
+    "label": "Persentase responden = (4)/(3) *100%",
+    "labelSpan": 3,
+    "cells": {},
+    "calc": {
+     "resp": {
+      "rasio": [
+       "resp",
+       "lulusan"
+      ]
+     }
+    }
+   }
   },
   "L18": {
    "mode": "dynamic",
+   "versi": "19/2026",
    "minRows": 3,
+   "tanpaNomor": true,
    "picker": {
     "key": "bidang",
     "label": "Pilihan Diferensiasi Misi (lengkapi salah satu)",
@@ -3283,9 +3353,25 @@
      "w": 140
     },
     {
-     "key": "capaian",
-     "label": "Capaian",
-     "w": 140
+     "key": "ts2",
+     "label": "TS-2",
+     "group": "Capaian",
+     "num": true,
+     "w": 90
+    },
+    {
+     "key": "ts1",
+     "label": "TS-1",
+     "group": "Capaian",
+     "num": true,
+     "w": 90
+    },
+    {
+     "key": "ts",
+     "label": "TS",
+     "group": "Capaian",
+     "num": true,
+     "w": 90
     },
     {
      "key": "bukti",
@@ -3335,14 +3421,19 @@
      "tag": "NB3 ="
     },
     {
-     "key": "nc1",
-     "label": "Tulisan di media massa nasional",
+     "key": "nc_wil",
+     "label": "Tulisan di media massa wilayah (PT Vokasi: pagelaran/pameran/presentasi dalam forum di tingkat wilayah)",
      "tag": "NC1 ="
     },
     {
-     "key": "nc2",
-     "label": "Tulisan di media massa internasional",
+     "key": "nc_nas",
+     "label": "Tulisan di media massa nasional (PT Vokasi: pagelaran/pameran/presentasi dalam forum di tingkat nasional)",
      "tag": "NC2 ="
+    },
+    {
+     "key": "nc_intl",
+     "label": "Tulisan di media massa internasional (PT Vokasi: pagelaran/pameran/presentasi dalam forum di tingkat internasional)",
+     "tag": "NC3 ="
     }
    ],
    "columns": [
@@ -3377,8 +3468,15 @@
    "footer": {
     "label": "Jumlah",
     "labelSpan": 2,
-    "cells": {}
-   }
+    "cells": {},
+    "calc": {
+     "ts2": "sum",
+     "ts1": "sum",
+     "ts": "sum",
+     "jumlah": "sum"
+    }
+   },
+   "versi": "19/2026"
   },
   "L20": {
    "mode": "dynamic",
@@ -3473,6 +3571,26 @@
      "key": "hc",
      "label": "Hak Cipta",
      "tag": "NHC ="
+    },
+    {
+     "key": "lain1",
+     "label": "",
+     "isian": true
+    },
+    {
+     "key": "lain2",
+     "label": "",
+     "isian": true
+    },
+    {
+     "key": "lain3",
+     "label": "",
+     "isian": true
+    },
+    {
+     "key": "lain4",
+     "label": "",
+     "isian": true
     }
    ],
    "columns": [
@@ -3503,88 +3621,18 @@
      "num": true,
      "w": 96
     }
-   ]
-  },
-  "L22": {
-   "mode": "fixed",
-   "firstCol": "Nama Produk/Jasa",
-   "tagCol": "jumlah",
-   "rows": [
-    {
-     "key": "paten",
-     "label": "Paten",
-     "tag": "NPT ="
-    },
-    {
-     "key": "paten_s",
-     "label": "Paten Sederhana",
-     "tag": "NPS ="
-    },
-    {
-     "key": "merek",
-     "label": "Merek",
-     "tag": "NMR ="
-    },
-    {
-     "key": "ig",
-     "label": "Indikasi Geografis",
-     "tag": "NIG ="
-    },
-    {
-     "key": "di",
-     "label": "Desain Industri",
-     "tag": "NDI ="
-    },
-    {
-     "key": "dtls",
-     "label": "Desain Tata Letak Sirkuit",
-     "tag": "NDS ="
-    },
-    {
-     "key": "rd",
-     "label": "Rahasia Dagang",
-     "tag": "NRD ="
-    },
-    {
-     "key": "pvt",
-     "label": "Perlindungan Varietas Tanaman",
-     "tag": "NVT ="
-    },
-    {
-     "key": "hc",
-     "label": "Hak Cipta",
-     "tag": "NHC ="
-    }
    ],
-   "columns": [
-    {
-     "key": "ts2",
-     "label": "TS-2",
-     "group": "Jumlah Produk/Jasa",
-     "num": true,
-     "w": 66
-    },
-    {
-     "key": "ts1",
-     "label": "TS-1",
-     "group": "Jumlah Produk/Jasa",
-     "num": true,
-     "w": 66
-    },
-    {
-     "key": "ts",
-     "label": "TS",
-     "group": "Jumlah Produk/Jasa",
-     "num": true,
-     "w": 66
-    },
-    {
-     "key": "jumlah",
-     "label": "Jumlah",
-     "num": true,
-     "w": 96
+   "footer": {
+    "label": "Jumlah",
+    "labelSpan": 2,
+    "cells": {},
+    "calc": {
+     "ts2": "sum",
+     "ts1": "sum",
+     "ts": "sum",
+     "jumlah": "sum"
     }
-   ]
+   }
   },
   "L23": {
    "mode": "fixed",
@@ -3679,33 +3727,38 @@
      "label": "SB",
      "group": "Persentase yang menjawab layanan (SB=sangat baik, B=baik, C=cukup, KB=kurang baik)",
      "num": true,
-     "w": 56
+     "w": 56,
+     "no": ""
     },
     {
      "key": "b",
      "label": "B",
      "group": "Persentase yang menjawab layanan (SB=sangat baik, B=baik, C=cukup, KB=kurang baik)",
      "num": true,
-     "w": 56
+     "w": 56,
+     "no": ""
     },
     {
      "key": "c",
      "label": "C",
      "group": "Persentase yang menjawab layanan (SB=sangat baik, B=baik, C=cukup, KB=kurang baik)",
      "num": true,
-     "w": 56
+     "w": 56,
+     "no": ""
     },
     {
      "key": "kb",
      "label": "KB",
      "group": "Persentase yang menjawab layanan (SB=sangat baik, B=baik, C=cukup, KB=kurang baik)",
      "num": true,
-     "w": 56
+     "w": 56,
+     "no": ""
     },
     {
      "key": "tl",
      "label": "Tindak Lanjut Hasil Pengukuran Kepuasan",
-     "w": 152
+     "w": 152,
+     "no": "(11)"
     }
    ]
   },
@@ -3732,6 +3785,184 @@
      "key": "ket",
      "label": "Keterangan",
      "w": 180
+    }
+   ]
+  },
+  "L25": {
+   "mode": "dynamic",
+   "minRows": 3,
+   "columns": [
+    {
+     "key": "lembaga",
+     "label": "Lembaga",
+     "w": 170
+    },
+    {
+     "key": "jenis",
+     "label": "Jenis Sertifikasi",
+     "w": 160
+    },
+    {
+     "key": "lingkup",
+     "label": "Lingkup (PT/Fakultas/Unit)",
+     "w": 140
+    },
+    {
+     "key": "tingkat",
+     "label": "Tingkat (Nas/Intl)",
+     "w": 110
+    },
+    {
+     "key": "masa",
+     "label": "Masa Berlaku",
+     "w": 120
+    }
+   ]
+  },
+  "L26": {
+   "mode": "dynamic",
+   "minRows": 3,
+   "columns": [
+    {
+     "key": "lembaga",
+     "label": "Lembaga Akreditasi Internasional",
+     "w": 180
+    },
+    {
+     "key": "prodi",
+     "label": "Program Studi",
+     "w": 160
+    },
+    {
+     "key": "status",
+     "label": "Status/ Peringkat",
+     "w": 120
+    },
+    {
+     "key": "masa",
+     "label": "Masa Berlaku",
+     "w": 120
+    },
+    {
+     "key": "ket",
+     "label": "Keterangan",
+     "w": 160
+    }
+   ]
+  },
+  "L27": {
+   "mode": "fixed",
+   "firstCol": "Sumber Pembiayaan",
+   "rows": [
+    {
+     "key": "dn",
+     "label": "Lembaga dalam negeri (diluar PT)"
+    },
+    {
+     "key": "ln",
+     "label": "Lembaga luar negeri"
+    },
+    {
+     "key": "pt",
+     "label": "Perguruan tinggi atau mandiri"
+    }
+   ],
+   "columns": [
+    {
+     "key": "ts2",
+     "label": "TS-2",
+     "group": "Jumlah Judul Penelitian",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "ts1",
+     "label": "TS-1",
+     "group": "Jumlah Judul Penelitian",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "ts",
+     "label": "TS",
+     "group": "Jumlah Judul Penelitian",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "jumlah",
+     "label": "Jumlah",
+     "num": true,
+     "w": 84
+    }
+   ]
+  },
+  "L28": {
+   "mode": "dynamic",
+   "minRows": 3,
+   "columns": [
+    {
+     "key": "nama",
+     "label": "Nama Dosen Tetap",
+     "w": 170
+    },
+    {
+     "key": "judul",
+     "label": "Judul Artikel yang Disitasi (Jurnal, Volume, Tahun, Nomor, Halaman)",
+     "w": 330
+    },
+    {
+     "key": "sitasi",
+     "label": "Jumlah Artikel yang Mensitasi",
+     "num": true,
+     "w": 118
+    }
+   ]
+  },
+  "L29": {
+   "mode": "fixed",
+   "firstCol": "Sumber Pembiayaan",
+   "rows": [
+    {
+     "key": "dn",
+     "label": "Lembaga dalam negeri (diluar PT)"
+    },
+    {
+     "key": "ln",
+     "label": "Lembaga luar negeri"
+    },
+    {
+     "key": "pt",
+     "label": "Perguruan tinggi atau mandiri"
+    }
+   ],
+   "columns": [
+    {
+     "key": "ts2",
+     "label": "TS-2",
+     "group": "Jumlah Judul PkM",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "ts1",
+     "label": "TS-1",
+     "group": "Jumlah Judul PkM",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "ts",
+     "label": "TS",
+     "group": "Jumlah Judul PkM",
+     "num": true,
+     "w": 66
+    },
+    {
+     "key": "jumlah",
+     "label": "Jumlah",
+     "num": true,
+     "w": 84
     }
    ]
   }
@@ -4279,5 +4510,395 @@
     "36B"
    ]
   }
- ]
+ ],
+ "LKPT_ARSIP": {
+  "L05": {
+   "ke": "L05",
+   "nama": "Tabel 23 · Beban belajar di luar program studi",
+   "grid": {
+    "mode": "dynamic",
+    "minRows": 3,
+    "columns": [
+     {
+      "key": "nama",
+      "label": "Nama Prodi",
+      "w": 170
+     },
+     {
+      "key": "lulusan",
+      "label": "Jumlah Lulusan",
+      "num": true,
+      "w": 100
+     },
+     {
+      "key": "aktif",
+      "label": "Jumlah Mahasiswa Aktif yang memenuhi beban belajar diluar Prodi minimal 10 sks",
+      "num": true,
+      "w": 190
+     },
+     {
+      "key": "pct",
+      "label": "Persentase",
+      "num": true,
+      "w": 108
+     }
+    ],
+    "footer": {
+     "label": "Rata-rata",
+     "labelSpan": 4,
+     "cells": {},
+     "calc": {
+      "pct": "avg"
+     }
+    }
+   }
+  },
+  "L06": {
+   "ke": "L06",
+   "nama": "II-1.A.3 · Guru besar program studi doktor",
+   "grid": {
+    "mode": "dynamic",
+    "minRows": 3,
+    "columns": [
+     {
+      "key": "kode",
+      "label": "Kode Program Studi",
+      "w": 105
+     },
+     {
+      "key": "nama",
+      "label": "Nama Program Studi jenjang Doktor",
+      "w": 175
+     },
+     {
+      "key": "gb",
+      "label": "Jabatan Akademik Guru Besar",
+      "num": true,
+      "w": 118
+     },
+     {
+      "key": "lgb",
+      "label": "Jabatan Akademik Selain Guru Besar",
+      "num": true,
+      "w": 128
+     },
+     {
+      "key": "jumlah",
+      "label": "Jumlah",
+      "num": true,
+      "w": 82
+     },
+     {
+      "key": "pct",
+      "label": "Persentase Guru Besar",
+      "num": true,
+      "w": 112
+     }
+    ]
+   }
+  },
+  "L13": {
+   "ke": "L18",
+   "nama": "II-1.D.4 · Pengakuan kompetensi lulusan",
+   "grid": {
+    "mode": "dynamic",
+    "minRows": 2,
+    "columns": [
+     {
+      "key": "pendidikan",
+      "label": "Pendidikan",
+      "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
+      "w": 200
+     },
+     {
+      "key": "penelitian",
+      "label": "Penelitian",
+      "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
+      "w": 200
+     },
+     {
+      "key": "pkm",
+      "label": "Pengabdian kepada Masyarakat",
+      "group": "Pengakuan Kompetensi Lulusan sesuai fokus diferensiasi misi PT",
+      "w": 200
+     }
+    ]
+   }
+  },
+  "L17": {
+   "ke": "L17",
+   "nama": "II-1.D.3 · Waktu tunggu lulusan",
+   "grid": {
+    "mode": "fixed",
+    "firstCol": "Program Pendidikan",
+    "rows": [
+     {
+      "key": "dok",
+      "label": "Doktor/ Doktor Terapan/ Subspesialis"
+     },
+     {
+      "key": "mgt",
+      "label": "Magister/ Magister Terapan/ Spesialis"
+     },
+     {
+      "key": "prof",
+      "label": "Profesi"
+     },
+     {
+      "key": "sarjana",
+      "label": "Sarjana/ Sarjana Terapan"
+     },
+     {
+      "key": "d3",
+      "label": "Diploma Tiga"
+     },
+     {
+      "key": "d2",
+      "label": "Diploma Dua"
+     },
+     {
+      "key": "d1",
+      "label": "Diploma Satu"
+     }
+    ],
+    "columns": [
+     {
+      "key": "ts3",
+      "label": "TS-3",
+      "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+      "num": true,
+      "w": 76
+     },
+     {
+      "key": "ts2",
+      "label": "TS-2",
+      "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+      "num": true,
+      "w": 76
+     },
+     {
+      "key": "ts1",
+      "label": "TS-1",
+      "group": "Rata-rata Masa Tunggu Lulusan (bulan)",
+      "num": true,
+      "w": 76
+     }
+    ]
+   }
+  },
+  "L18": {
+   "ke": "L18",
+   "nama": "II-1.D.4 a–c · Daya saing lulusan sesuai diferensiasi misi",
+   "grid": {
+    "mode": "dynamic",
+    "minRows": 3,
+    "picker": {
+     "key": "bidang",
+     "label": "Pilihan Diferensiasi Misi (lengkapi salah satu)",
+     "options": [
+      "a) Pendidikan",
+      "b) Penelitian",
+      "c) Pengabdian kepada Masyarakat"
+     ]
+    },
+    "columns": [
+     {
+      "key": "bentuk",
+      "label": "Bentuk Pengakuan Kompetensi Lulusan sesuai Renstra Perguruan Tinggi (Lokal/Nasional/Internasional)",
+      "w": 240
+     },
+     {
+      "key": "target",
+      "label": "Target",
+      "w": 140
+     },
+     {
+      "key": "capaian",
+      "label": "Capaian",
+      "w": 140
+     },
+     {
+      "key": "bukti",
+      "label": "Bukti Capaian",
+      "w": 160
+     }
+    ]
+   }
+  },
+  "L19": {
+   "ke": "L19",
+   "nama": "II-2.C.2 · Luaran penelitian dosen tetap",
+   "grid": {
+    "mode": "fixed",
+    "firstCol": "Jenis Publikasi",
+    "tagCol": "jumlah",
+    "rows": [
+     {
+      "key": "na1",
+      "label": "Jurnal nasional tidak terakreditasi",
+      "tag": "NA1 ="
+     },
+     {
+      "key": "na2",
+      "label": "Jurnal nasional terakreditasi",
+      "tag": "NA2 ="
+     },
+     {
+      "key": "na3",
+      "label": "Jurnal internasional",
+      "tag": "NA3 ="
+     },
+     {
+      "key": "na4",
+      "label": "Jurnal internasional bereputasi",
+      "tag": "NA4 ="
+     },
+     {
+      "key": "nb1",
+      "label": "Seminar wilayah/lokal/perguruan tinggi",
+      "tag": "NB1 ="
+     },
+     {
+      "key": "nb2",
+      "label": "Seminar nasional",
+      "tag": "NB2 ="
+     },
+     {
+      "key": "nb3",
+      "label": "Seminar internasional",
+      "tag": "NB3 ="
+     },
+     {
+      "key": "nc1",
+      "label": "Tulisan di media massa nasional",
+      "tag": "NC1 ="
+     },
+     {
+      "key": "nc2",
+      "label": "Tulisan di media massa internasional",
+      "tag": "NC2 ="
+     }
+    ],
+    "columns": [
+     {
+      "key": "ts2",
+      "label": "TS-2",
+      "group": "Jumlah Judul",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "ts1",
+      "label": "TS-1",
+      "group": "Jumlah Judul",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "ts",
+      "label": "TS",
+      "group": "Jumlah Judul",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "jumlah",
+      "label": "Jumlah",
+      "num": true,
+      "w": 96
+     }
+    ],
+    "footer": {
+     "label": "Jumlah",
+     "labelSpan": 2,
+     "cells": {}
+    }
+   }
+  },
+  "L22": {
+   "ke": "L21",
+   "nama": "Tabel 22 · Karya dosen tetap terekognisi/diterapkan masyarakat (hasil PkM)",
+   "grid": {
+    "mode": "fixed",
+    "firstCol": "Nama Produk/Jasa",
+    "tagCol": "jumlah",
+    "rows": [
+     {
+      "key": "paten",
+      "label": "Paten",
+      "tag": "NPT ="
+     },
+     {
+      "key": "paten_s",
+      "label": "Paten Sederhana",
+      "tag": "NPS ="
+     },
+     {
+      "key": "merek",
+      "label": "Merek",
+      "tag": "NMR ="
+     },
+     {
+      "key": "ig",
+      "label": "Indikasi Geografis",
+      "tag": "NIG ="
+     },
+     {
+      "key": "di",
+      "label": "Desain Industri",
+      "tag": "NDI ="
+     },
+     {
+      "key": "dtls",
+      "label": "Desain Tata Letak Sirkuit",
+      "tag": "NDS ="
+     },
+     {
+      "key": "rd",
+      "label": "Rahasia Dagang",
+      "tag": "NRD ="
+     },
+     {
+      "key": "pvt",
+      "label": "Perlindungan Varietas Tanaman",
+      "tag": "NVT ="
+     },
+     {
+      "key": "hc",
+      "label": "Hak Cipta",
+      "tag": "NHC ="
+     }
+    ],
+    "columns": [
+     {
+      "key": "ts2",
+      "label": "TS-2",
+      "group": "Jumlah Produk/Jasa",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "ts1",
+      "label": "TS-1",
+      "group": "Jumlah Produk/Jasa",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "ts",
+      "label": "TS",
+      "group": "Jumlah Produk/Jasa",
+      "num": true,
+      "w": 66
+     },
+     {
+      "key": "jumlah",
+      "label": "Jumlah",
+      "num": true,
+      "w": 96
+     }
+    ]
+   }
+  }
+ }
 }
