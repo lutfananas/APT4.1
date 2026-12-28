@@ -110,8 +110,20 @@ export function buktiUntukButir(kriteria: string, kode: string): string[] {
   return BUKTI_PETA.filter(p => p.kriteria === kriteria && p.butir.includes(kode)).map(p => p.bukti)
 }
 
-/** Normalisasi nama bukti untuk pencocokan: spasi dirapikan + huruf kecil (abaikan besar-kecil). */
-export const normBuktiNama = (nm: string) => (nm || '').replace(/\s+/g, ' ').trim().toLowerCase()
+/**
+ * Nama bukti lama → nama baru, HANYA bila berkas lamanya memang masih memenuhi nama baru
+ * (hanya judulnya yang berubah). Baris yang sudah terunggah dengan nama lama tetap terhitung.
+ * Jangan daftarkan nama yang kini meminta tabel berbeda — berkas lamanya tidak memenuhi.
+ */
+const BUKTI_NAMA_LAMA: Record<string, string> = {
+  'tabel lkpt ii-1.c.2 s.d. ii-1.c.6': 'tabel lkpt ii-1.c.2 s.d. ii-1.c.4',
+}
+
+/** Kunci pencocokan nama bukti: spasi dirapikan + huruf kecil, nama lama disamakan dengan nama barunya. */
+export const normBuktiNama = (nm: string) => {
+  const k = (nm || '').replace(/\s+/g, ' ').trim().toLowerCase()
+  return BUKTI_NAMA_LAMA[k] || k
+}
 
 export interface BuktiStatus {
   /** Seluruh bukti wajib butir (bukti_saran butir + bukti kriteria terpeta, tanpa duplikat). */

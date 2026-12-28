@@ -45,4 +45,15 @@ const n = INS.filter(i => buktiStatus(i.kriteria, i.kode, []).total > 0).length
 console.log(`info: ${n}/${INS.length} butir punya bukti wajib`)
 cek('ada butir berbukti wajib', n > 0)
 
+// 8) Unggahan bernama tabel lama (sebelum panduan LKPT 19/2026)
+const lama = (kode: string, nama: string) => {
+  const i = INS.find(x => x.kode === kode)!
+  return buktiStatus(i.kriteria, kode, [{ nama, url: 'https://drive.google.com/file/d/ABC123/view' }])
+}
+const s12 = lama('12A', 'Tabel LKPT II-1.C.2 s.d. II-1.C.6')
+cek('12A: unggahan nama lama tetap terhitung', s12.ada.join() === 'Tabel LKPT II-1.C.2 s.d. II-1.C.4', JSON.stringify(s12))
+cek('19: Tabel 22 tetap terhitung, II-2.D.1 diminta', lama('19', 'Tabel LKPT 22').ada.join() === 'Tabel LKPT 22' && lama('19', 'Tabel LKPT 22').kurang.includes('Tabel LKPT II-2.D.1'))
+cek('18A: Tabel 22 tidak dianggap II-2.C.1', lama('18A', 'Tabel LKPT 22').terunggah === 0 && lama('18A', '').kurang.includes('Tabel LKPT II-2.C.1'))
+cek('18B: Tabel 22 tidak dianggap II-2.C.2', lama('18B', 'Tabel LKPT 22').terunggah === 0 && lama('18B', '').kurang.includes('Tabel LKPT II-2.C.2'))
+
 process.exit(gagal ? 1 : 0)

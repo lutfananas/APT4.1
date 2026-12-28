@@ -182,10 +182,19 @@ GANTI = {
     '32B': [('LKPT Tabel 23', 'LKPT Tabel 24'), ('serta Tabel 23', 'serta Tabel 24')],
     '34': [('butir 32B (Tabel 23)', 'butir 32B')],
 }
+# Bukti wajib yang menyebut nama tabel. 12A hanya berganti judul (nama lama dikenali di BUKTI_NAMA_LAMA,
+# src/lib/accreditation.ts); 18A & 18B kini meminta tabel lain; 19 mendapat tambahan tabel sitasi.
+BUKTI = {
+    '12A': ['Tabel LKPT II-1.C.2 s.d. II-1.C.4', 'Unduhan data kelulusan PD Dikti', 'Lembar perhitungan RPL, PKMTK, PK2MTK'],
+    '18A': ['Laporan analisis luaran penelitian', 'Repositori terbuka (open access)', 'Rekap realisasi dana penelitian', 'Tabel LKPT II-2.C.1'],
+    '18B': ['Tabel capaian vs target penelitian', 'Data SINTA/PD Dikti', 'Tabel LKPT II-2.C.2'],
+    '19': ['Sertifikat HKI (paten, hak cipta, dll.)', 'Data sitasi/h-index (SINTA, Scopus)', 'Tabel LKPT 22', 'Tabel LKPT II-2.D.1'],
+}
 py = {f: open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(ROOT, 'scripts/kerangka_v2/*.py'))}
 for b in d['INS']:
     if b['kode'] in TABEL:
         b['tabel_lkpt'] = TABEL[b['kode']]
+    b['bukti_saran'] = BUKTI.get(b['kode'], b['bukti_saran'])
     baru = b['kerangka']
     for a, z in GANTI.get(b['kode'], []):
         baru = baru.replace(a, z)
