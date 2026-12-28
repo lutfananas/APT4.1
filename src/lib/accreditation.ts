@@ -50,12 +50,12 @@ export interface LkptCol {
 }
 /**
  * Hitungan satu sel. jumlah: penjumlahan kolom; persen: atas/bawah × 100; rasio: 1 : (atas/bawah);
- * turun: rata-rata persentase penurunan tahunan (minus = naik); ambil: dari tabel lain bila nilai `cocok` sama.
+ * turun: rata-rata persentase penurunan tahunan `objek` (minus = naik); ambil: dari tabel lain bila nilai `cocok` sama.
  */
 export type LkptHitung =
   | { jenis: 'jumlah'; dari: string[] }
   | { jenis: 'persen' | 'rasio'; atas: string; bawah: string }
-  | { jenis: 'turun'; dari: string[] }
+  | { jenis: 'turun'; dari: string[]; objek: string }
   | { jenis: 'ambil'; tabel: string; cocok: string; kolom: string }
 /** Penjelasan satu rumus pada tabel: hasil yang dihitung, rumusnya (memakai nomor kolom panduan), dan sumbernya. */
 export interface LkptRumus {

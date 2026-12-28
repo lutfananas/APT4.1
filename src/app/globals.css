@@ -2537,6 +2537,55 @@ footer.wrap {
 .lgrid td.auto.lama {
   background: #fff7e0;
 }
+.tren {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eceff3;
+  color: #475569;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tren.turun {
+  background: #fdecea;
+  color: #a61b1b;
+}
+.tren.naik {
+  background: #e5f6ec;
+  color: #12693a;
+}
+.lkpt-hasil .tren {
+  vertical-align: middle;
+}
+.lkpt-tanda {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.lkpt-tanda ul {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.lkpt-tanda li > span {
+  display: inline-block;
+  min-width: 44px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lkpt-tanda li .tren {
+  min-width: 62px;
+  margin-right: 6px;
+  text-align: center;
+}
 .lgrid .hauto {
   display: block;
   font-style: normal;

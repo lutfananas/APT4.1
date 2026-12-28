@@ -20,6 +20,8 @@ export interface Indikator {
   /** Hasil terhadap ambang Unggul; undefined bila belum terhitung atau tanpa ambang. */
   ok?: boolean
   ket?: string
+  /** Nilai adalah persentase penurunan; tampilkan arah Turun/Naik di sampingnya. */
+  tren?: boolean
 }
 
 /** Isian semua tabel dalam format panduan 2026 (isian format lama dipindahkan seperti saat tampil). */
@@ -96,7 +98,7 @@ export function hitungIndikator(id: string, semua: IsiLain): Indikator[] {
     case 'L07':
       return [buat({ kode: 'DTGBLK', nama: 'Persentase Guru Besar dan Lektor Kepala', rumus: '(NDTGB + NDTLK) / NDT × 100', sumber: L3C('11'), ambang: '≥ 10%', ket: 'NDTGB = total kolom (5), NDTLK = total kolom (6), NDT = total kolom (10).' }, per((tot(id, 'gb') || 0) + (tot(id, 'lk') || 0), n7), n => n >= 10)]
     case 'L08':
-      return [buatLengkap(['ts2', 'ts1', 'ts'], { kode: 'RPL', nama: 'Rerata persentase penurunan lulusan tingkat PT', rumus: '−( (TS-1 − TS-2) / TS-2 + (TS − TS-1) / TS-1 ) / 2 × 100, memakai jumlah semua prodi', sumber: `${L3C('12A')}; cara hitung ${PP}`, ambang: '< 20%', ket: 'Dihitung dari jumlah lulusan semua prodi per tahun, bukan rata-rata kolom (8). Hasil minus berarti naik.' }, penurunan(['ts2', 'ts1', 'ts'].map(k => tot(id, k))), n => n < 20)]
+      return [buatLengkap(['ts2', 'ts1', 'ts'], { kode: 'RPL', nama: 'Rerata persentase penurunan lulusan tingkat PT', rumus: '−( (TS-1 − TS-2) / TS-2 + (TS − TS-1) / TS-1 ) / 2 × 100, memakai jumlah semua prodi', sumber: `${L3C('12A')}; cara hitung ${PP}`, ambang: '< 20%', ket: 'Dihitung dari jumlah lulusan semua prodi per tahun, bukan rata-rata kolom (8).', tren: true }, penurunan(['ts2', 'ts1', 'ts'].map(k => tot(id, k))), n => n < 20)]
     case 'L09':
     case 'L10': {
       const [b, k, h] = id === 'L09' ? ['ts3', 'a_ts3', '1'] : ['ts2', 'a_ts2', '2']
@@ -115,8 +117,8 @@ export function hitungIndikator(id: string, semua: IsiLain): Indikator[] {
     }
     case 'L15': {
       const ppm = (tahun: string[], label: string, ket: string) =>
-        buatLengkap(['ts4', 'ts3', 'ts2', 'ts1', 'ts'], { kode: `PPM ${label}`, nama: `Rerata penurunan mahasiswa baru tingkat PT, ${label}`, rumus: `Rata-rata penurunan tahunan ${tahun.length === 5 ? 'TS-4 → TS-3 → TS-2 → TS-1 → TS' : 'TS-2 → TS-1 → TS'}, memakai jumlah semua prodi`, sumber: `${L3C('15A')}; cara hitung ${PP}`, ambang: '< 20%', ket }, penurunan(tahun.map(k => tot(id, k))), n => n < 20)
-      return [ppm(['ts2', 'ts1', 'ts'], '3 tahun', 'Rentang yang disebut butir 15A. Hasil minus berarti naik.'), ppm(['ts4', 'ts3', 'ts2', 'ts1', 'ts'], '5 tahun', 'Rentang kolom Tabel 2c. Hasil minus berarti naik.')]
+        buatLengkap(['ts4', 'ts3', 'ts2', 'ts1', 'ts'], { kode: `PPM ${label}`, nama: `Rerata penurunan mahasiswa baru tingkat PT, ${label}`, rumus: `Rata-rata penurunan tahunan ${tahun.length === 5 ? 'TS-4 → TS-3 → TS-2 → TS-1 → TS' : 'TS-2 → TS-1 → TS'}, memakai jumlah semua prodi`, sumber: `${L3C('15A')}; cara hitung ${PP}`, ambang: '< 20%', ket, tren: true }, penurunan(tahun.map(k => tot(id, k))), n => n < 20)
+      return [ppm(['ts2', 'ts1', 'ts'], '3 tahun', 'Rentang yang disebut butir 15A.'), ppm(['ts4', 'ts3', 'ts2', 'ts1', 'ts'], '5 tahun', 'Rentang kolom Tabel 2c.')]
     }
     case 'L16':
       return [{ kode: 'PMAP', nama: 'Persentase mahasiswa aktif berprestasi saat TS', rumus: 'Mahasiswa peraih peringkat 1, 2, 3 saat TS / mahasiswa aktif TS × 100', sumber: L3C('15A'), nilai: '', ambang: '> 0,01%', ket: 'Tidak dihitung otomatis: tabel ini mencatat kegiatan selama 3 tahun, bukan jumlah mahasiswa saat TS. Penyebutnya ada di Tabel II-1.A.1 kolom (5).' }]

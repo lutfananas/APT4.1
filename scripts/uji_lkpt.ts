@@ -4,7 +4,7 @@
  * Jalankan: bun run scripts/uji_lkpt.ts
  */
 import { INS, LKPT, LKPT_ARSIP, LKPT_GRID, LKPT_PIC, LKPT_UNITS } from '../src/lib/accreditation'
-import { hitungPenutup, hitungSel, LABEL_KEY, muatIsian, nomorKolom, parseAngka, periksaIsian, periksaManual, type IsiLain } from '../src/lib/lkpt-hitung'
+import { arahTren, hitungPenutup, hitungSel, LABEL_KEY, muatIsian, nomorKolom, parseAngka, periksaIsian, periksaManual, type IsiLain } from '../src/lib/lkpt-hitung'
 import { hitungIndikator } from '../src/lib/lkpt-indikator'
 import { bacaTemplateLkpt, buatTemplateLkpt } from '../src/lib/lkpt-excel'
 import { GDRIVE } from '../functions/api/gdrive_folders'
@@ -67,6 +67,7 @@ cek('L06 persentase', s1('L06', { dpr: '8', gb: '5' }, 'pct') === '62,5%')
 // 100→80 (−20%), 80→60 (−25%): rata-rata penurunan 22,5%
 cek('L08 penurunan', s1('L08', { ts2: '100', ts1: '80', ts: '60' }, 'pct') === '22,5%')
 cek('L08 naik = minus', s1('L08', { ts2: '100', ts1: '110', ts: '121' }, 'pct') === '-10%')
+cek('arah tren', ['7,99%', '-5,21%', '0%', '-0%', '', '-'].map(arahTren).join() === 'Turun,Naik,Tetap,Tetap,,')
 cek('L08 tahun kosong/0', s1('L08', { ts2: '100', ts: '60' }, 'pct') === '' && s1('L08', { ts2: '0', ts1: '5', ts: '6' }, 'pct') === '' && s1('L08', { ts2: '10', ts1: '5', ts: '0' }, 'pct') === '75%')
 // −10%, −10%, −10%, −10%
 cek('L15 penurunan 5 tahun', s1('L15', { ts4: '10000', ts3: '9000', ts2: '8100', ts1: '7290', ts: '6561' }, 'pct') === '10%')
@@ -174,7 +175,7 @@ cek('AI: L19 lama dibaca sebagai nasional', ai18.includes('Tulisan di media mass
 const ai19 = konteksAplikasi(db, '19')
 cek('AI: butir 19 membaca II-2.D.1 dan arsip Tabel 22', ai19.includes('Dosen A') && ai19.includes('Hak Cipta: TS=8'), ai19)
 const aiHit = konteksAplikasi({ ...db, lkpt: { L08: { status: 'Pengisian', cells: {}, rows: [{ nama: 'Hukum', ts2: '100', ts1: '80', ts: '60' }] } } }, '12A')
-cek('AI: hasil hitungan ikut terbaca', aiHit.includes('Persentase Penurunan=22,5%') && aiHit.includes('HASIL HITUNGAN RPL') && aiHit.includes('= 22,5%'), aiHit)
+cek('AI: hasil hitungan ikut terbaca', aiHit.includes('Persentase Penurunan=22,5% (turun)') && aiHit.includes('HASIL HITUNGAN RPL') && aiHit.includes('= 22,5% (turun); ambang'), aiHit)
 cek('AI: L05 baru', konteksAplikasi(db, '10B').includes('telah memenuhi beban belajar diluar Prodi=12'))
 
 console.log(gagal ? `\n${gagal} GAGAL` : '\nSEMUA LULUS')

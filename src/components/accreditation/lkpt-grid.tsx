@@ -13,7 +13,7 @@
 import React from 'react'
 import { Plus, X } from 'lucide-react'
 import type { LkptCol, LkptGridSpec } from '@/lib/accreditation'
-import { FOOT_KEY, hitungPenutup, hitungSel, LABEL_KEY, nomorKolom, type IsiLain } from '@/lib/lkpt-hitung'
+import { arahTren, FOOT_KEY, hitungPenutup, hitungSel, LABEL_KEY, nomorKolom, type IsiLain } from '@/lib/lkpt-hitung'
 import { FieldLabel } from './ui-bits'
 
 interface Props {
@@ -27,6 +27,12 @@ interface Props {
   onCells: (c: Record<string, Record<string, string>>) => void
   onRows: (r: Record<string, string>[]) => void
   onBidang: (b: string) => void
+}
+
+/** Penanda kata di samping persentase penurunan, agar tanda minus tidak salah dibaca. */
+export function Arah({ nilai }: { nilai: string }) {
+  const a = arahTren(nilai)
+  return a ? <em className={`tren ${a.toLowerCase()}`}>{{ Turun: '▼', Naik: '▲', Tetap: '=' }[a]} {a}</em> : null
 }
 
 export function LkptGrid({ spec, cells, rows, bidang, disabled, lain, onCells, onRows, onBidang }: Props) {
@@ -69,6 +75,8 @@ export function LkptGrid({ spec, cells, rows, bidang, disabled, lain, onCells, o
         <output aria-label={`${nama} — ${c.label} (otomatis)`}>
           {tag && <span className="ftag">{tag}</span>}
           {v || lama}
+          {c.hitung.jenis === 'turun' && v && <Arah nilai={v} />}
+          {lama && <em className="tren">isian lama</em>}
         </output>
       </td>
     )

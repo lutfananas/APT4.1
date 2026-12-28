@@ -56,7 +56,7 @@ function rumusSel(h: LkptHitung, ref: (k: string) => string): string | null {
   }
   return null
 }
-const FORMAT: Record<string, string> = { persen: '0.00"%"', turun: '0.00"%"', rasio: '"1 : "0.00' }
+const FORMAT: Record<string, string> = { persen: '0.00"%"', turun: '0.00"% (turun)";-0.00"% (naik)";0"% (tetap)"', rasio: '"1 : "0.00' }
 
 /** Buat file template (.xlsx) berisi data tersimpan saat ini — siap diisi lalu diunggah kembali. */
 export async function buatTemplateLkpt(id: string, judul: string, spec: LkptGridSpec, isi: IsiLkpt, lain: IsiLain = {}): Promise<Blob> {

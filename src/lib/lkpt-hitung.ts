@@ -82,6 +82,12 @@ export function angkaSel(spec: LkptGridSpec, baris: Baris, key: string, lain: Is
   return parseAngka(baris?.[key], !(c?.persen || c?.hitung?.jenis === 'persen' || c?.hitung?.jenis === 'turun'))
 }
 
+/** Arti tanda pada persentase penurunan: tanpa tanda = turun, minus = naik, 0 = tetap. */
+export function arahTren(teks: string): '' | 'Turun' | 'Naik' | 'Tetap' {
+  const n = parseAngka(teks, false)
+  return Number.isNaN(n) ? '' : n > 0 ? 'Turun' : n < 0 ? 'Naik' : 'Tetap'
+}
+
 /** Teks hasil hitungan satu sel, mis. "12", "24%", "1 : 25"; '' bila belum bisa dihitung. */
 export function hitungSel(spec: LkptGridSpec, baris: Baris, key: string, lain: IsiLain = {}): string {
   const n = hitungAngka(spec, baris, key, lain)
@@ -169,7 +175,11 @@ export function periksaManual(spec: LkptGridSpec, isi: IsiGrid, lain: IsiLain = 
 export function isiDenganHitungan(spec: LkptGridSpec, isi: IsiGrid, lain: IsiLain = {}): IsiGrid {
   const isikan = (b: Record<string, string>) => {
     const o = { ...b }
-    for (const c of spec.columns) if (c.hitung) o[c.key] = hitungSel(spec, b, c.key, lain) || b[c.key] || ''
+    for (const c of spec.columns) {
+      if (!c.hitung) continue
+      const v = hitungSel(spec, b, c.key, lain)
+      o[c.key] = v && c.hitung.jenis === 'turun' ? `${v} (${arahTren(v).toLowerCase()})` : v || b[c.key] || ''
+    }
     return o
   }
   const cells = Object.fromEntries(Object.entries(isi.cells).map(([k, b]) => [k, k === FOOT_KEY ? b : isikan(b || {})]))

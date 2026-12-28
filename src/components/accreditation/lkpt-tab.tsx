@@ -11,7 +11,7 @@ import { useStore } from './store'
 import { LKPT, LKPT_ARSIP, LKPT_GRID, LKPT_PIC, LKPT_UNITS, lkptUnit } from '@/lib/accreditation'
 import type { LkptData } from './store'
 import { FieldHint, FieldLabel, LinkEditor, SaveBar, StatusPill, ST_LKPT_OPTIONS, cleanLinks } from './ui-bits'
-import { LkptGrid } from './lkpt-grid'
+import { Arah, LkptGrid } from './lkpt-grid'
 import { adaIsiGrid as gridBerisi, muatIsian, periksaIsian, periksaManual, type IsiGrid } from '@/lib/lkpt-hitung'
 import { hitungIndikator, semuaIsian } from '@/lib/lkpt-indikator'
 import { BuktiUpload } from './bukti-upload'
@@ -269,6 +269,8 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
   const isiGrid: IsiGrid = { cells: d.cells || {}, rows: d.rows || [], bidang: d.bidang || '' }
   const semua = open ? { ...semuaIsian(data.lkpt), [id]: isiGrid } : {}
   const indikator = open ? hitungIndikator(id, semua) : []
+  const kolomTren = spec?.columns.find(c => c.hitung?.jenis === 'turun')?.hitung
+  const tren = kolomTren?.jenis === 'turun' ? kolomTren.objek : ''
   const masalah = open && spec ? periksaIsian(spec, isiGrid, semua) : []
   const manual = open && spec ? periksaManual(spec, isiGrid, semua) : null
 
@@ -419,6 +421,23 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
                   Isi di Excel lalu unggah kembali — kolom & baris mengikuti tabel di bawah.
                 </span>
               </div>
+              {tren && (
+                <div className="lkpt-tanda">
+                  <b>Cara membaca kolom persentase penurunan</b>
+                  <ul>
+                    <li>
+                      <span>22,5%</span> <Arah nilai="22,5%" /> Tanpa tanda minus: jumlah {tren} rata-rata <b>berkurang</b> tiap tahun. Contoh 100 → 80 → 60.
+                    </li>
+                    <li>
+                      <span>-10%</span> <Arah nilai="-10%" /> Dengan tanda minus: jumlah {tren} rata-rata <b>bertambah</b> tiap tahun. Contoh 100 → 110 → 121.
+                    </li>
+                    <li>
+                      <span>0%</span> <Arah nilai="0" /> Rata-rata tidak berubah.
+                    </li>
+                  </ul>
+                  <p>Tanda minus bukan kesalahan, jadi jangan dihapus saat menyalin ke LKPT. Kolom ini mengukur penurunan, sehingga kenaikan ditulis minus. Ambang Unggul (di bawah 20%) berlaku untuk hasil tingkat PT di bawah tabel, bukan untuk tiap prodi.</p>
+                </div>
+              )}
               <LkptGrid
                 spec={spec}
                 cells={d.cells || {}}
@@ -464,7 +483,10 @@ function LkptRow({ id, tab, jud, ind, src, kolom, cat, panduan, open, onToggle }
                   {indikator.map(r => (
                     <div key={r.kode} className={r.ok === undefined ? '' : r.ok ? 'ok' : 'no'}>
                       <span className="k">{r.kode}</span>
-                      <b>{r.nilai || '—'}</b>
+                      <b>
+                        {r.nilai || '—'}
+                        {r.tren && r.nilai && <Arah nilai={r.nilai} />}
+                      </b>
                       {r.ambang && (
                         <span>
                           Ambang Unggul {r.ambang}

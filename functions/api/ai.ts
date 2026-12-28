@@ -16,7 +16,7 @@
  */
 import raw from '../../src/data/accreditation.json'
 import type { LkptGridSpec } from '../../src/lib/accreditation'
-import { isiDenganHitungan } from '../../src/lib/lkpt-hitung'
+import { arahTren, isiDenganHitungan } from '../../src/lib/lkpt-hitung'
 import { hitungIndikator, semuaIsian } from '../../src/lib/lkpt-indikator'
 import { audit, canWrite, getSessionUser, JERR, type FCtx } from './_lib'
 
@@ -211,7 +211,7 @@ export function konteksAplikasi(db: AppDB, kodeAktif: string): string {
         const bid = SV(v, 'bidang')
         if (bid) sel.push(`bidang diferensiasi misi: ${bid}`)
         const ind = info ? hitungIndikator(key, semua).filter(x => x.nilai) : []
-        if (sel.length && ind.length) sel.push(...ind.map(x => `HASIL HITUNGAN ${x.kode} (${x.nama}) = ${x.nilai}${x.ambang ? `; ambang Unggul ${x.ambang}` : ''}`))
+        if (sel.length && ind.length) sel.push(...ind.map(x => `HASIL HITUNGAN ${x.kode} (${x.nama}) = ${x.nilai}${x.tren ? ` (${arahTren(x.nilai).toLowerCase()})` : ''}${x.ambang ? `; ambang Unggul ${x.ambang}` : ''}`))
         if (sel.length) detail += `\nISIAN TERSEDIA PADA ${key}${info ? ` (${info.tabel})` : ''} — kutip bila relevan:\n- ` + sel.map(s => potong(s, 160)).join('\n- ')
       }
     }

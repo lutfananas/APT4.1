@@ -2718,7 +2718,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "lulusan"
      }
     }
    ],
@@ -2727,7 +2728,7 @@
      "hasil": "Kolom (8) Persentase penurunan",
      "rumus": "−( ((6) − (5)) / (5) + ((7) − (6)) / (6) ) / 2 × 100%, yaitu rata-rata penurunan tahunan TS-2 → TS-1 → TS",
      "sumber": "Lampiran PerBAN-PT 18/2024, Tabel 1 no. 5 (RPL; rumus 5 tahun, di sini 3 tahun sehingga dibagi 2)",
-     "ket": "Hasil minus berarti naik. Isi 0 bila memang tidak ada; sel kosong membuat baris tidak dihitung."
+     "ket": "Tanpa tanda = turun; tanda minus = naik. Isi 0 bila memang tidak ada; sel kosong membuat baris tidak dihitung."
     }
    ]
   },
@@ -3386,7 +3387,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "mahasiswa baru"
      }
     }
    ],
@@ -3395,7 +3397,7 @@
      "hasil": "Kolom (10) Persentase penurunan",
      "rumus": "−( ((6) − (5)) / (5) + ((7) − (6)) / (6) + ((8) − (7)) / (7) + ((9) − (8)) / (8) ) / 4 × 100%, yaitu rata-rata penurunan tahunan TS-4 → TS",
      "sumber": "Lampiran PerBAN-PT 18/2024, Tabel 1 no. 1 (RPPM)",
-     "ket": "Hasil minus berarti naik. Isi 0 bila memang tidak ada; sel kosong membuat baris tidak dihitung."
+     "ket": "Tanpa tanda = turun; tanda minus = naik. Isi 0 bila memang tidak ada; sel kosong membuat baris tidak dihitung."
     }
    ]
   },
@@ -3711,7 +3713,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "lulusan"
      }
     }
    ],
@@ -3888,7 +3891,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "lulusan"
      }
     }
    ],
@@ -4208,7 +4212,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "lulusan"
      }
     }
    ],
@@ -4292,7 +4297,8 @@
        "ts2",
        "ts1",
        "ts"
-      ]
+      ],
+      "objek": "lulusan"
      }
     }
    ],
