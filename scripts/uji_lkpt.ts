@@ -78,6 +78,8 @@ const isiR = (rows: Record<string, string>[], cells = {}) => ({ cells, rows, bid
 const m07 = periksaManual(LKPT_GRID.L07, isiR([{ gb: '1', lk: '2', jumlah: '9' }, { gb: '1', jumlah: '1' }, { jumlah: '7' }]))
 cek('manual: beda ditandai, sama dibuang, tanpa rincian dipertahankan', m07.beda.length === 1 && m07.beda[0].lama === '9' && m07.beda[0].hasil === '3' && !m07.bersih.rows[0].jumlah && !m07.bersih.rows[1].jumlah && m07.bersih.rows[2].jumlah === '7', m07)
 cek('manual tanpa rincian ikut total', h('L07', {}, [{ gb: '1', lk: '2' }, { jumlah: '7' }], 'jumlah') === '10')
+const mBulat = (lama: string) => periksaManual(LKPT_GRID.L02, isiR([{ dt: '9', mhs: '300', rasio: lama }])).beda.length
+cek('manual: pembulatan bukan perbedaan', mBulat('1:33.3') === 0 && mBulat('1 : 33,33') === 0 && mBulat('1:33.4') === 1 && mBulat('1:33') === 1)
 const m03 = periksaManual(LKPT_GRID.L03, isiR([{ dok: '2', mgt: '3' }], { __footer__: { dok: '2', jumlah: '6' } }))
 cek('manual: total bawah L03', m03.beda.length === 1 && m03.beda[0].lokasi === 'Total(6)' && !m03.bersih.cells.__footer__.dok, m03)
 const p = (id: string, rows: Record<string, string>[], cells = {}) => periksaIsian(LKPT_GRID[id], isiR(rows, cells))

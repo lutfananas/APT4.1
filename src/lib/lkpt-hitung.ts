@@ -127,7 +127,11 @@ export interface BedaManual {
   lama: string
   hasil: string
 }
-const samaAngka = (lama: string, hasil: string) => Math.abs(parseAngka(lama, false) - parseAngka(hasil, false)) < 0.01 || parseAngka(lama) === parseAngka(hasil)
+/** Sama bila selisihnya sebatas pembulatan pada isian manual ("33.3" = 33,33). */
+const samaAngka = (lama: string, hasil: string) => {
+  const desimal = lama.match(/[.,](\d+)\D*$/)?.[1].length || 0
+  return Math.abs(parseAngka(lama, false) - parseAngka(hasil, false)) <= Math.max(0.01, 0.5 * 10 ** -desimal * (desimal ? 1.02 : 0)) || parseAngka(lama) === parseAngka(hasil)
+}
 
 /**
  * Pisahkan isian manual lama pada sel otomatis: `beda` = nilainya tidak sama dengan hasil hitungan;
