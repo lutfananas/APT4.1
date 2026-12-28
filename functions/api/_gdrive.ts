@@ -115,6 +115,51 @@ export async function uploadToFolder(
   return { id: j.id, name: j.name || name, webViewLink: j.webViewLink, size: j.size }
 }
 
+/**
+ * Unggah file ke folder Drive dalam mode STREAMING: byte dipipakan langsung dari
+ * body permintaan klien ke sesi resumable Drive tanpa dibuffer di memori Worker.
+ * Wajib untuk file besar — isolate Worker hanya punya 128 MB memori / 10 ms CPU
+ * (plan gratis), sehingga membaca seluruh file ke ArrayBuffer akan gagal di ~50 MB.
+ * `length` = ukuran byte yang dijanjikan klien lewat header content-length.
+ */
+export async function uploadStreamToFolder(
+  env: GCred,
+  folderId: string,
+  name: string,
+  mime: string,
+  body: ReadableStream<Uint8Array>,
+  length: number,
+): Promise<DriveFile> {
+  const token = await getAccessToken(env)
+  const meta = { name, parents: [folderId] }
+
+  const init = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink,size&supportsAllDrives=true',
+    {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json; charset=UTF-8',
+        'x-upload-content-type': mime || 'application/octet-stream',
+        'x-upload-content-length': String(length),
+      },
+      body: JSON.stringify(meta),
+    },
+  )
+  if (!init.ok) throw new Error(`Gagal memulai upload Drive: ${init.status} ${await init.text()}`)
+  const sessionUrl = init.headers.get('location')
+  if (!sessionUrl) throw new Error('Drive tidak mengirim URL sesi upload')
+
+  const up = await fetch(sessionUrl, {
+    method: 'PUT',
+    headers: { 'content-type': mime || 'application/octet-stream', 'content-length': String(length) },
+    body,
+  })
+  const j = (await up.json().catch(() => ({}))) as DriveFile
+  if (!up.ok || !j.id) throw new Error(`Upload Drive gagal: ${up.status}`)
+  return { id: j.id, name: j.name || name, webViewLink: j.webViewLink, size: j.size || String(length) }
+}
+
 /** Pindahkan file Drive ke tempat sampah (dapat dipulihkan). */
 export async function trashFile(env: GCred, fileId: string): Promise<boolean> {
   const token = await getAccessToken(env)

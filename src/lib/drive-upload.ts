@@ -4,22 +4,34 @@
  * `nama` opsional: nama file di Drive (ekstensi ditambahkan server bila belum ada).
  * `folderId` opsional: subfolder bukti tujuan (server memastikan berada di folder target).
  */
-export const MAX_MB = 25
+export const MAX_MB = 100
 
 type UpFile = { nama: string; url: string; size?: number; folder?: string }
 
+/**
+ * Unggah satu file ke folder target.
+ * Memakai mode streaming (body = file mentah + parameter di query): file TIDAK
+ * dibuffer di server — byte dipipakan langsung ke sesi upload Drive, sehingga
+ * file besar (sampai 100 MB, batas jaringan Cloudflare) tetap aman.
+ */
 export async function uploadDriveFile(
   file: File,
   target: string,
   nama?: string,
   folderId?: string,
 ): Promise<{ ok: boolean; error?: string; file?: UpFile }> {
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('target', target)
-  if (nama && nama.trim()) fd.append('nama', nama.trim())
-  if (folderId) fd.append('folderId', folderId)
-  const r = await fetch('/api/upload', { method: 'POST', body: fd })
+  const qs = new URLSearchParams({ raw: '1', target })
+  const nm = (nama && nama.trim()) || file.name
+  if (nm) qs.set('nama', nm)
+  if (folderId) qs.set('folderId', folderId)
+  // Ekstensi asli dikirim terpisah (mode streaming tidak membawa nama file multipart).
+  const ext = file.name.match(/\.[A-Za-z0-9]{1,8}$/)?.[0]
+  if (ext) qs.set('ekstensi', ext)
+  const r = await fetch(`/api/upload?${qs}`, {
+    method: 'POST',
+    headers: { 'content-type': file.type || 'application/octet-stream' },
+    body: file,
+  })
   const j = (await r.json().catch(() => null)) as { ok?: boolean; error?: string; file?: UpFile } | null
   if (r.ok && j?.ok && j.file) return { ok: true, file: j.file }
   return { ok: false, error: j?.error || `Gagal mengunggah (${r.status})` }
