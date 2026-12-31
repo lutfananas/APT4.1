@@ -55,5 +55,7 @@ cek('12A: unggahan nama lama tetap terhitung', s12.ada.join() === 'Tabel LKPT II
 cek('19: Tabel 22 tetap terhitung, II-2.D.1 diminta', lama('19', 'Tabel LKPT 22').ada.join() === 'Tabel LKPT 22' && lama('19', 'Tabel LKPT 22').kurang.includes('Tabel LKPT II-2.D.1'))
 cek('18A: Tabel 22 tidak dianggap II-2.C.1', lama('18A', 'Tabel LKPT 22').terunggah === 0 && lama('18A', '').kurang.includes('Tabel LKPT II-2.C.1'))
 cek('18B: Tabel 22 tidak dianggap II-2.C.2', lama('18B', 'Tabel LKPT 22').terunggah === 0 && lama('18B', '').kurang.includes('Tabel LKPT II-2.C.2'))
+cek('4: Tabel 1, 2, dan 3 diminta', lama('4', '').kurang.includes('Tabel LKPT 1, 2, dan 3') && lama('4', 'Tabel LKPT 1, 2, dan 3').terunggah === 1)
+cek('22A: II-3.C.1 diminta', lama('22A', '').kurang.includes('Tabel LKPT II-3.C.1') && lama('22A', 'Tabel LKPT II-3.C.1').terunggah === 1)
 
 process.exit(gagal ? 1 : 0)
